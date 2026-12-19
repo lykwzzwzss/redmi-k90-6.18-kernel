@@ -1,0 +1,1 @@
+Files /home/kokomi/kernel_work/KernelSU-v3.3.1-src/kernel/Kbuild and /home/kokomi/kernel_work/android17-6.18/common/drivers/kernelsu/Kbuild differ

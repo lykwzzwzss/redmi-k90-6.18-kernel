@@ -1,0 +1,248 @@
+=== Phase 2C final verification ===
+
+## securemsm source
+branch=sec-kernel.lnx.14.17.r2-rel
+commit=e89df50dc23c754b22759aefe6c22dafc13f130b
+clone=/home/kokomi/kernel_work/securemsm-kernel (clean, unmodified)
+aosp_copy=/home/kokomi/kernel_work/android17-6.18/vendor/qcom/opensource/securemsm-kernel (build-adapted)
+
+## images (96MiB AVB)
+466638d43acd1ecff1660fe6d50a44efc22b0877aa4c76366bd15fa256202af0  out_phase2_boot/vendor_boot_618_phase2c_avb.img
+7f282badc5b7ed0b67ff912c71d64dd46f44bf024019c1152ffdee1abb16f94d  out_phase2_boot/vendor_boot_618_phase2c_capture_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_capture_avb.img
+pure images:
+5b0681e62ae847f60745b0675fca2edffd1c3bc0c75f2df332db78d98f15d62c  out_phase2_boot/vendor_boot_618_phase2c.img
+5af4aa7ebe767481b57ce4d3ee763030329f1bb596c64273cd75422220b64d39  out_phase2_boot/vendor_boot_618_phase2c_capture.img
+11563008 out_phase2_boot/vendor_boot_618_phase2c.img
+11567104 out_phase2_boot/vendor_boot_618_phase2c_capture.img
+
+## normal closure (184 modules)
+modules=184 phase1=109 phase2=50 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+## normal AVB verify
+Verifying image /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c/normal/work/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c/normal/work/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c/normal/work/avb_verify/vendor_boot.img for image of 11563008 bytes
+
+## smcinvoke modalias (readelf .modinfo)
+[    be]  depends=qseecom_proxy,qcom-scm,si_core_module,mem_object
+[    f7]  alias=of:N*T*Cqcom,smcinvoke
+[   114]  alias=of:N*T*Cqcom,smcinvokeC*
+[   133]  vermagic=6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+
+## normal validation
+variant=normal
+dtb_cmp_vs_stock=PASS
+bootconfig_cmp=PASS
+vendor_ramdisk_cmp=PASS
+pure_size=11563008
+avb_size=100663296
+module_count=184
+expected_module_count=184
+modules_load_lines=184
+modules_dep_lines=184
+modules_load_first_line=boottime.ko
+modules_load_dumper_count=0
+dumper_present=no
+modules_load_recovery_cmp=PASS
+new_modules:
+  nvmem_qfprom.ko=present
+  nvmem_qfprom.ko=listed
+  smp2p.ko=present
+  smp2p.ko=listed
+  smp2p_sleepstate.ko=present
+  smp2p_sleepstate.ko=listed
+  pinctrl-spmi-gpio.ko=present
+  pinctrl-spmi-gpio.ko=listed
+  pinctrl-spmi-mpp.ko=present
+  pinctrl-spmi-mpp.ko=listed
+  i2c-msm-geni.ko=present
+  i2c-msm-geni.ko=listed
+  spi-msm-geni.ko=present
+  spi-msm-geni.ko=listed
+  msm_gpi.ko=present
+  msm_gpi.ko=listed
+  qcom_spss.ko=present
+  qcom_spss.ko=listed
+  qseecom_proxy.ko=present
+  qseecom_proxy.ko=listed
+  qcom-vadc-common.ko=present
+  qcom-vadc-common.ko=listed
+  qcom-spmi-adc5-gen3.ko=present
+  qcom-spmi-adc5-gen3.ko=listed
+  qcom-spmi-temp-alarm.ko=present
+  qcom-spmi-temp-alarm.ko=listed
+  si_core_module.ko=present
+  si_core_module.ko=listed
+  mem_object.ko=present
+  mem_object.ko=listed
+  smcinvoke_dlkm.ko=present
+  smcinvoke_dlkm.ko=listed
+  qce50_dlkm.ko=present
+  qce50_dlkm.ko=listed
+  qcedev-mod_dlkm.ko=present
+  qcedev-mod_dlkm.ko=listed
+  qcrypto-msm_dlkm.ko=present
+  qcrypto-msm_dlkm.ko=listed
+  tz_log_dlkm.ko=present
+  tz_log_dlkm.ko=listed
+  tmecom-intf_dlkm.ko=present
+  tmecom-intf_dlkm.ko=listed
+  hdcp_qseecom_dlkm.ko=present
+  hdcp_qseecom_dlkm.ko=listed
+  qrng_dlkm.ko=present
+  qrng_dlkm.ko=listed
+  smmu_proxy_dlkm.ko=present
+  smmu_proxy_dlkm.ko=listed
+  sps_drv.ko=present
+  sps_drv.ko=listed
+smcinvoke_modalias=alias=of:N*T*Cqcom,smcinvoke alias=of:N*T*Cqcom,smcinvokeC* 
+smcinvoke_modalias_expected=of:N*T*Cqcom,smcinvoke
+closure:
+counts={'extra': 25, 'phase1': 109, 'phase1_gki': 2, 'phase2': 50, 'total': 184}
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+cmdline_ramoops=ramoops.mem_address=0xa3500000 ramoops.mem_size=0x400000 ramoops.console_size=0x200000 ramoops.record_size=0x20000 ramoops.pmsg_size=0x100000 ramoops.ecc=0' 
+cmdline_dumper_param_present=0
+bootconfig_lines=7
+bootconfig_last_line=androidboot.selinux=permissive
+
+## capture closure (185 modules)
+modules=185 phase1=109 phase2=50 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+## capture AVB verify
+Verifying image /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c/capture/work/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c/capture/work/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c/capture/work/avb_verify/vendor_boot.img for image of 11567104 bytes
+
+## capture validation
+variant=capture
+dtb_cmp_vs_stock=PASS
+bootconfig_cmp=PASS
+vendor_ramdisk_cmp=PASS
+pure_size=11567104
+avb_size=100663296
+module_count=185
+expected_module_count=185
+modules_load_lines=185
+modules_dep_lines=185
+modules_load_first_line=k90_boot_dumper.ko
+modules_load_dumper_count=1
+dumper_present=yes
+dumper_sha256=0bdcb5996b3f49f4d5464acd640f79e47ab7a3aaf6be7db5e933ee2e56e77299
+modules_load_recovery_cmp=PASS
+new_modules:
+  nvmem_qfprom.ko=present
+  nvmem_qfprom.ko=listed
+  smp2p.ko=present
+  smp2p.ko=listed
+  smp2p_sleepstate.ko=present
+  smp2p_sleepstate.ko=listed
+  pinctrl-spmi-gpio.ko=present
+  pinctrl-spmi-gpio.ko=listed
+  pinctrl-spmi-mpp.ko=present
+  pinctrl-spmi-mpp.ko=listed
+  i2c-msm-geni.ko=present
+  i2c-msm-geni.ko=listed
+  spi-msm-geni.ko=present
+  spi-msm-geni.ko=listed
+  msm_gpi.ko=present
+  msm_gpi.ko=listed
+  qcom_spss.ko=present
+  qcom_spss.ko=listed
+  qseecom_proxy.ko=present
+  qseecom_proxy.ko=listed
+  qcom-vadc-common.ko=present
+  qcom-vadc-common.ko=listed
+  qcom-spmi-adc5-gen3.ko=present
+  qcom-spmi-adc5-gen3.ko=listed
+  qcom-spmi-temp-alarm.ko=present
+  qcom-spmi-temp-alarm.ko=listed
+  si_core_module.ko=present
+  si_core_module.ko=listed
+  mem_object.ko=present
+  mem_object.ko=listed
+  smcinvoke_dlkm.ko=present
+  smcinvoke_dlkm.ko=listed
+  qce50_dlkm.ko=present
+  qce50_dlkm.ko=listed
+  qcedev-mod_dlkm.ko=present
+  qcedev-mod_dlkm.ko=listed
+  qcrypto-msm_dlkm.ko=present
+  qcrypto-msm_dlkm.ko=listed
+  tz_log_dlkm.ko=present
+  tz_log_dlkm.ko=listed
+  tmecom-intf_dlkm.ko=present
+  tmecom-intf_dlkm.ko=listed
+  hdcp_qseecom_dlkm.ko=present
+  hdcp_qseecom_dlkm.ko=listed
+  qrng_dlkm.ko=present
+  qrng_dlkm.ko=listed
+  smmu_proxy_dlkm.ko=present
+  smmu_proxy_dlkm.ko=listed
+  sps_drv.ko=present
+  sps_drv.ko=listed
+smcinvoke_modalias=alias=of:N*T*Cqcom,smcinvoke alias=of:N*T*Cqcom,smcinvokeC* 
+smcinvoke_modalias_expected=of:N*T*Cqcom,smcinvoke
+closure:
+counts={'extra': 26, 'phase1': 109, 'phase1_gki': 2, 'phase2': 50, 'total': 185}
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+cmdline_ramoops=ramoops.mem_address=0xa3500000 ramoops.mem_size=0x400000 ramoops.console_size=0x200000 ramoops.record_size=0x20000 ramoops.pmsg_size=0x100000 ramoops.ecc=0 
+cmdline_dumper_delay=k90_boot_dumper.delay_sec=35
+bootconfig_lines=7
+bootconfig_last_line=androidboot.selinux=permissive
+
+## QEMU smoke (normal 184 modules)
+Smoke completed : True
+Modules PASS    : 184
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+
+## QEMU supplementary smcinvoke probe (synthetic DT node, same compatible)
+=== QEMU supplementary smcinvoke probe ===
+QEMU DTB: virt DTB + top-level node { compatible = "qcom,smcinvoke"; } (synthetic, same compatible as stock fdt.dts:72)
+initramfs: custom static init; GKI kernel has no devtmpfs/ueventd, so /dev node creation is deferred to Android ueventd
+
+-- /proc/devices --
+502 smcinvoke
+-- sysfs class device --
+[SMCINVOKE_SYSFS_DEV_BEGIN]
+502:0
+[SMCINVOKE_SYSFS_DEV_END]
+[SMCINVOKE_SYSFS_UEVENT_BEGIN]
+MAJOR=502
+MINOR=0
+DEVNAME=smcinvoke
+[SMCINVOKE_SYSFS_UEVENT_END]
+-- /dev check in initramfs --
+[SMOKE_DEV] smcinvoke absent errno=2 (No such file or directory)
+-- devtmpfs unavailable in GKI QEMU kernel --
+[    1.050609][    T1] request_module fs-devtmpfs succeeded, but still no fs?
+-- smcinvoke smoke result --
+[SMOKE_MOD] PASS /modules/smcinvoke_dlkm.ko
+[SMOKE_DONE] pass=184 fail=0
+
+## Phase 2B / Phase 2 all-in-one images unchanged
+ff8f1a451c9e187f0f60a4156808d6b96a7c7777d167cc3320a8399adba4d7b8  out_phase2_boot/vendor_boot_618_allinone_avb.img
+db919ecf4c17490f086272cd6b0812209f1be4341821071c04d2aa1636889b69  out_phase2_boot/vendor_boot_618_allinone_capture_avb.img
+cb7f951bc85b756efb025a73640b1d1997e2b1979490464fcab0e05cfd1bb8a5  out_phase2_boot/vendor_boot_618_phase2b_avb.img
+5615767c4b338a9a7e577cbc5ef4fdf8b9046401e08bd343f273f9dfc000a1f1  out_phase2_boot/vendor_boot_618_phase2b_capture_avb.img
+
+## existing modules changed vs Phase 2B normal
+changed_count=1
+mem_object.ko old=0fc58002d29245034a6bf27f5b1f8af8e52ad5529aa75e39c7c5f93ee94a214f new=1d236f7d4902c12c98615580aab40dab704d1c2bdb6a744f0f711c3a29d2852a
+
+## Phase 2C new modules (10)
+8a7fa58bae0126709afb4d2004ac37b0e662119bd1062ccd62f4242192bee8ec 135120 smcinvoke_dlkm.ko
+b438de0cb3c2f1edd666bd3d46bf9aa5801ceab755d1666c0ef2283b6f06c76b 139520 qce50_dlkm.ko
+89d20e548c2bd09fb54b21eee32a282f815cc9d4247775e32b4fcae8c7c615c6 199992 qcedev-mod_dlkm.ko
+3abb8f612c3cdab53bc5e866a151bbb044f86b9600eecd80f1af59a09e3a8cea 146440 qcrypto-msm_dlkm.ko
+542e4c64dddfb48d976b91b9384b0c074cf643dc0252624544f2fa7120eb81af 65184 tz_log_dlkm.ko
+3f6551bdefaa011c3a46206caf9348363f521bf849b1c5d99045cc9c843af29f 33472 tmecom-intf_dlkm.ko
+904e76db20bfc1c428f471b2df83d2ae9b6ec08aaa47fbddd611b9d509f311cf 96160 hdcp_qseecom_dlkm.ko
+17ce8a3612a042c7287b59036f59e9a69ba8ad28898300a974420edf3053d395 30640 qrng_dlkm.ko
+41cb774d1467120f997187c2d8d0815d190c72eeeb1e9adc68d47651d33194f7 38968 smmu_proxy_dlkm.ko
+66978f3c81e4a49a41b031c1866da7607449ad695cf9f65b84630a0979a0be25 475544 sps_drv.ko

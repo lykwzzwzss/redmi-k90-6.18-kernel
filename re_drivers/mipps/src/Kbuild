@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Kbuild for the MiPPS clean-room drivers (Linux 6.18 / android17-6.18).
+# Both modules depend on QTI PMIC-GLINK (CONFIG_QTI_PMIC_GLINK).
+#
+obj-m += mipps_pd.o sc8581_sy6541.o
+mipps_pd-y := mipps_glink.o mipps_pd_core.o mipps_pd_sysfs.o

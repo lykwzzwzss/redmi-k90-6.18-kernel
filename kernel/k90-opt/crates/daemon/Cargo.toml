@@ -1,0 +1,12 @@
+[package]
+name = "k90-optd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+k90-common = { path = "../common" }
+aya = { version = "0.16", default-features = false }
+aya-obj = "0.6"
+libc = "0.2"
+object = { version = "0.40", default-features = false, features = ["read", "elf"] }

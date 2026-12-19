@@ -1,0 +1,1057 @@
+Starting local Bazel server (8.7.0) and connecting to it...
+Computing main repo mapping: 
+Loading: 
+Loading: 2 packages loaded
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (3 packages loaded, 0 targets configured)
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (3 packages loaded, 0 targets configured)
+
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (66 packages loaded, 6050 targets configured)
+
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "kernel_aarch64_consolidate_dist_files",
+    srcs = ["kernel_aarch64_consolidate", "kernel_aarch64_consolidate_uapi_headers", "kernel_aarch64_consolidate_additional_artifacts", "kernel_aarch64_consolidate_ddk_artifacts", "kernel_aarch64_consolidate_modules", "kernel_aarch64_consolidate_modules_install", Label("//build/kernel:gki_certification_tools"), "build.config.constants", Label("//build/kernel:init_ddk_zip")],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "kernel_aarch64_consolidate_dist",
+    srcs = [":kernel_aarch64_consolidate_dist_files"],
+    destdir = "out/kernel_aarch64_consolidate/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_host_dist",
+    srcs = [":sun-tuivm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_dist_files",
+    srcs = [":sun-tuivm_debug-defconfig_modules_install", ":sun-tuivm_debug-defconfig_signed_modules", ":sun-tuivm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":sun-tuivm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_dist",
+    srcs = [":sun-tuivm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_um_dist",
+    srcs = [":sun-tuivm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_vm_dist_files",
+    srcs = ["sun-tuivm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_vm_dist",
+    srcs = [":sun-tuivm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_host_dist",
+    srcs = [":sun-tuivm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_dist_files",
+    srcs = [":sun-tuivm_defconfig_modules_install", ":sun-tuivm_defconfig_signed_modules", ":sun-tuivm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":sun-tuivm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_dist",
+    srcs = [":sun-tuivm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_um_dist",
+    srcs = [":sun-tuivm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_vm_dist_files",
+    srcs = ["sun-tuivm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_vm_dist",
+    srcs = [":sun-tuivm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_host_dist",
+    srcs = [":sun-oemvm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_dist_files",
+    srcs = [":sun-oemvm_debug-defconfig_modules_install", ":sun-oemvm_debug-defconfig_signed_modules", ":sun-oemvm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":sun-oemvm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_dist",
+    srcs = [":sun-oemvm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_um_dist",
+    srcs = [":sun-oemvm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_vm_dist_files",
+    srcs = ["sun-oemvm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_vm_dist",
+    srcs = [":sun-oemvm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_host_dist",
+    srcs = [":sun-oemvm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_dist_files",
+    srcs = [":sun-oemvm_defconfig_modules_install", ":sun-oemvm_defconfig_signed_modules", ":sun-oemvm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":sun-oemvm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_dist",
+    srcs = [":sun-oemvm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_um_dist",
+    srcs = [":sun-oemvm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_vm_dist_files",
+    srcs = ["sun-oemvm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_vm_dist",
+    srcs = [":sun-oemvm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_debug-defconfig_dist_files",
+    srcs = ["sun-tuivm_debug-defconfig_vm_dist", "sun-oemvm_debug-defconfig_vm_dist", "sun-tuivm_debug-defconfig_dist", "sun-oemvm_debug-defconfig_dist", ":sun-tuivm_debug-defconfig_modules_install", ":sun-oemvm_debug-defconfig_modules_install", ":sun-tuivm_debug-defconfig_signed_modules", ":sun-oemvm_debug-defconfig_signed_modules", "sun-tuivm_debug-defconfig_merge_msm_uapi_headers", "sun-oemvm_debug-defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm_debug", ":signing_key", ":verity_key", ":sun-tuivm_debug-defconfig_dtb_build", ":sun-oemvm_debug-defconfig_dtb_build", ":sun-tuivm_debug-defconfig_vm_dtb_img", ":sun-oemvm_debug-defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_debug-defconfig_dist",
+    srcs = [":sun-vms_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_debug_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_debug-defconfig_host_dist",
+    srcs = [":sun-vms_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_debug_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_defconfig_dist_files",
+    srcs = ["sun-tuivm_defconfig_vm_dist", "sun-oemvm_defconfig_vm_dist", "sun-tuivm_defconfig_dist", "sun-oemvm_defconfig_dist", ":sun-tuivm_defconfig_modules_install", ":sun-oemvm_defconfig_modules_install", ":sun-tuivm_defconfig_signed_modules", ":sun-oemvm_defconfig_signed_modules", "sun-tuivm_defconfig_merge_msm_uapi_headers", "sun-oemvm_defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm", ":signing_key", ":verity_key", ":sun-tuivm_defconfig_dtb_build", ":sun-oemvm_defconfig_dtb_build", ":sun-tuivm_defconfig_vm_dtb_img", ":sun-oemvm_defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_defconfig_dist",
+    srcs = [":sun-vms_defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_defconfig_host_dist",
+    srcs = [":sun-vms_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_host_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_dist_files",
+    srcs = [":canoe-tuivm_debug-defconfig_modules_install", ":canoe-tuivm_debug-defconfig_signed_modules", ":canoe-tuivm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":canoe-tuivm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_um_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_vm_dist_files",
+    srcs = ["canoe-tuivm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_vm_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_host_dist",
+    srcs = [":canoe-tuivm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_dist_files",
+    srcs = [":canoe-tuivm_defconfig_modules_install", ":canoe-tuivm_defconfig_signed_modules", ":canoe-tuivm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":canoe-tuivm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_dist",
+    srcs = [":canoe-tuivm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_um_dist",
+    srcs = [":canoe-tuivm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_vm_dist_files",
+    srcs = ["canoe-tuivm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_vm_dist",
+    srcs = [":canoe-tuivm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_host_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_dist_files",
+    srcs = [":canoe-oemvm_debug-defconfig_modules_install", ":canoe-oemvm_debug-defconfig_signed_modules", ":canoe-oemvm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":canoe-oemvm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_um_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_vm_dist_files",
+    srcs = ["canoe-oemvm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_vm_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_host_dist",
+    srcs = [":canoe-oemvm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_dist_files",
+    srcs = [":canoe-oemvm_defconfig_modules_install", ":canoe-oemvm_defconfig_signed_modules", ":canoe-oemvm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":canoe-oemvm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_dist",
+    srcs = [":canoe-oemvm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_um_dist",
+    srcs = [":canoe-oemvm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_vm_dist_files",
+    srcs = ["canoe-oemvm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_vm_dist",
+    srcs = [":canoe-oemvm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_dist_files",
+    srcs = ["canoe-tuivm_debug-defconfig_vm_dist", "canoe-oemvm_debug-defconfig_vm_dist", "canoe-tuivm_debug-defconfig_dist", "canoe-oemvm_debug-defconfig_dist", ":canoe-tuivm_debug-defconfig_modules_install", ":canoe-oemvm_debug-defconfig_modules_install", ":canoe-tuivm_debug-defconfig_signed_modules", ":canoe-oemvm_debug-defconfig_signed_modules", "canoe-tuivm_debug-defconfig_merge_msm_uapi_headers", "canoe-oemvm_debug-defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm_debug", ":signing_key", ":verity_key", ":canoe-tuivm_debug-defconfig_dtb_build", ":canoe-oemvm_debug-defconfig_dtb_build", ":canoe-tuivm_debug-defconfig_vm_dtb_img", ":canoe-oemvm_debug-defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_dist",
+    srcs = [":canoe-vms_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_host_dist",
+    srcs = [":canoe-vms_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_um_dist",
+    srcs = [":canoe-vms_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_dtc_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_dtc_dist",
+    srcs = [":canoe-vms_debug-defconfig_dtc_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/host",
+)
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_dist_files",
+    srcs = ["canoe-tuivm_defconfig_vm_dist", "canoe-oemvm_defconfig_vm_dist", "canoe-tuivm_defconfig_dist", "canoe-oemvm_defconfig_dist", ":canoe-tuivm_defconfig_modules_install", ":canoe-oemvm_defconfig_modules_install", ":canoe-tuivm_defconfig_signed_modules", ":canoe-oemvm_defconfig_signed_modules", "canoe-tuivm_defconfig_merge_msm_uapi_headers", "canoe-oemvm_defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm", ":signing_key", ":verity_key", ":canoe-tuivm_defconfig_dtb_build", ":canoe-oemvm_defconfig_dtb_build", ":canoe-tuivm_defconfig_vm_dtb_img", ":canoe-oemvm_defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_dist",
+    srcs = [":canoe-vms_defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_host_dist",
+    srcs = [":canoe-vms_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_um_dist",
+    srcs = [":canoe-vms_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_dtc_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_dtc_dist",
+    srcs = [":canoe-vms_defconfig_dtc_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/host",
+)
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir"]
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (67 packages loaded, 6497 targets configured)
+
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (71 packages loaded, 12633 targets configured)
+
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (72 packages loaded, 13414 targets configured)
+
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (76 packages loaded, 112189 targets configured)
+
+Analyzing: target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (77 packages loaded, 115290 targets configured)
+
+INFO: Analyzed target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core (77 packages loaded, 115303 targets configured).
+[24 / 944] checking cached actions
+[1,068 / 1,077] [Prepa] Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch_config
+[1,069 / 1,077] Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch_config; 1s linux-sandbox
+[1,070 / 1,077] Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch_config; 2s linux-sandbox ... (2 actions running)
+[1,070 / 1,077] Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch_config; 12s linux-sandbox ... (2 actions running)
+INFO: From Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch_config:
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:3376:warning: ignoring type redefinition of 'MFD_MAX77620' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:3982:warning: ignoring type redefinition of 'MFD_STMPE' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:4011:warning: ignoring type redefinition of 'STMPE_I2C' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:4018:warning: ignoring type redefinition of 'STMPE_SPI' from 'tristate' to 'bool'
+[1,073 / 1,077] Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core_config; 18s linux-sandbox
+[1,073 / 1,077] Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core_config; 19s linux-sandbox ... (2 actions running)
+INFO: From Creating DDK module configuration //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core_config:
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:3376:warning: ignoring type redefinition of 'MFD_MAX77620' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:3982:warning: ignoring type redefinition of 'MFD_STMPE' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:4011:warning: ignoring type redefinition of 'STMPE_I2C' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:4018:warning: ignoring type redefinition of 'STMPE_SPI' from 'tristate' to 'bool'
+[1,074 / 1,077] Building DDK module (trim) //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch; 2s linux-sandbox
+[1,074 / 1,077] Building DDK module (trim) //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch; 11s linux-sandbox
+INFO: From Building DDK module (trim) //vendor/xiaomi/proprietary/touch/driver:sun_perf_xiaomi_touch:
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_evdev.c:159:6: warning: no previous prototype for function 'event_stop' [-Wmissing-prototypes]
+  159 | void event_stop(struct seq_file *m, void *v) {}
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_evdev.c:159:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  159 | void event_stop(struct seq_file *m, void *v) {}
+      | ^
+      | static 
+1 warning generated.
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c:59:6: warning: no previous prototype for function 'nl_data_ready' [-Wmissing-prototypes]
+   59 | void nl_data_ready(struct sk_buff *__skb)
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c:59:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   59 | void nl_data_ready(struct sk_buff *__skb)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c:75:5: warning: no previous prototype for function 'netlink_init' [-Wmissing-prototypes]
+   75 | int netlink_init(void)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c:75:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   75 | int netlink_init(void)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c:92:6: warning: no previous prototype for function 'netlink_exit' [-Wmissing-prototypes]
+   92 | void netlink_exit(void)
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/3/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c:92:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+   92 | void netlink_exit(void)
+      | ^
+      | static 
+3 warnings generated.
+WARNING: modpost: missing MODULE_DESCRIPTION() in xiaomi_touch.o
+[1,075 / 1,077] [Prepa] Building DDK module (trim) //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core
+[1,075 / 1,077] Building DDK module (trim) //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core; 1s linux-sandbox
+INFO: From Building DDK module (trim) //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core:
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:116:9: warning: 'MAX' macro redefined [-Wmacro-redefined]
+  116 | #define MAX(a, b) ((a > b) ? a : b)
+      |         ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/common/include/linux/minmax.h:315:9: note: previous definition is here
+  315 | #define MAX(a, b) __cmp(max, a, b)
+      |         ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_fwupdate.c:962:5: warning: no previous prototype for function 'goodix_fw_update_proc' [-Wmissing-prototypes]
+  962 | int goodix_fw_update_proc(struct fw_update_ctrl *fwu_ctrl)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_fwupdate.c:962:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  962 | int goodix_fw_update_proc(struct fw_update_ctrl *fwu_ctrl)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:254:5: warning: no previous prototype for function 'brl_suspend' [-Wmissing-prototypes]
+  254 | int brl_suspend(struct goodix_ts_core *cd)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:254:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  254 | int brl_suspend(struct goodix_ts_core *cd)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:2055:5: warning: no previous prototype for function 'goodix_diff_shift_test_start' [-Wmissing-prototypes]
+ 2055 | int goodix_diff_shift_test_start(struct goodix_ts_core *cd, int freq_index)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:2055:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2055 | int goodix_diff_shift_test_start(struct goodix_ts_core *cd, int freq_index)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:2169:5: warning: no previous prototype for function 'goodix_diff_shift_test_end' [-Wmissing-prototypes]
+ 2169 | int goodix_diff_shift_test_end(struct goodix_ts_core *cd, int freq_index)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:2169:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2169 | int goodix_diff_shift_test_end(struct goodix_ts_core *cd, int freq_index)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:266:5: warning: no previous prototype for function 'brl_resume' [-Wmissing-prototypes]
+  266 | int brl_resume(struct goodix_ts_core *cd)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:266:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  266 | int brl_resume(struct goodix_ts_core *cd)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:275:5: warning: no previous prototype for function 'brl_gesture' [-Wmissing-prototypes]
+  275 | int brl_gesture(struct goodix_ts_core *cd, int gesture_type)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:275:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+  275 | int brl_gesture(struct goodix_ts_core *cd, int gesture_type)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:2994:7: warning: no previous prototype for function 'goodix_strncat' [-Wmissing-prototypes]
+ 2994 | char *goodix_strncat(char *dest, char *src, size_t dest_size)
+      |       ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:2994:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2994 | char *goodix_strncat(char *dest, char *src, size_t dest_size)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:3002:7: warning: no previous prototype for function 'goodix_strncatint' [-Wmissing-prototypes]
+ 3002 | char *goodix_strncatint(char *dest, int src, char *format, size_t dest_size)
+      |       ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:3002:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 3002 | char *goodix_strncatint(char *dest, int src, char *format, size_t dest_size)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:4132:5: warning: no previous prototype for function 'goodix_inspect_run' [-Wmissing-prototypes]
+ 4132 | int goodix_inspect_run(struct goodix_ts_core *cd, const char *name)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_inspect.c:4132:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4132 | int goodix_inspect_run(struct goodix_ts_core *cd, const char *name)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:2623:5: warning: no previous prototype for function 'goodix_htc_enable_freq_shift' [-Wmissing-prototypes]
+ 2623 | int goodix_htc_enable_freq_shift(bool en)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_brl_hw.c:2623:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2623 | int goodix_htc_enable_freq_shift(bool en)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:1255:5: warning: no previous prototype for function 'goodix_ts_register_notifier' [-Wmissing-prototypes]
+ 1255 | int goodix_ts_register_notifier(struct notifier_block *nb)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:1255:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 1255 | int goodix_ts_register_notifier(struct notifier_block *nb)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:1265:5: warning: no previous prototype for function 'goodix_ts_unregister_notifier' [-Wmissing-prototypes]
+ 1265 | int goodix_ts_unregister_notifier(struct notifier_block *nb)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:1265:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 1265 | int goodix_ts_unregister_notifier(struct notifier_block *nb)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:1644:24: warning: no previous prototype for function 'get_goodix_core_data' [-Wmissing-prototypes]
+ 1644 | struct goodix_ts_core *get_goodix_core_data(void) {
+      |                        ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:1644:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 1644 | struct goodix_ts_core *get_goodix_core_data(void) {
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:2129:6: warning: no previous prototype for function 'goodix_ts_input_dev_remove' [-Wmissing-prototypes]
+ 2129 | void goodix_ts_input_dev_remove(struct goodix_ts_core *core_data)
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:2129:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2129 | void goodix_ts_input_dev_remove(struct goodix_ts_core *core_data)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:2138:6: warning: no previous prototype for function 'goodix_ts_pen_dev_remove' [-Wmissing-prototypes]
+ 2138 | void goodix_ts_pen_dev_remove(struct goodix_ts_core *core_data)
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:2138:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2138 | void goodix_ts_pen_dev_remove(struct goodix_ts_core *core_data)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:2267:5: warning: no previous prototype for function 'goodix_ts_esd_init' [-Wmissing-prototypes]
+ 2267 | int goodix_ts_esd_init(struct goodix_ts_core *cd)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:2267:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 2267 | int goodix_ts_esd_init(struct goodix_ts_core *cd)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:3104:5: warning: no previous prototype for function 'goodix_ts_stage2_init' [-Wmissing-prototypes]
+ 3104 | int goodix_ts_stage2_init(struct goodix_ts_core *cd)
+      |     ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:3104:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 3104 | int goodix_ts_stage2_init(struct goodix_ts_core *cd)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:3504:6: warning: no previous prototype for function 'goodix_ic_switch_mode' [-Wmissing-prototypes]
+ 3504 | void goodix_ic_switch_mode(u8 _gesture_type)
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:3504:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 3504 | void goodix_ic_switch_mode(u8 _gesture_type)
+      | ^
+      | static 
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:3566:6: warning: no previous prototype for function 'goodix_game_mode_update' [-Wmissing-prototypes]
+ 3566 | void goodix_game_mode_update(long mode_update_flag, int mode_value[Touch_Mode_NUM])
+      |      ^
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/4/execroot/_main/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c:3566:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 3566 | void goodix_game_mode_update(long mode_update_flag, int mode_value[Touch_Mode_NUM])
+      | ^
+      | static 
+1 warning generated.
+4 warnings generated.
+9 warnings generated.
+6 warnings generated.
+[1,076 / 1,077] [Prepa] Copying outputs //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core
+INFO: Found 1 target...
+Target //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core up-to-date:
+  bazel-bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/goodix_core.ko
+  bazel-bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/sun_perf_goodix_core.check_no_remaining
+  bazel-bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/sun_perf_goodix_core_Module.symvers
+INFO: Elapsed time: 76.876s, Critical Path: 47.32s
+INFO: 6 processes: 1083 action cache hit, 1 internal, 5 linux-sandbox.
+INFO: Build completed successfully, 6 total actions
+BUILD_RC=0

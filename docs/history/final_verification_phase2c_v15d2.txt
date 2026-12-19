@@ -1,0 +1,225 @@
+Phase 2C-v15d2 display-default-enable diagnostic image final verification
+offline only: no device connection, no adb, no fastboot, no flashing
+
+## 0. build, source delta, diagnostic-only preconditions
+Phase 2C-v15d2 incremental build command record
+
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact Bazel flags required by the task):
+
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 \
+  --//build/kernel/kleaf:allow_ddk_unsafe_headers \
+  --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group \
+  //soc-repo:sun_perf/drivers/soc/qcom/qcom_va_minidump
+
+Build log: out_phase2_boot/phase2c_v15d2_build.log
+Result: BUILD_RC=0; 'Build completed successfully'; elapsed 23.591s;
+        3 processes: 22 action cache hit, 1 internal, 2 linux-sandbox.
+Only qcom_va_minidump.ko was built; the display target was not rebuilt.
+
+New qcom_va_minidump.ko:
+  sha256 a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+  size 40520 bytes; Build ID a4de36356aa7b1826b8985d0e1c6535ec02f0e36
+  .modinfo depends=minidump (unchanged)
+  new undefined symbol vs old module: strcmp (kernel export; no module dependency change)
+Old qcom_va_minidump.ko:
+  sha256 8ff28866182d7ca360b5b16a19966491d7e395a91d06e9e1827d0ec904311985
+msm_drm.ko remains:
+  sha256 82df64389c3d05831e98110f36ffc432193de0ed0454d9d0f50fb76e44906ee6
+
+Source change: soc-repo/drivers/soc/qcom/qcom_va_minidump.c only.
+  - include <linux/string.h>
+  - after sysfs_create_group succeeds and after enable=false, if name == "display":
+    enable = true and pr_info("display group default enable=1\n").
+All other groups keep enable=false. No control flow, timeout or panic policy change.
+
+Build record end.
+patching file soc-repo/drivers/soc/qcom/qcom_va_minidump.c
+delta_patch_hunks=2
+PATCH_APPLY_TO_V15D=PASS
+SOURCE_CHANGE_SCOPE=only soc-repo/drivers/soc/qcom/qcom_va_minidump.c; 1 file, 2 hunks
+DIAGNOSTIC_ENABLE_CHANGE=display group only; no timeout/panic policy change
+
+## 1. qcom_va: display-only default enable and print string
+     9	#include <linux/init.h>
+    10	#include <linux/export.h>
+    11	#include <linux/kernel.h>
+    12	#include <linux/string.h>
+    13	#include <linux/module.h>
+   219		ATOMIC_INIT_NOTIFIER_HEAD(&va_md_s_data->va_md_s_notif_list);
+   220		INIT_LIST_HEAD(&va_md_s_data->va_md_s_nb_list);
+   221		va_md_s_data->enable = false;
+   222		/* v15d2 diagnostic: only the display group defaults enabled. */
+   223		if (!strcmp(name, "display")) {
+   224			va_md_s_data->enable = true;
+   225			pr_info("display group default enable=1\n");
+   226		}
+   227		list_add_tail(&va_md_s_data->va_md_s_list, &va_md_data.va_md_list);
+9349:CONFIG_QCOM_VA_MINIDUMP=m
+QCOM_VA_DISPLAY_DEFAULT_ENABLE=source: enable=false then if name=="display" -> enable=true after sysfs_create_group
+QCOM_VA_ENABLE_PRINT_SOURCE=pr_info("display group default enable=1\n")
+QCOM_VA_ENABLE_PRINT_DMESG=va-minidump: qcom_va_md_register: display group default enable=1
+
+## 2. new qcom_va module, undefined symbols and old module
+6va-minidump: %s: display group default enable=1
+--- /tmp/phase2c_v15d2_final_verify/qcom_old_undef.txt	2026-12-16 18:38:21.522636385 +0800
++++ /tmp/phase2c_v15d2_final_verify/qcom_new_undef.txt	2026-12-16 18:38:21.534636387 +0800
+@@ -42,6 +42,7 @@
+ rsi_present
+ scnprintf
+ sized_strscpy
++strcmp
+ strnlen
+ sysfs_create_group
+ sysfs_remove_group
+QCOM_VA_MODULE_HASH=NEW; depends=minidump unchanged; new undefined=+strcmp; pr_info string present
+
+## 3. deliverable image, size, hash and AVB verification
+V15D2_AVB_PREFIX_EQUALS_PURE=PASS
+Footer version:           1.0
+Image size:               100663296 bytes
+Original image size:      11399168 bytes
+VBMeta offset:            11399168
+VBMeta size:              640 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          384 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            11399168 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  eebe048591c08d21421a6502ace0f33f389b8416c2b43c5e5ee92203c03ccba3
+      Digest:                d98c6d8d30a703cb484b7d959125783424df1b816e28e5fe6c6f1b732dc01820
+      Flags:                 0
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+Verifying image /tmp/phase2c_v15d2_final_verify/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v15d2_final_verify/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v15d2_final_verify/avb_verify/vendor_boot.img for image of 11399168 bytes
+V15D2_AVB_VERIFY=PASS
+
+## 4. v15D/v14 and all earlier images, v15D evidence and immutable inputs
+vendor_boot_618_allinone_avb.img: OK
+vendor_boot_618_allinone_capture_avb.img: OK
+vendor_boot_618_phase2b_avb.img: OK
+vendor_boot_618_phase2b_capture_avb.img: OK
+vendor_boot_618_phase2c_avb.img: OK
+vendor_boot_618_phase2c_capture_avb.img: OK
+vendor_boot_618_phase2c_v10_avb.img: OK
+vendor_boot_618_phase2c_v10_capture_avb.img: OK
+vendor_boot_618_phase2c_v11_avb.img: OK
+vendor_boot_618_phase2c_v11_capture_avb.img: OK
+vendor_boot_618_phase2c_v12_avb.img: OK
+vendor_boot_618_phase2c_v12_capture_avb.img: OK
+vendor_boot_618_phase2c_v12_live_avb.img: OK
+vendor_boot_618_phase2c_v13_avb.img: OK
+vendor_boot_618_phase2c_v14_avb.img: OK
+vendor_boot_618_phase2c_v15d_avb.img: OK
+vendor_boot_618_phase2c_v2_avb.img: OK
+vendor_boot_618_phase2c_v2_capture_avb.img: OK
+vendor_boot_618_phase2c_v3_avb.img: OK
+vendor_boot_618_phase2c_v3_capture_avb.img: OK
+vendor_boot_618_phase2c_v4_avb.img: OK
+vendor_boot_618_phase2c_v4_capture_avb.img: OK
+vendor_boot_618_phase2c_v5_avb.img: OK
+vendor_boot_618_phase2c_v5_capture_avb.img: OK
+vendor_boot_618_phase2c_v6_avb.img: OK
+vendor_boot_618_phase2c_v6_capture_avb.img: OK
+vendor_boot_618_phase2c_v7_avb.img: OK
+vendor_boot_618_phase2c_v7_capture_avb.img: OK
+vendor_boot_618_phase2c_v8_avb.img: OK
+vendor_boot_618_phase2c_v8_capture_avb.img: OK
+vendor_boot_618_phase2c_v9_avb.img: OK
+vendor_boot_618_phase2c_v9_capture_avb.img: OK
+vendor_boot_618_usb_only_avb.img: OK
+vendor_dlkm_618_v7.img: OK
+phase2c_v13/vendor_boot_618_phase2c_v13.img: OK
+phase2c_v14/vendor_boot_618_phase2c_v14.img: OK
+phase2c_v15d/vendor_boot_618_phase2c_v15d.img: OK
+PRIOR_IMAGES_37_AND_V15D_EVIDENCE_PRESERVED=PASS
+
+## 5. DTB / fstab / bootconfig equality and image contents
+DTB == stock (cmp PASS)
+fstab == v15D; bootconfig == v15D (cmp PASS)
+DTB_FSTAB_BOOTCONFIG=PASS
+
+## 6. image ramdisk and module delta v15D -> v15D2
+ramdisk_files=194
+changed_files=1
+changed=lib/modules/qcom_va_minidump.ko
+old_qcom_va_sha256=8ff28866182d7ca360b5b16a19966491d7e395a91d06e9e1827d0ec904311985
+new_qcom_va_sha256=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+msm_drm_sha256=82df64389c3d05831e98110f36ffc432193de0ed0454d9d0f50fb76e44906ee6
+msm_drm_unchanged=PASS
+module_count=187
+modules_load_lines=187
+modules_dep_unchanged_vs_v15d=PASS
+modules_load_unchanged_vs_v15d=PASS
+modules_load_recovery_unchanged_vs_v15d=PASS
+modules_alias_unchanged_vs_v15d=PASS
+modules_softdep_unchanged_vs_v15d=PASS
+modules_load_order_minidump_before_qcom_va_before_msm_drm=PASS
+other_186_modules_unchanged=PASS
+msm_kgsl_unchanged=PASS
+MODULE_DELTA_V15D_TO_V15D2=PASS
+
+## 7. msm_drm (B instrumentation, fops, v13/v14 preservation) and qcom_va metadata
+new_fops_offset=0x59a70 new_fop_flags=0x20 new_bit5=1
+old_fops_offset=0x59a70 old_fop_flags=0x20 old_bit5=1
+MSM_DRM_FOP_UNSIGNED_OFFSET=PASS
+V13_FOP_V14_HAS_SMMU_MEM_BUF_PRESERVED=PASS; B_DIAGNOSTICS_PRESERVED=PASS; msm_drm hash 82df unchanged
+
+## 8. module closure: standalone 187 and merged 190
+modules=187 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+modules=190 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 187 final_set_equals_payload=PASS qcom_va=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+merged total 190 final_set_equals_payload=PASS qcom_va=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+closure_187_190=PASS
+v15d_total=187 v15d2_total=187 added=0 removed=0
+changed_module=qcom_va_minidump.ko
+v15d_qcom_va_sha256=8ff28866182d7ca360b5b16a19966491d7e395a91d06e9e1827d0ec904311985
+v15d2_qcom_va_sha256=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+all_other_186_modules_identical=PASS
+CLOSURE_DELTA=PASS
+note: closure missing_meta_deps remains the known sched-walt entries as in v15D; unresolved/crc/vermagic/undef/duplicate are zero
+
+## 9. QEMU 6.18 smoke: v15D2 187-module image payload and modules.load
+[initramfs] Packed 187 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4891973 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v15d2/evidence/qemu_phase2c_v15d2_187.log
+Smoke completed : True
+Modules PASS    : 187
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+QEMU_MODULES_LOAD_EQUALS_V15D2_IMAGE_MODULES_LOAD=PASS
+QEMU_187_SMOKE=PASS (187 PASS / 0 FAIL / 0 Kernel findings; new qcom_va loaded)
+QEMU_SCOPE=offline synthetic module load smoke; no device display/VA/KVA test; no runtime display enable observation
+
+## 10. v15D2 declaration and final artifacts
+V15D2_CHANGE=only qcom_va display-group default enable=1 + pr_info; qcom_va_minidump.ko rebuilt; msm_drm.ko unchanged
+B_DIAGNOSTICS=retained (msm_drm 82df unchanged)
+NO_DEVICE_ACCESS=yes; no adb/fastboot/flashing; no device rawdump
+KVA_CAPTURE=not_claimed; runtime qcom_va registration not observed on a device
+ENABLE_PRINT=dmesg expected: va-minidump: qcom_va_md_register: display group default enable=1
+ENABLE_SCOPE=display only; KGSL/Camera/other groups unchanged
+V15D_UNCHANGED=images/final verification/report/delta patch preserved; v14/earlier preserved
+6bfd793ad75bf58741086b7de5572b4efcdecc979fdb67a1b10a487e1fc6f5e2  out_phase2_boot/vendor_boot_618_phase2c_v15d2_avb.img
+debbc31dbf1584176cbeca92526e8bdd29632c9144470a7cca95a3f4c99a3146  out_phase2_boot/phase2c_v15d2/vendor_boot_618_phase2c_v15d2.img
+a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f  out_phase2_boot/phase2c_v15d2/evidence/qcom_va_minidump.ko
+82df64389c3d05831e98110f36ffc432193de0ed0454d9d0f50fb76e44906ee6  out_phase2_boot/phase2c_v15d/evidence/msm_drm.ko
+d6f58df655c29a94680b2c6954f51f7a7a58f1580c88f697e5b8a58d4dc1f63c  phase2c_v15d2_delta_from_v15d.patch
+2b736454a8610a91f06a20abf8cd84bd02335919d96ab3b66d24335e3a568569  out_phase2_boot/phase2c_v15d2/evidence/qcom_va_module_verify_v15d2.txt
+d9b176724041d394ee4972b8231cb77700b7a64ba7b29fe394cb552e36bb804c  out_phase2_boot/phase2c_v15d/evidence/config_evidence_v15d.txt
+c7c6fc57db175e3466524a03c787e3f0f233987a1f146e124d6a497cb59bf0a2  out_phase2_boot/phase2c_v15d/evidence/kva_expected_regions_v15d.txt
+
+FINAL_VERIFICATION_V15D2=PASS

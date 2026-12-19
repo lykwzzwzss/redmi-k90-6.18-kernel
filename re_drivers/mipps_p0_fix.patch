@@ -1,0 +1,2580 @@
+diff -ruN a/mipps/include_compat/linux/soc/qcom/qti_pmic_glink.h b/mipps/include_compat/linux/soc/qcom/qti_pmic_glink.h
+--- a/mipps/include_compat/linux/soc/qcom/qti_pmic_glink.h	2026-12-17 14:26:37.799423556 +0800
++++ b/mipps/include_compat/linux/soc/qcom/qti_pmic_glink.h	1970-01-01 08:00:00.000000000 +0800
+@@ -1,76 +0,0 @@
+-/* SPDX-License-Identifier: GPL-2.0-only */
+-/*
+- * Copyright (c) 2019-2020, The Linux Foundation. All rights reserved.
+- * Copyright (c) 2023, Qualcomm Innovation Center, Inc. All rights reserved.
+- */
+-
+-#ifndef __QTI_PMIC_GLINK_H
+-#define __QTI_PMIC_GLINK_H
+-
+-#include <linux/types.h>
+-
+-struct pmic_glink_client;
+-struct device;
+-
+-enum pmic_glink_state {
+-	PMIC_GLINK_STATE_DOWN,
+-	PMIC_GLINK_STATE_UP,
+-};
+-
+-/**
+- * struct pmic_glink_client_data - pmic_glink client data
+- * @name:	Client name
+- * @id:		Unique id for client for communication
+- * @priv:	private data for client
+- * @msg_cb:	callback function for client to receive the messages that
+- *		are intended to be delivered to it over PMIC Glink
+- * @state_cb:	callback function to notify pmic glink state in the event of
+- *		a subsystem restart (SSR) or a protection domain restart (PDR)
+- */
+-struct pmic_glink_client_data {
+-	const char	*name;
+-	u32		id;
+-	void		*priv;
+-	int		(*msg_cb)(void *priv, void *data, size_t len);
+-	void		(*state_cb)(void *priv, enum pmic_glink_state state);
+-};
+-
+-/**
+- * struct pmic_glink_hdr - PMIC Glink message header
+- * @owner:	message owner for a client
+- * @type:	message type
+- * @opcode:	message opcode
+- */
+-struct pmic_glink_hdr {
+-	u32 owner;
+-	u32 type;
+-	u32 opcode;
+-};
+-
+-#if IS_ENABLED(CONFIG_QTI_PMIC_GLINK)
+-struct pmic_glink_client *pmic_glink_register_client(struct device *dev,
+-			const struct pmic_glink_client_data *client_data);
+-int pmic_glink_unregister_client(struct pmic_glink_client *client);
+-int pmic_glink_write(struct pmic_glink_client *client, void *data,
+-			size_t len);
+-#else
+-static inline struct pmic_glink_client *pmic_glink_register_client(
+-			struct device *dev,
+-			const struct pmic_glink_client_data *client_data)
+-{
+-	return ERR_PTR(-ENODEV);
+-}
+-
+-static inline int pmic_glink_unregister_client(struct pmic_glink_client *client)
+-{
+-	return -ENODEV;
+-}
+-
+-static inline int pmic_glink_write(struct pmic_glink_client *client, void *data,
+-				size_t len)
+-{
+-	return -ENODEV;
+-}
+-#endif
+-
+-#endif
+diff -ruN a/mipps/src/Kbuild b/mipps/src/Kbuild
+--- a/mipps/src/Kbuild	2026-12-17 14:26:37.799543137 +0800
++++ b/mipps/src/Kbuild	2026-12-16 19:22:04.288692373 +0800
+@@ -5,5 +5,3 @@
+ #
+ obj-m += mipps_pd.o sc8581_sy6541.o
+ mipps_pd-y := mipps_glink.o mipps_pd_core.o mipps_pd_sysfs.o
+-
+-ccflags-y += -I$(src)/../include_compat
+diff -ruN a/mipps/src/mipps_cp.h b/mipps/src/mipps_cp.h
+--- a/mipps/src/mipps_cp.h	2026-12-17 14:26:37.799668199 +0800
++++ b/mipps/src/mipps_cp.h	2026-12-16 20:34:06.939435495 +0800
+@@ -79,5 +79,8 @@
+ int mipps_cp_get_errorhl_stat(u8 *val);
+ int mipps_cp_reprogram_protections(void);
+ int mipps_cp_dump_registers(void);
++/* Explicit emergency shutdown: allowed even in read_only_mode=1; clears
++ * outputs/ADC, requests NLPM on demand and latches the fault state. */
++int mipps_cp_force_safe_off(void);
+ 
+ #endif /* _MIPPS_CP_H */
+diff -ruN a/mipps/src/mipps_glink.c b/mipps/src/mipps_glink.c
+--- a/mipps/src/mipps_glink.c	2026-12-17 14:26:37.800049356 +0800
++++ b/mipps/src/mipps_glink.c	2026-12-17 12:03:04.243865682 +0800
+@@ -3,16 +3,18 @@
+  * MiPPS PMIC-GLink transport (rewrite of mca_adsp_glink.ko, annibale/SM8750).
+  *
+  * Compared with the original binary this file:
+- *  - validates every incoming length before touching fields (the original
+- *    callback indexed 280-byte responses and 16-byte notify headers without
+- *    bounds checks);
+- *  - clears the saved ADSP retcode before every request.  The original left
+- *    the previous error value in mca_glink_data->retcode (offset 0xd4), so a
+- *    later successful request could still return the stale error;
++ *  - validates every incoming length, owner, type, opcode, property and
++ *    sequence number before completing a waiting request;
++ *  - drops malformed or stale responses instead of completing the next
++ *    request with stale data or a stale error;
++ *  - synchronises ops unregistration against running state/notify callbacks
++ *    and queued sync work;
++ *  - supports both the main (0x800a) and QBG (0x8009) ops notification
++ *    paths;
++ *  - protects the global transport and in-flight requests with a lifecycle
++ *    rwsem so remove() cannot race a transfer or callback;
+  *  - unregisters both PMIC-GLink clients on remove (the original remove()
+- *    was empty and leaked both clients);
+- *  - rejects payloads larger than 255 bytes instead of silently copying a
+- *    larger length into the fixed 256-byte buffer.
++ *    was empty and leaked both clients).
+  *
+  * Wire protocol facts (all verified from mca_adsp_glink.ko, ELF 0x0000..):
+  *  - request header 20 bytes: owner, type(1), opcode(1=read,2=write),
+@@ -21,10 +23,9 @@
+  *    seq; followed by 256 payload bytes, total 280 (0x118).
+  *  - notification header 16 bytes: owner, type(2), opcode, event; followed
+  *    by payload (the original always passed 0x100 bytes to ops->notify).
+- *  - seq is incremented once per request and must be echoed by ADSP; a
+- *    response with a different seq is dropped (the caller times out after
+- *    250 jiffies, exactly like the original wait_for_completion_timeout call
+- *    at 0x00100a80 which passes the literal 250, not milliseconds).
++ *  - seq is incremented once per request and must be echoed by ADSP.  A
++ *    full 280-byte response with matching owner/opcode/property/seq is the
++ *    only way to complete a waiting request.
+  *  - a request sent while state != UP returns -107 (-ENOTCONN); timeout
+  *    returns -110 (-ETIMEDOUT).  The synchronous helpers return the ADSP
+  *    retcode field directly (0 on success).
+@@ -37,7 +38,10 @@
+ #include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/platform_device.h>
++#include <linux/refcount.h>
++#include <linux/rwsem.h>
+ #include <linux/soc/qcom/qti_pmic_glink.h>
++#include <linux/spinlock.h>
+ #include <linux/string.h>
+ #include <linux/workqueue.h>
+ 
+@@ -48,6 +52,14 @@
+ static_assert(offsetof(struct mipps_glink_req, seq) == 16);
+ static_assert(offsetof(struct mipps_glink_rsp, data) == 24);
+ 
++struct mipps_glink_ops_slot {
++	const struct mipps_glink_ops *ops;
++	void			*priv;
++	refcount_t		refs;
++	struct completion	drained;
++	bool			draining;
++};
++
+ struct mipps_glink {
+ 	struct device		*dev;
+ 	struct pmic_glink_client	*client_main;
+@@ -57,89 +69,252 @@
+ 	int			state;		/* 1 = up, 0 = down */
+ 	struct work_struct	sync_work;
+ 	u32			seq;
+-	u32			cur_prop;
+ 	int			retcode;
+ 	u8			rx_data[MIPPS_GLINK_DATA_SIZE];
+ 	struct mutex		ops_lock;
+-	const struct mipps_glink_ops	*ops;
+-	void			*ops_priv;
++	struct mipps_glink_ops_slot main_ops;
++	struct mipps_glink_ops_slot qbg_ops;
++	spinlock_t		state_lock;
++	u32			state_gen;
++	u32			sync_gen;
++	bool			state_seen;
++	bool			removing;
++	spinlock_t		req_lock;
++	bool			req_active;
++	u32			req_owner;
++	u32			req_opcode;
++	u32			req_prop;
++	u32			req_seq;
+ };
+ 
+ static struct mipps_glink *mipps_glink_dev;
++static DECLARE_RWSEM(mipps_glink_life_lock);
+ 
+-static void mipps_glink_sync_work(struct work_struct *work)
++static bool mipps_glink_slot_get(struct mipps_glink *g,
++				 struct mipps_glink_ops_slot *slot,
++				 const struct mipps_glink_ops **ops,
++				 void **priv)
+ {
+-	struct mipps_glink *g = container_of(work, struct mipps_glink, sync_work);
++	mutex_lock(&g->ops_lock);
++	if (!slot->ops) {
++		mutex_unlock(&g->ops_lock);
++		return false;
++	}
++	*ops = slot->ops;
++	*priv = slot->priv;
++	refcount_inc(&slot->refs);
++	mutex_unlock(&g->ops_lock);
++	return true;
++}
++
++static void mipps_glink_slot_put(struct mipps_glink *g,
++				 struct mipps_glink_ops_slot *slot)
++{
++	if (refcount_dec_and_test(&slot->refs))
++		complete(&slot->drained);
++}
++
++static void mipps_glink_dispatch_up(struct mipps_glink *g)
++{
++	struct mipps_glink_ops_slot *slots[2] = { &g->main_ops, &g->qbg_ops };
++	int i;
++
++	for (i = 0; i < 2; i++) {
++		const struct mipps_glink_ops *ops;
++		void *priv;
++
++		if (!mipps_glink_slot_get(g, slots[i], &ops, &priv))
++			continue;
++		if (ops->up)
++			ops->up(priv);
++		mipps_glink_slot_put(g, slots[i]);
++	}
++}
++
++static void mipps_glink_dispatch_down(struct mipps_glink *g)
++{
++	struct mipps_glink_ops_slot *slots[2] = { &g->main_ops, &g->qbg_ops };
++	int i;
++
++	for (i = 0; i < 2; i++) {
++		const struct mipps_glink_ops *ops;
++		void *priv;
++
++		if (!mipps_glink_slot_get(g, slots[i], &ops, &priv))
++			continue;
++		if (ops->down)
++			ops->down(priv);
++		mipps_glink_slot_put(g, slots[i]);
++	}
++}
++
++static void mipps_glink_dispatch_notify(struct mipps_glink *g, u32 owner,
++					u32 event, const void *data, u32 len)
++{
++	struct mipps_glink_ops_slot *slot = (owner == MIPPS_GLINK_OWNER_QBG) ?
++					    &g->qbg_ops : &g->main_ops;
+ 	const struct mipps_glink_ops *ops;
+ 	void *priv;
+ 
++	if (!mipps_glink_slot_get(g, slot, &ops, &priv))
++		return;
++	if (ops->notify)
++		ops->notify(event, data, len, priv);
++	mipps_glink_slot_put(g, slot);
++}
++
++static int mipps_glink_slot_register(struct mipps_glink *g,
++				     struct mipps_glink_ops_slot *slot,
++				     const struct mipps_glink_ops *ops,
++				     void *priv)
++{
++	int ret = 0;
++
+ 	mutex_lock(&g->ops_lock);
+-	ops = g->ops;
+-	priv = g->ops_priv;
++	if (slot->ops || slot->draining) {
++		ret = -EBUSY;
++	} else {
++		init_completion(&slot->drained);
++		refcount_set(&slot->refs, 1);
++		slot->priv = priv;
++		slot->ops = ops;
++	}
+ 	mutex_unlock(&g->ops_lock);
++	return ret;
++}
++
++static void mipps_glink_slot_unregister(struct mipps_glink *g,
++				       struct mipps_glink_ops_slot *slot,
++				       void *priv)
++{
++	bool wait = false;
++
++	mutex_lock(&g->ops_lock);
++	if (slot->ops && slot->priv == priv) {
++		slot->ops = NULL;
++		slot->priv = NULL;
++		slot->draining = true;
++		if (!refcount_dec_and_test(&slot->refs))
++			wait = true;
++	}
++	mutex_unlock(&g->ops_lock);
++
++	if (wait)
++		wait_for_completion(&slot->drained);
++
++	mutex_lock(&g->ops_lock);
++	if (slot->draining)
++		slot->draining = false;
++	mutex_unlock(&g->ops_lock);
++}
+ 
+-	if (ops && ops->up)
+-		ops->up(priv);
++static void mipps_glink_sync_work(struct work_struct *work)
++{
++	struct mipps_glink *g = container_of(work, struct mipps_glink, sync_work);
++	unsigned long flags;
++	bool run;
++
++	spin_lock_irqsave(&g->state_lock, flags);
++	run = (READ_ONCE(g->state) == 1 && g->sync_gen == g->state_gen);
++	spin_unlock_irqrestore(&g->state_lock, flags);
++	if (run)
++		mipps_glink_dispatch_up(g);
+ }
+ 
+ bool mipps_glink_driver_ready(void)
+ {
+-	return READ_ONCE(mipps_glink_dev) != NULL;
++	bool ready;
++
++	down_read(&mipps_glink_life_lock);
++	ready = READ_ONCE(mipps_glink_dev) != NULL;
++	up_read(&mipps_glink_life_lock);
++	return ready;
+ }
+ 
+ bool mipps_glink_is_up(void)
+ {
+-	struct mipps_glink *g = READ_ONCE(mipps_glink_dev);
++	struct mipps_glink *g;
++	bool up = false;
+ 
+-	return g && READ_ONCE(g->state) == 1;
++	down_read(&mipps_glink_life_lock);
++	g = READ_ONCE(mipps_glink_dev);
++	if (g)
++		up = READ_ONCE(g->state) == 1;
++	up_read(&mipps_glink_life_lock);
++	return up;
+ }
+ 
+ int mipps_glink_register_ops(const struct mipps_glink_ops *ops, void *priv)
+ {
+-	struct mipps_glink *g = READ_ONCE(mipps_glink_dev);
+-	int ret = 0;
++	struct mipps_glink *g;
++	int ret;
+ 
+-	if (!g || !ops)
++	if (!ops)
++		return -EINVAL;
++	down_read(&mipps_glink_life_lock);
++	g = READ_ONCE(mipps_glink_dev);
++	if (!g) {
++		up_read(&mipps_glink_life_lock);
+ 		return -ENODEV;
+-
+-	mutex_lock(&g->ops_lock);
+-	if (g->ops)
+-		ret = -EBUSY;
+-	else {
+-		g->ops = ops;
+-		g->ops_priv = priv;
+ 	}
+-	mutex_unlock(&g->ops_lock);
+-
++	ret = mipps_glink_slot_register(g, &g->main_ops, ops, priv);
++	up_read(&mipps_glink_life_lock);
+ 	return ret;
+ }
+ 
+ void mipps_glink_unregister_ops(void *priv)
+ {
+-	struct mipps_glink *g = READ_ONCE(mipps_glink_dev);
++	struct mipps_glink *g;
+ 
+-	if (!g)
+-		return;
++	down_read(&mipps_glink_life_lock);
++	g = READ_ONCE(mipps_glink_dev);
++	if (g)
++		mipps_glink_slot_unregister(g, &g->main_ops, priv);
++	up_read(&mipps_glink_life_lock);
++}
+ 
+-	mutex_lock(&g->ops_lock);
+-	if (g->ops_priv == priv) {
+-		g->ops = NULL;
+-		g->ops_priv = NULL;
++int mipps_glink_qbg_register_ops(const struct mipps_glink_ops *ops, void *priv)
++{
++	struct mipps_glink *g;
++	int ret;
++
++	if (!ops)
++		return -EINVAL;
++	down_read(&mipps_glink_life_lock);
++	g = READ_ONCE(mipps_glink_dev);
++	if (!g) {
++		up_read(&mipps_glink_life_lock);
++		return -ENODEV;
+ 	}
+-	mutex_unlock(&g->ops_lock);
++	ret = mipps_glink_slot_register(g, &g->qbg_ops, ops, priv);
++	up_read(&mipps_glink_life_lock);
++	return ret;
++}
++
++void mipps_glink_qbg_unregister_ops(void *priv)
++{
++	struct mipps_glink *g;
++
++	down_read(&mipps_glink_life_lock);
++	g = READ_ONCE(mipps_glink_dev);
++	if (g)
++		mipps_glink_slot_unregister(g, &g->qbg_ops, priv);
++	up_read(&mipps_glink_life_lock);
+ }
+ 
+ /*
+- * Complete the pending request.  A notification is dispatched to the main
+- * owner's ops; notifications addressed to owner 0x8009 are dropped because
+- * no qbg consumer exists in the modules under review (the original routed
+- * them to a second, empty ops list).
++ * Complete the pending request only when every response field matches the
++ * request currently on the wire.  Notifications are routed by owner to the
++ * main or QBG ops slot.  Malformed or mismatched frames are dropped without
++ * completing, so the caller times out instead of consuming stale data.
+  */
+ static int mipps_glink_callback(void *priv, void *data, size_t len)
+ {
+ 	struct mipps_glink *g = priv;
+ 	struct mipps_glink_rsp *rsp = data;
+-	u32 type, owner;
++	u32 type, owner, opcode, prop, retcode, seq;
++	unsigned long flags;
++	bool do_complete = false;
+ 
+ 	if (!g || !data || len < 8)
+ 		return 0;
+@@ -149,8 +324,6 @@
+ 
+ 	if (type == MIPPS_GLINK_TYPE_NOTIFY) {
+ 		struct mipps_glink_notify *n = data;
+-		const struct mipps_glink_ops *ops;
+-		void *ops_priv;
+ 		u32 event, payload_len;
+ 
+ 		if (len < sizeof(*n)) {
+@@ -159,89 +332,124 @@
+ 				owner, len);
+ 			return 0;
+ 		}
+-		if (owner != MIPPS_GLINK_OWNER_MAIN) {
+-			dev_dbg(g->dev,
+-				"dropping notify from owner 0x%x\n", owner);
+-			return 0;
+-		}
+ 		event = le32_to_cpu(n->event);
+ 		payload_len = min_t(size_t, len - sizeof(*n),
+ 				    MIPPS_GLINK_DATA_SIZE);
+-		mutex_lock(&g->ops_lock);
+-		ops = g->ops;
+-		ops_priv = g->ops_priv;
+-		mutex_unlock(&g->ops_lock);
+-		if (ops && ops->notify)
+-			ops->notify(event, n->data, payload_len, ops_priv);
++		mipps_glink_dispatch_notify(g, owner, event, n->data,
++					    payload_len);
+ 		return 0;
+ 	}
+ 
+-	if (len < 24) {
+-		/* The original read retcode from a 280-byte buffer unchecked. */
++	if (type != MIPPS_GLINK_TYPE_REQ_RESP) {
+ 		dev_err_ratelimited(g->dev,
+-			"short response: owner=0x%x len=%zu\n", owner, len);
+-		WRITE_ONCE(g->retcode, -EPROTO);
+-		complete(&g->done);
++			"unsupported glink type %u owner=0x%x len=%zu\n",
++			type, owner, len);
++		return 0;
++	}
++	if (len != MIPPS_GLINK_RESP_LEN) {
++		dev_err_ratelimited(g->dev,
++			"bad response length %zu owner=0x%x\n", len, owner);
+ 		return 0;
+ 	}
+ 
+-	if (len == MIPPS_GLINK_RESP_LEN && le32_to_cpu(rsp->retcode) == 0) {
+-		if (le32_to_cpu(rsp->seq) != READ_ONCE(g->seq)) {
+-			dev_err_ratelimited(g->dev,
+-				"invalid seq_num: %u != %u\n",
+-				READ_ONCE(g->seq), le32_to_cpu(rsp->seq));
+-			/* Original returns without completing: caller times out. */
+-			return 0;
+-		}
+-		if (le32_to_cpu(rsp->opcode) == MIPPS_GLINK_OPCODE_READ)
+-			memcpy(g->rx_data, rsp->data, MIPPS_GLINK_DATA_SIZE);
+-	} else {
++	opcode = le32_to_cpu(rsp->opcode);
++	prop = le32_to_cpu(rsp->prop_id);
++	retcode = le32_to_cpu(rsp->retcode);
++	seq = le32_to_cpu(rsp->seq);
++
++	spin_lock_irqsave(&g->req_lock, flags);
++	if (!g->req_active || owner != g->req_owner ||
++	    opcode != g->req_opcode || prop != g->req_prop ||
++	    seq != g->req_seq) {
++		spin_unlock_irqrestore(&g->req_lock, flags);
+ 		dev_err_ratelimited(g->dev,
+-			"glink retcode error, prop=%u retcode=%d len=%zu\n",
+-			le32_to_cpu(rsp->prop_id),
+-			le32_to_cpu(rsp->retcode), len);
+-		WRITE_ONCE(g->retcode, le32_to_cpu(rsp->retcode));
++			"late/mismatched response owner=0x%x op=%u prop=0x%x seq=%u (active=%d)\n",
++			owner, opcode, prop, seq, g->req_active);
++		return 0;
+ 	}
+-	complete(&g->done);
++	if (retcode == 0 && opcode == MIPPS_GLINK_OPCODE_READ)
++		memcpy(g->rx_data, rsp->data, MIPPS_GLINK_DATA_SIZE);
++	WRITE_ONCE(g->retcode, (int)retcode);
++	g->req_active = false;
++	do_complete = true;
++	spin_unlock_irqrestore(&g->req_lock, flags);
++	if (do_complete)
++		complete(&g->done);
+ 	return 0;
+ }
+ 
++/* PMIC-GLINK invokes this entry asynchronously.  Take the lifecycle read
++ * lock and re-check the published transport before touching g, so a callback
++ * racing remove() either completes before remove can proceed or observes a
++ * different/NULL global and drops without dereferencing freed memory. */
++static int mipps_glink_msg_cb(void *priv, void *data, size_t len)
++{
++	struct mipps_glink *g = priv;
++	int rc;
++
++	down_read(&mipps_glink_life_lock);
++	if (READ_ONCE(mipps_glink_dev) != g) {
++		up_read(&mipps_glink_life_lock);
++		return 0;
++	}
++	rc = mipps_glink_callback(g, data, len);
++	up_read(&mipps_glink_life_lock);
++	return rc;
++}
++
+ static void mipps_glink_state_cb(void *priv, enum pmic_glink_state state)
+ {
+ 	struct mipps_glink *g = priv;
+-	const struct mipps_glink_ops *ops;
+-	void *ops_priv;
++	unsigned long flags;
++	bool up = (state == PMIC_GLINK_STATE_UP);
+ 
+-	WRITE_ONCE(g->state, state == PMIC_GLINK_STATE_UP ? 1 : 0);
+-	if (state == PMIC_GLINK_STATE_UP) {
+-		queue_work_on(WORK_CPU_UNBOUND, system_wq, &g->sync_work);
++	spin_lock_irqsave(&g->state_lock, flags);
++	if (g->removing) {
++		spin_unlock_irqrestore(&g->state_lock, flags);
+ 		return;
+ 	}
++	g->state_seen = true;
++	g->state_gen++;
++	if (up) {
++		WRITE_ONCE(g->state, 1);
++		g->sync_gen = g->state_gen;
++		queue_work_on(WORK_CPU_UNBOUND, system_wq, &g->sync_work);
++	} else {
++		WRITE_ONCE(g->state, 0);
++	}
++	spin_unlock_irqrestore(&g->state_lock, flags);
+ 
+-	/* Mirrors the original: down is delivered synchronously. */
+-	mutex_lock(&g->ops_lock);
+-	ops = g->ops;
+-	ops_priv = g->ops_priv;
+-	mutex_unlock(&g->ops_lock);
+-	if (ops && ops->down)
+-		ops->down(ops_priv);
++	if (up)
++		return;
++	/* Down is delivered synchronously, as in the original. */
++	mipps_glink_dispatch_down(g);
+ }
+ 
+ static int mipps_glink_xfer(u32 owner, u32 opcode, u32 prop,
+ 			    const void *out, u32 out_len,
+ 			    void *in, u32 in_len)
+ {
+-	struct mipps_glink *g = READ_ONCE(mipps_glink_dev);
++	struct mipps_glink *g;
+ 	struct mipps_glink_req req;
+ 	struct pmic_glink_client *client;
++	unsigned long flags;
++	u32 seq;
+ 	int ret;
+ 
+-	if (!g)
+-		return -ENODEV;
+-	if (out_len > MIPPS_GLINK_DATA_MAX || in_len > MIPPS_GLINK_DATA_MAX)
+-		return -EINVAL;
+-	if ((out_len && !out) || (in_len && !in))
+-		return -EINVAL;
++	down_read(&mipps_glink_life_lock);
++	g = READ_ONCE(mipps_glink_dev);
++	if (!g) {
++		ret = -ENODEV;
++		goto out_life;
++	}
++	if (out_len > MIPPS_GLINK_DATA_MAX || in_len > MIPPS_GLINK_DATA_MAX) {
++		ret = -EINVAL;
++		goto out_life;
++	}
++	if ((out_len && !out) || (in_len && !in)) {
++		ret = -EINVAL;
++		goto out_life;
++	}
+ 
+ 	mutex_lock(&g->rw_lock);
+ 	if (READ_ONCE(g->state) != 1) {
+@@ -254,37 +462,51 @@
+ 	req.type = cpu_to_le32(MIPPS_GLINK_TYPE_REQ_RESP);
+ 	req.opcode = cpu_to_le32(opcode);
+ 	req.prop_id = cpu_to_le32(prop);
+-	/* Assigned through a u32 to avoid the 16-bit immediate restriction. */
+-	WRITE_ONCE(g->seq, READ_ONCE(g->seq) + 1);
+-	req.seq = cpu_to_le32(READ_ONCE(g->seq));
++	seq = READ_ONCE(g->seq) + 1;
++	WRITE_ONCE(g->seq, seq);
++	req.seq = cpu_to_le32(seq);
+ 	if (out_len)
+ 		memcpy(req.data, out, out_len);
+ 
+ 	reinit_completion(&g->done);
+-	WRITE_ONCE(g->cur_prop, prop);
+-	/* Fix: original never reset this, so stale errors leaked. */
+ 	WRITE_ONCE(g->retcode, 0);
+-
+-	client = (owner == MIPPS_GLINK_OWNER_QBG) ? g->client_qbg :
+-						   g->client_main;
++	spin_lock_irqsave(&g->req_lock, flags);
++	g->req_active = true;
++	g->req_owner = owner;
++	g->req_opcode = opcode;
++	g->req_prop = prop;
++	g->req_seq = seq;
++	spin_unlock_irqrestore(&g->req_lock, flags);
++
++	/* The original sends every owner through client #1 (main).  The QBG
++	 * client exists for receiving owner 0x8009 notifications. */
++	client = g->client_main;
++	if (!client) {
++		ret = -ENOTCONN;
++		goto out_req;
++	}
+ 	ret = pmic_glink_write(client, &req, sizeof(req));
+ 	if (ret)
+-		goto out_prop;
++		goto out_req;
+ 
+ 	if (!wait_for_completion_timeout(&g->done, MIPPS_GLINK_TIMEOUT)) {
+ 		dev_err_ratelimited(g->dev, "timeout prop=0x%x\n", prop);
+ 		ret = -ETIMEDOUT;
+-		goto out_prop;
++		goto out_req;
+ 	}
+ 
+ 	ret = READ_ONCE(g->retcode);
+ 	if (!ret && in_len)
+ 		memcpy(in, g->rx_data, in_len);
+ 
+-out_prop:
+-	WRITE_ONCE(g->cur_prop, MIPPS_GLINK_PROP_NONE);
++out_req:
++	spin_lock_irqsave(&g->req_lock, flags);
++	g->req_active = false;
++	spin_unlock_irqrestore(&g->req_lock, flags);
+ out_unlock:
+ 	mutex_unlock(&g->rw_lock);
++out_life:
++	up_read(&mipps_glink_life_lock);
+ 	return ret;
+ }
+ 
+@@ -322,6 +544,7 @@
+ {
+ 	struct mipps_glink *g;
+ 	struct pmic_glink_client_data cd;
++	unsigned long flags;
+ 	int ret;
+ 
+ 	g = devm_kzalloc(&pdev->dev, sizeof(*g), GFP_KERNEL);
+@@ -332,16 +555,23 @@
+ 	mutex_init(&g->rw_lock);
+ 	init_completion(&g->done);
+ 	mutex_init(&g->ops_lock);
++	spin_lock_init(&g->state_lock);
++	spin_lock_init(&g->req_lock);
+ 	INIT_WORK(&g->sync_work, mipps_glink_sync_work);
+ 	WRITE_ONCE(g->state, 0);
+ 	WRITE_ONCE(g->seq, 0);
+-	WRITE_ONCE(g->cur_prop, MIPPS_GLINK_PROP_NONE);
++	WRITE_ONCE(g->retcode, 0);
++	g->state_gen = 0;
++	g->sync_gen = 0;
++	g->state_seen = false;
++	g->removing = false;
++	g->req_active = false;
+ 
+ 	memset(&cd, 0, sizeof(cd));
+ 	cd.name = "mca_adap_glink";
+ 	cd.id = MIPPS_GLINK_OWNER_MAIN;
+ 	cd.priv = g;
+-	cd.msg_cb = mipps_glink_callback;
++	cd.msg_cb = mipps_glink_msg_cb;
+ 	cd.state_cb = mipps_glink_state_cb;
+ 	g->client_main = pmic_glink_register_client(&pdev->dev, &cd);
+ 	if (IS_ERR(g->client_main)) {
+@@ -366,12 +596,28 @@
+ 	}
+ 
+ 	platform_set_drvdata(pdev, g);
+-	/*
+-	 * The original initialises mca_glink_data->state to 1 in probe
+-	 * (str w?, [x19, #0x68] after both clients are registered).
+-	 */
+-	WRITE_ONCE(g->state, 1);
++	down_write(&mipps_glink_life_lock);
++	if (READ_ONCE(mipps_glink_dev)) {
++		up_write(&mipps_glink_life_lock);
++		pmic_glink_unregister_client(g->client_qbg);
++		pmic_glink_unregister_client(g->client_main);
++		g->client_qbg = NULL;
++		g->client_main = NULL;
++		return -EBUSY;
++	}
+ 	WRITE_ONCE(mipps_glink_dev, g);
++	/* pmic_glink_register_client() succeeds only while the QTI PMIC-GLINK
++	 * core is currently up, so use that as the initial snapshot.  Any state
++	 * callback that ran during registration set state_seen and therefore
++	 * wins over this fallback (in particular a concurrent DOWN event). */
++	spin_lock_irqsave(&g->state_lock, flags);
++	if (!g->state_seen) {
++		WRITE_ONCE(g->state, 1);
++		g->state_gen++;
++		g->sync_gen = g->state_gen;
++	}
++	spin_unlock_irqrestore(&g->state_lock, flags);
++	up_write(&mipps_glink_life_lock);
+ 	dev_info(&pdev->dev, "MiPPS PMIC-GLink transport ready\n");
+ 	return 0;
+ }
+@@ -379,21 +625,34 @@
+ static void mipps_glink_remove(struct platform_device *pdev)
+ {
+ 	struct mipps_glink *g = platform_get_drvdata(pdev);
++	unsigned long flags;
+ 
+ 	if (!g)
+ 		return;
+ 
++	down_write(&mipps_glink_life_lock);
+ 	if (READ_ONCE(mipps_glink_dev) == g)
+ 		WRITE_ONCE(mipps_glink_dev, NULL);
+-
+-	mutex_lock(&g->rw_lock);
++	/* Stop new transfers and invalidate any queued UP work before telling
++	 * registered consumers that the link is down. */
++	spin_lock_irqsave(&g->state_lock, flags);
++	g->removing = true;
+ 	WRITE_ONCE(g->state, 0);
+-	mutex_unlock(&g->rw_lock);
++	g->state_gen++;
++	g->state_seen = true;
++	spin_unlock_irqrestore(&g->state_lock, flags);
+ 	cancel_work_sync(&g->sync_work);
+-	pmic_glink_unregister_client(g->client_qbg);
+-	g->client_qbg = NULL;
+-	pmic_glink_unregister_client(g->client_main);
+-	g->client_main = NULL;
++	mipps_glink_dispatch_down(g);
++	if (g->client_qbg) {
++		pmic_glink_unregister_client(g->client_qbg);
++		g->client_qbg = NULL;
++	}
++	if (g->client_main) {
++		pmic_glink_unregister_client(g->client_main);
++		g->client_main = NULL;
++	}
++	platform_set_drvdata(pdev, NULL);
++	up_write(&mipps_glink_life_lock);
+ }
+ 
+ struct platform_driver mipps_glink_driver = {
+diff -ruN a/mipps/src/mipps_internal.h b/mipps/src/mipps_internal.h
+--- a/mipps/src/mipps_internal.h	2026-12-17 14:26:37.800470959 +0800
++++ b/mipps/src/mipps_internal.h	2026-12-17 11:41:30.156803574 +0800
+@@ -61,11 +61,8 @@
+ 	u8	data[];
+ } __packed;
+ 
+-/*
+- * Callbacks used by mca_adsp_glink's registered ops lists (main owner only,
+- * owner 0x8009 notifications are dropped by the original driver because no
+- * qbg consumer is present in the 5 modules under review).
+- */
++/* Callbacks used by mca_adsp_glink's registered ops lists.  Notifications
++ * addressed to owner 0x8009 are routed to the QBG ops slot. */
+ struct mipps_glink_ops {
+ 	void (*down)(void *priv);
+ 	void (*up)(void *priv);
+@@ -76,6 +73,8 @@
+ bool mipps_glink_is_up(void);
+ int mipps_glink_register_ops(const struct mipps_glink_ops *ops, void *priv);
+ void mipps_glink_unregister_ops(void *priv);
++int mipps_glink_qbg_register_ops(const struct mipps_glink_ops *ops, void *priv);
++void mipps_glink_qbg_unregister_ops(void *priv);
+ 
+ int mipps_glink_read_prop(u32 prop, void *data, u32 len);
+ int mipps_glink_write_prop(u32 prop, const void *data, u32 len);
+diff -ruN a/mipps/src/mipps_pd_core.c b/mipps/src/mipps_pd_core.c
+--- a/mipps/src/mipps_pd_core.c	2026-12-17 14:26:37.800572647 +0800
++++ b/mipps/src/mipps_pd_core.c	2026-12-17 13:38:24.647576840 +0800
+@@ -26,6 +26,7 @@
+ #include <linux/mutex.h>
+ #include <linux/of.h>
+ #include <linux/platform_device.h>
++#include <linux/rwsem.h>
+ #include <linux/string.h>
+ #include <linux/types.h>
+ 
+@@ -51,6 +52,40 @@
+ 	"Software upper bound for PPS current requests in mA (default 2000)");
+ 
+ static struct mipps_pd *mipps_pd_dev;
++static DECLARE_RWSEM(mipps_pd_life_lock);
++
++/* Look up the current PD instance while holding the lifecycle read lock.
++ * The returned reference is valid until mipps_pd_put() is called. */
++static struct mipps_pd *mipps_pd_get(void)
++{
++	struct mipps_pd *pd;
++
++	down_read(&mipps_pd_life_lock);
++	pd = READ_ONCE(mipps_pd_dev);
++	if (!pd)
++		up_read(&mipps_pd_life_lock);
++	return pd;
++}
++
++static void mipps_pd_put(void)
++{
++	up_read(&mipps_pd_life_lock);
++}
++
++/* glink-only getters still require a probed PD instance, but do not need
++ * the pd pointer after the read lock is taken. */
++static int mipps_pd_read_prop_locked(u32 prop, void *data, size_t len)
++{
++	int ret;
++
++	down_read(&mipps_pd_life_lock);
++	if (!READ_ONCE(mipps_pd_dev))
++		ret = -ENODEV;
++	else
++		ret = mipps_glink_read_prop(prop, data, len);
++	up_read(&mipps_pd_life_lock);
++	return ret;
++}
+ 
+ /* Property IDs and lengths, verified from qcom_adsp_pd_protocol.ko. */
+ #define MIPPS_PD_PROP_TYPE		0x2000c
+@@ -114,9 +149,15 @@
+ 
+ bool mipps_pd_is_ready(void)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd;
++	bool ready = false;
+ 
+-	return pd && READ_ONCE(pd->glink_up) && mipps_glink_is_up();
++	pd = mipps_pd_get();
++	if (pd) {
++		ready = READ_ONCE(pd->glink_up) && mipps_glink_is_up();
++		mipps_pd_put();
++	}
++	return ready;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_is_ready);
+ 
+@@ -151,52 +192,52 @@
+ {
+ 	if (!val)
+ 		return -EINVAL;
+-	return mipps_glink_read_prop(MIPPS_PD_PROP_VERIFY_PROCESS, val, 4);
++	return mipps_pd_read_prop_locked(MIPPS_PD_PROP_VERIFY_PROCESS, val, 4);
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_verify_process);
+ 
+ int mipps_pd_set_verify_process(u32 val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	int ret;
+ 
++	if (!pd)
++		return -ENODEV;
+ 	ret = mipps_glink_write_prop(MIPPS_PD_PROP_VERIFY_PROCESS, &val, 4);
+ 	if (ret) {
+-		if (pd)
+-			dev_err(pd->dev, "set verify_process=%u failed: %d\n",
+-				val, ret);
+-		else
+-			pr_err("mipps_pd: set verify_process=%u failed: %d\n",
+-			       val, ret);
++		dev_err(pd->dev, "set verify_process=%u failed: %d\n",
++			val, ret);
++		mipps_pd_put();
+ 		return ret;
+ 	}
+-	if (pd) {
+-		mutex_lock(&pd->lock);
+-		pd->verify_process = val;
+-		mutex_unlock(&pd->lock);
+-	}
++	mutex_lock(&pd->lock);
++	pd->verify_process = val;
++	mutex_unlock(&pd->lock);
++	mipps_pd_put();
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_set_verify_process);
+ 
+ int mipps_pd_get_pd_verifed(u32 *val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd;
+ 
+ 	if (!val)
+ 		return -EINVAL;
++	pd = mipps_pd_get();
+ 	if (!pd)
+ 		return -ENODEV;
+ 	mutex_lock(&pd->lock);
+ 	*val = pd->pd_verified;
+ 	mutex_unlock(&pd->lock);
++	mipps_pd_put();
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_pd_verifed);
+ 
+ int mipps_pd_set_pd_verifed(u32 val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	u32 keep_pdo = 0;
+ 	int ret, ret2;
+ 
+@@ -206,6 +247,7 @@
+ 	ret = mipps_glink_write_prop(MIPPS_PD_PROP_SET_VERIFIED, &val, 4);
+ 	if (ret) {
+ 		dev_err(pd->dev, "set pd_verifed=%u failed: %d\n", val, ret);
++		mipps_pd_put();
+ 		return ret;
+ 	}
+ 	mutex_lock(&pd->lock);
+@@ -223,55 +265,65 @@
+ 	}
+ 	dev_info(pd->dev, "set pd_verifed=%u, support_keep_pdo=%u\n",
+ 		 val, keep_pdo);
++	mipps_pd_put();
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_set_pd_verifed);
+ 
+ int mipps_pd_get_pd_active(u32 *val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd;
+ 
+ 	if (!val)
+ 		return -EINVAL;
++	pd = mipps_pd_get();
+ 	if (!pd)
+ 		return -ENODEV;
+ 	mutex_lock(&pd->lock);
+ 	*val = pd->pd_active;
+ 	mutex_unlock(&pd->lock);
++	mipps_pd_put();
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_pd_active);
+ 
+ int mipps_pd_set_pd_active(u32 val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 
+ 	if (!pd)
+ 		return -ENODEV;
+ 	mutex_lock(&pd->lock);
+ 	pd->pd_active = val;
+ 	mutex_unlock(&pd->lock);
++	mipps_pd_put();
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_set_pd_active);
+ 
+ int mipps_pd_get_pd_type(u32 *val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd;
+ 	u32 raw = 0, out;
+ 	int ret;
+ 
+ 	if (!val)
+ 		return -EINVAL;
++	pd = mipps_pd_get();
++	if (!pd)
++		return -ENODEV;
+ 	ret = mipps_glink_read_prop(MIPPS_PD_PROP_TYPE, &raw, 4);
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
++	}
+ 	mutex_lock(&pd->lock);
+ 	if (raw == 0xb)
+ 		out = pd->pd_verified ? 0xc : 0xb;
+ 	else
+ 		out = 0; /* verified from 0x00100cf0: non-0xb maps to 0 */
+ 	mutex_unlock(&pd->lock);
++	mipps_pd_put();
+ 	*val = out;
+ 	return 0;
+ }
+@@ -282,7 +334,7 @@
+ { \
+ 	if (!val) \
+ 		return -EINVAL; \
+-	return mipps_glink_read_prop((_prop), val, sizeof(*val)); \
++	return mipps_pd_read_prop_locked((_prop), val, sizeof(*val)); \
+ } \
+ EXPORT_SYMBOL_GPL(_name)
+ 
+@@ -307,15 +359,17 @@
+ 
+ int mipps_pd_get_support_keep_pdo(u32 *val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd;
+ 
+ 	if (!val)
+ 		return -EINVAL;
++	pd = mipps_pd_get();
+ 	if (!pd)
+ 		return -ENODEV;
+ 	mutex_lock(&pd->lock);
+ 	*val = pd->support_keep_pdo;
+ 	mutex_unlock(&pd->lock);
++	mipps_pd_put();
+ 	return 0;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_support_keep_pdo);
+@@ -327,7 +381,7 @@
+ 
+ 	if (!vbus_mv || !ibus_ma)
+ 		return -EINVAL;
+-	ret = mipps_glink_read_prop(MIPPS_PD_PROP_PPS_STATUS, &raw, 4);
++	ret = mipps_pd_read_prop_locked(MIPPS_PD_PROP_PPS_STATUS, &raw, 4);
+ 	if (ret) /* original leaves the outputs untouched on failure */
+ 		return ret;
+ 	*vbus_mv = (raw >> 16) * 20;
+@@ -338,8 +392,7 @@
+ 
+ int mipps_pd_get_pdo_list(struct mipps_pdo *pdos, int count)
+ {
+-	struct device *dev = (READ_ONCE(mipps_pd_dev)) ?
+-				READ_ONCE(mipps_pd_dev)->dev : NULL;
++	struct mipps_pd *pd;
+ 	int ret, i;
+ 
+ 	if (!pdos)
+@@ -347,15 +400,19 @@
+ 	/* One entry is 12 bytes and the original transport limit is 255. */
+ 	if (count < 1 || count > 21)
+ 		return -EINVAL;
++	pd = mipps_pd_get();
++	if (!pd)
++		return -ENODEV;
+ 	ret = mipps_glink_read_prop(MIPPS_PD_PROP_GET_PDOS, pdos,
+ 				    count * sizeof(*pdos));
+-	if (!ret && dev) {
++	if (!ret) {
+ 		for (i = 0; i < count; i++)
+-			dev_dbg(dev,
++			dev_dbg(pd->dev,
+ 				"pdo[%d] min=%u max=%u cur=%u\n", i,
+ 				pdos[i].min_volt_mv, pdos[i].max_volt_mv,
+ 				pdos[i].max_current_ma);
+ 	}
++	mipps_pd_put();
+ 	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_pdo_list);
+@@ -367,7 +424,7 @@
+ 
+ 	if (!val)
+ 		return -EINVAL;
+-	ret = mipps_glink_read_prop(MIPPS_PD_PROP_CMD200, &raw, 4);
++	ret = mipps_pd_read_prop_locked(MIPPS_PD_PROP_CMD200, &raw, 4);
+ 	*val = (u8)raw;
+ 	return ret;
+ }
+@@ -377,7 +434,7 @@
+ {
+ 	if (!val)
+ 		return -EINVAL;
+-	return mipps_glink_read_prop(MIPPS_PD_PROP_CURRENT_STATE, val, 4);
++	return mipps_pd_read_prop_locked(MIPPS_PD_PROP_CURRENT_STATE, val, 4);
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_current_state);
+ 
+@@ -389,7 +446,7 @@
+ 
+ 	if (!buf || size < 0x40) /* original rejects len < 64 */
+ 		return -EINVAL;
+-	ret = mipps_glink_read_prop(MIPPS_PD_PROP_CURRENT_STATE, &raw, 4);
++	ret = mipps_pd_read_prop_locked(MIPPS_PD_PROP_CURRENT_STATE, &raw, 4);
+ 	if (ret)
+ 		return ret;
+ 	switch (raw) {
+@@ -425,7 +482,7 @@
+ 
+ 	if (!val)
+ 		return -EINVAL;
+-	ret = mipps_glink_read_prop(MIPPS_PD_PROP_CURRENT_STATE, &raw, 4);
++	ret = mipps_pd_read_prop_locked(MIPPS_PD_PROP_CURRENT_STATE, &raw, 4);
+ 	if (ret)
+ 		return ret;
+ 	if (raw == 0)
+@@ -440,7 +497,7 @@
+ 
+ int mipps_pd_select_pps_pdo(u32 vbus_mv, u32 ibus_ma)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	u32 req_ma = ibus_ma;
+ 	u32 raw;
+ 	int ret;
+@@ -448,8 +505,10 @@
+ 	if (!pd)
+ 		return -ENODEV;
+ 	ret = mipps_pd_check_power_write(pd, "select_pps_pdo");
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
++	}
+ 
+ 	if (ibus_ma > (u32)READ_ONCE(max_ibat_ma)) {
+ 		dev_warn_ratelimited(pd->dev,
+@@ -460,26 +519,31 @@
+ 	if (vbus_mv / 20 > 0xffff || req_ma / 50 > 0xffff) {
+ 		dev_err(pd->dev, "PPS request out of range: %u mV %u mA\n",
+ 			vbus_mv, req_ma);
++		mipps_pd_put();
+ 		return -ERANGE;
+ 	}
+ 	raw = ((vbus_mv / 20) << 16) | (req_ma / 50);
+ 	dev_info(pd->dev, "select_pps_pdo: %u mV, %u mA (requested %u mA)\n",
+ 		 (raw >> 16) * 20, (raw & 0xffff) * 50, ibus_ma);
+-	return mipps_glink_write_prop(MIPPS_PD_PROP_SELECT_PPS, &raw, 4);
++	ret = mipps_glink_write_prop(MIPPS_PD_PROP_SELECT_PPS, &raw, 4);
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_select_pps_pdo);
+ 
+ int mipps_pd_set_fixed_pd_volt(u32 vbus_mv)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	bool verifying;
+ 	int ret;
+ 
+ 	if (!pd)
+ 		return -ENODEV;
+ 	ret = mipps_pd_check_power_write(pd, "set_fixed_pd_volt");
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
++	}
+ 	mutex_lock(&pd->lock);
+ 	verifying = pd->verify_process != 0;
+ 	mutex_unlock(&pd->lock);
+@@ -487,24 +551,31 @@
+ 		/* Original silently skipped the write; we report -EBUSY. */
+ 		dev_warn(pd->dev,
+ 			"pd verify processing, won't set fixed pd volt\n");
++		mipps_pd_put();
+ 		return -EBUSY;
+ 	}
+ 	dev_info(pd->dev, "set_fixed_pd_volt: %u mV\n", vbus_mv);
+-	return mipps_glink_write_prop(MIPPS_PD_PROP_FIXED_VOLT, &vbus_mv, 4);
++	ret = mipps_glink_write_prop(MIPPS_PD_PROP_FIXED_VOLT, &vbus_mv, 4);
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_set_fixed_pd_volt);
+ 
+ int mipps_pd_set_gear_shift(u32 val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	int ret;
+ 
+ 	if (!pd)
+ 		return -ENODEV;
+ 	ret = mipps_pd_check_power_write(pd, "set_gear_shift");
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
+-	return mipps_glink_write_prop(MIPPS_PD_PROP_GEAR_SHIFT, &val, 4);
++	}
++	ret = mipps_glink_write_prop(MIPPS_PD_PROP_GEAR_SHIFT, &val, 4);
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_set_gear_shift);
+ 
+@@ -515,29 +586,37 @@
+  */
+ int mipps_pd_put_pps_max_power(u32 val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	int ret;
+ 
+ 	if (!pd)
+ 		return -ENODEV;
+ 	ret = mipps_pd_check_power_write(pd, "put_pps_max_power");
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
+-	return mipps_glink_write_prop(MIPPS_PD_PROP_PPS_MAX_POWER, &val, 4);
++	}
++	ret = mipps_glink_write_prop(MIPPS_PD_PROP_PPS_MAX_POWER, &val, 4);
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_put_pps_max_power);
+ 
+ int mipps_pd_set_cc_toggle(u8 val)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	int ret;
+ 
+ 	if (!pd)
+ 		return -ENODEV;
+ 	ret = mipps_pd_check_port_write(pd, "set_cc_toggle");
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
+-	return mipps_glink_write_prop(MIPPS_PD_PROP_CC_TOGGLE, &val, 1);
++	}
++	ret = mipps_glink_write_prop(MIPPS_PD_PROP_CC_TOGGLE, &val, 1);
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_set_cc_toggle);
+ 
+@@ -557,16 +636,22 @@
+  */
+ int mipps_pd_request_vdm_cmd(u32 cmd, const void *data, u32 len)
+ {
+-	struct mipps_pd *pd = READ_ONCE(mipps_pd_dev);
++	struct mipps_pd *pd = mipps_pd_get();
+ 	u8 buf[MIPPS_GLINK_DATA_MAX];
+ 	u32 prop;
+ 	bool swap = false;
+-	int i;
++	int i, ret;
+ 
+-	if (len && !data)
++	if (!pd)
++		return -ENODEV;
++	if (len && !data) {
++		mipps_pd_put();
+ 		return -EINVAL;
+-	if (len > MIPPS_GLINK_DATA_MAX)
++	}
++	if (len > MIPPS_GLINK_DATA_MAX) {
++		mipps_pd_put();
+ 		return -EINVAL;
++	}
+ 
+ 	switch (cmd) {
+ 	case 1:	prop = MIPPS_PD_PROP_VDM_CMD1; break;
+@@ -581,17 +666,15 @@
+ 	case 254: prop = MIPPS_PD_PROP_CMD254; break;
+ 	case 255: prop = MIPPS_PD_PROP_CMD255; break;
+ 	default:
+-		if (pd)
+-			dev_err_ratelimited(pd->dev,
+-					    "cmd:%u is not support\n", cmd);
+-		else
+-			pr_err_ratelimited("mipps_pd: cmd:%u is not support\n",
+-					   cmd);
++		dev_err_ratelimited(pd->dev, "cmd:%u is not support\n", cmd);
++		mipps_pd_put();
+ 		return -EINVAL;
+ 	}
+ 
+-	if (swap ? (len < 16) : (len < 4))
++	if (swap ? (len < 16) : (len < 4)) {
++		mipps_pd_put();
+ 		return -EINVAL;
++	}
+ 
+ 	memcpy(buf, data, len);
+ 	if (swap) {
+@@ -607,30 +690,41 @@
+ 		}
+ 	}
+ 	/* The original byte-swapped caller memory in place; we do not. */
+-	return mipps_glink_write_prop(prop, buf, len);
++	ret = mipps_glink_write_prop(prop, buf, len);
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_request_vdm_cmd);
+ 
+ int mipps_pd_get_vdm_cmd(u32 *state, struct mipps_vdm_data *data)
+ {
++	struct mipps_pd *pd;
+ 	int ret;
+ 
+ 	if (!state || !data)
+ 		return -EINVAL;
++	pd = mipps_pd_get();
++	if (!pd)
++		return -ENODEV;
+ 	ret = mipps_glink_read_prop(MIPPS_PD_PROP_VDM_STATE, state, 4);
+-	if (ret)
++	if (ret) {
++		mipps_pd_put();
+ 		return ret;
++	}
+ 
+ 	switch (*state) {
+ 	case 1:
+-		return mipps_glink_read_prop(MIPPS_PD_PROP_VDM_CMD1,
+-					      &data->cmd1_data, 4);
++		ret = mipps_glink_read_prop(MIPPS_PD_PROP_VDM_CMD1,
++					    &data->cmd1_data, 4);
++		break;
+ 	case 2:
+-		return mipps_glink_read_prop(MIPPS_PD_PROP_VDM_CMD2,
+-					      &data->cmd2_data, 4);
++		ret = mipps_glink_read_prop(MIPPS_PD_PROP_VDM_CMD2,
++					    &data->cmd2_data, 4);
++		break;
+ 	case 3:
+-		return mipps_glink_read_prop(MIPPS_PD_PROP_VDM_CMD3,
+-					      &data->cmd3_data, 4);
++		ret = mipps_glink_read_prop(MIPPS_PD_PROP_VDM_CMD3,
++					    &data->cmd3_data, 4);
++		break;
+ 	case 5: {
+ 		u32 v[4] = { 0, 0, 0, 0 };
+ 
+@@ -644,12 +738,15 @@
+ 		data->words[1] = v[1];
+ 		data->words[2] = v[2];
+ 		data->words[3] = v[3];
+-		return ret;
++		break;
+ 	}
+ 	default:
+ 		/* States 0/4/6/7/... return success without touching data. */
+-		return 0;
++		ret = 0;
++		break;
+ 	}
++	mipps_pd_put();
++	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_pd_get_vdm_cmd);
+ 
+@@ -714,15 +811,25 @@
+ 		return ret;
+ 	}
+ 	platform_set_drvdata(pdev, pd);
+-	WRITE_ONCE(mipps_pd_dev, pd);
+ 
+ 	ret = mipps_pd_sysfs_init(pd);
+ 	if (ret) {
+ 		dev_err(&pdev->dev, "sysfs init failed: %d\n", ret);
+-		WRITE_ONCE(mipps_pd_dev, NULL);
+ 		mipps_glink_unregister_ops(pd);
+ 		return ret;
+ 	}
++	down_write(&mipps_pd_life_lock);
++	if (READ_ONCE(mipps_pd_dev)) {
++		up_write(&mipps_pd_life_lock);
++		/* R-P1-05: never remove sysfs while holding the lifecycle write
++		 * lock; kernfs waits for active sysfs callbacks, and those
++		 * callbacks take mipps_pd_life_lock for read in exported APIs. */
++		mipps_pd_sysfs_exit(pd);
++		mipps_glink_unregister_ops(pd);
++		return -EBUSY;
++	}
++	WRITE_ONCE(mipps_pd_dev, pd);
++	up_write(&mipps_pd_life_lock);
+ 	dev_info(&pdev->dev, "MiPPS PD protocol ready (glink %s)\n",
+ 		 READ_ONCE(pd->glink_up) ? "up" : "down");
+ 	return 0;
+@@ -734,10 +841,19 @@
+ 
+ 	if (!pd)
+ 		return;
++	/* R-P1-05: remove sysfs before taking the write lock.  kernfs waits
++	 * in sysfs_remove_group() for active show/store callbacks; those
++	 * callbacks call exported PD APIs that take the lifecycle read lock.
++	 * Holding the write lock here would make the remove path wait for a
++	 * callback that is itself waiting for the read lock (ABBA deadlock).
++	 * Once sysfs is gone, take the write lock to drain in-flight exported
++	 * API users, unregister Glink ops and clear the global pointer. */
+ 	mipps_pd_sysfs_exit(pd);
++	down_write(&mipps_pd_life_lock);
+ 	mipps_glink_unregister_ops(pd);
+ 	if (READ_ONCE(mipps_pd_dev) == pd)
+ 		WRITE_ONCE(mipps_pd_dev, NULL);
++	up_write(&mipps_pd_life_lock);
+ }
+ 
+ static const struct of_device_id mipps_pd_of_match[] = {
+diff -ruN a/mipps/src/sc8581_sy6541.c b/mipps/src/sc8581_sy6541.c
+--- a/mipps/src/sc8581_sy6541.c	2026-12-17 14:26:37.801543338 +0800
++++ b/mipps/src/sc8581_sy6541.c	2026-12-17 11:35:34.767945103 +0800
+@@ -8,14 +8,18 @@
+  * threshold encodings come from that analysis; see the UNVERIFIED list there.
+  *
+  * Safety model:
+- *  - probe always runs the mandatory protection programming and read-back
+- *    verification, even when read_only_mode=1; if verification fails the
+- *    probe fails and the chip is never exposed to the charger framework;
+- *  - with read_only_mode=1 (default) no non-protection register write is
+- *    allowed at all (only protection programming, read-back and output
+- *    disable); enabling or adjusting the pump additionally requires
+- *    enable_charge_pump=1;
+- *  - turning any output off is always allowed.
++ *  - read_only_mode=1 (default) is a strict zero-write mode: probe only
++ *    reads the device id/status, never touches the NLPM GPIO and never
++ *    writes any register.  Every runtime write API rejects with -EPERM;
++ *    only the explicit mipps_cp_force_safe_off() emergency path may write.
++ *  - read_only_mode=0 explicitly enables the protection programming path.
++ *    With enable_charge_pump=0 the probe stays in a protect-only mode (it
++ *    disables outputs and programs protections but does not enable the
++ *    pump); full base init and runtime pump control require
++ *    enable_charge_pump=1 as a second independent guard.
++ *  - all safe-off paths clear REG_CTRL1 bits 7:3 with retry and multi-point
++ *    read-back, pull NLPM low and latch a fault that blocks later
++ *    enable_charge() until the module is reloaded.
+  */
+ #include <linux/module.h>
+ #include <linux/i2c.h>
+@@ -99,11 +103,14 @@
+ 	struct i2c_client *client;
+ 	struct mutex lock;
+ 	struct delayed_work irq_work;
++	struct delayed_work watchdog_work;
+ 	int irq;
+ 	int irq_gpio;
+ 	int nlpm_gpio;
+ 	bool irq_requested;
+ 	bool irq_wake;
++	bool nlpm_requested;
++	bool nlpm_high;
+ 	u32 chip_vendor;
+ 	u32 device_id;
+ 	u32 ic_role;
+@@ -127,14 +134,24 @@
+ 	bool ovpgate_en;
+ 	bool i2c_is_working;
+ 	bool prot_ok;
++	bool base_init_ok;	/* full base init completed without error */
++	bool charge_enabled;	/* software shadow of REG_CTRL1 bit7 */
++	bool fault_latched;	/* safe-off failure / watchdog / IRQ fault */
++	int watchdog_i2c_errors;
+ 	bool last_usb_present;
+ 	bool last_cboot;
+ 	struct dentry *debugfs_dir;
+ };
+ 
++#define SC8581_SAFE_OFF_RETRIES	5
++#define SC8581_WDT_POLL_MS		1000
++#define SC8581_WDT_MAX_I2C_ERRORS	3
++
++static void sc8581_watchdog_work_fn(struct work_struct *work);
++
+ static bool read_only_mode = true;
+ module_param(read_only_mode, bool, 0444);
+-MODULE_PARM_DESC(read_only_mode, "Refuse all non-protection register writes (default: true)");
++MODULE_PARM_DESC(read_only_mode, "Strict zero-write read-only mode; probe only reads and runtime writes return -EPERM (default: true)");
+ 
+ static bool enable_charge_pump;
+ module_param(enable_charge_pump, bool, 0444);
+@@ -208,6 +225,19 @@
+ 	return true;
+ }
+ 
++/* S-P0-02: every ordinary runtime write API is rejected in strict
++ * read-only mode, including output-disable requests.  Only the explicit
++ * mipps_cp_force_safe_off() emergency path is exempt. */
++static int sc8581_ro_guard(struct sc8581_chip *chip)
++{
++	if (READ_ONCE(read_only_mode)) {
++		dev_warn_ratelimited(chip->dev,
++				     "write denied: read_only_mode=1 (use force_safe_off for emergency shutdown)\n");
++		return -EPERM;
++	}
++	return 0;
++}
++
+ static int sc8581_yield_permission(struct sc8581_chip *chip)
+ {
+ 	if (READ_ONCE(read_only_mode))
+@@ -391,22 +421,60 @@
+ 	return 0;
+ }
+ 
+-static void sc8581_setup_nlpm(struct sc8581_chip *chip)
++static void sc8581_nlpm_drive(struct sc8581_chip *chip, bool high)
+ {
+ 	int ret;
+ 
+-	if (chip->ic_role != 0 || chip->nlpm_gpio < 0)
++	if (chip->ic_role != 0 || chip->nlpm_gpio < 0 || !chip->nlpm_requested)
+ 		return;
++	ret = gpiod_direction_output_raw(gpio_to_desc(chip->nlpm_gpio),
++					 high ? 1 : 0);
++	if (ret) {
++		dev_err(chip->dev, "unable to set nlpm gpio %s: %d\n",
++			high ? "high" : "low", ret);
++		return;
++	}
++	chip->nlpm_high = high;
++}
++
++/* R-P1-02: strict read-only probe intentionally does not request the NLPM
++ * GPIO.  The explicit emergency path may still need the hardware fallback,
++ * so request it on demand (managed by devm) before driving it low. */
++static int sc8581_nlpm_ensure_requested(struct sc8581_chip *chip)
++{
++	int ret;
++
++	if (chip->ic_role != 0 || chip->nlpm_gpio < 0)
++		return 0;
++	if (chip->nlpm_requested)
++		return 0;
++	ret = devm_gpio_request_one(chip->dev, chip->nlpm_gpio, 0,
++				   dev_name(chip->dev));
++	if (ret) {
++		dev_err(chip->dev, "force safe off: unable to request nlpm gpio %d: %d\n",
++			chip->nlpm_gpio, ret);
++		return ret;
++	}
++	chip->nlpm_requested = true;
++	return 0;
++}
++
++static int sc8581_setup_nlpm(struct sc8581_chip *chip)
++{
++	int ret;
++
++	if (chip->ic_role != 0 || chip->nlpm_gpio < 0)
++		return 0;
+ 	ret = devm_gpio_request_one(chip->dev, chip->nlpm_gpio, 0,
+ 				   dev_name(chip->dev));
+ 	if (ret) {
+ 		dev_warn(chip->dev, "unable to request nlpm gpio %d: %d\n", chip->nlpm_gpio, ret);
+-		return;
++		return ret;
+ 	}
+-	ret = gpiod_direction_output_raw(gpio_to_desc(chip->nlpm_gpio), 1);
+-	if (ret)
+-		dev_warn(chip->dev, "unable to set nlpm gpio direction: %d\n", ret);
++	chip->nlpm_requested = true;
++	sc8581_nlpm_drive(chip, true);
+ 	msleep(400);
++	return 0;
+ }
+ 
+ static int sc8581_setup_irq_gpio(struct sc8581_chip *chip)
+@@ -565,9 +633,9 @@
+ 
+ /*
+  * Program every hardware protection threshold for one operation mode, then
+- * read every written field back from the chip and compare.  This runs even
+- * when read_only_mode=1 because protecting the cell is mandatory; it never
+- * enables the charge pump.
++ * read every written field back from the chip and compare.  Callers must have
++ * already verified read_only_mode=0 (probe or a guarded runtime write API);
++ * this never enables the charge pump.
+  */
+ static int sc8581_program_protections_locked(struct sc8581_chip *chip, u32 mode)
+ {
+@@ -815,23 +883,127 @@
+ static int sc8581_disable_outputs_locked(struct sc8581_chip *chip)
+ {
+ 	u8 ctrl;
+-	int ret;
++	int attempt, i, ret, last_ret = 0;
++	bool verified;
+ 
+-	/* Make sure charging, QB, ACDRV, WPC gate and OVPGATE are all off. */
+-	ret = sc8581_rmw_locked(chip, REG_CTRL1, 0xf8, 0x00);
+-	if (ret) {
+-		dev_err(chip->dev, "failed to disable outputs: %d\n", ret);
+-		return ret;
++	/* S-P0-03: clear REG_CTRL1 bit7 (charge), bit6 (QB), bit5 (ACDRV),
++	 * bit4 (WPC gate) and bit3 (OVPGATE), retrying transient I2C
++	 * failures and requiring two consecutive clean read-backs. */
++	for (attempt = 0; attempt < SC8581_SAFE_OFF_RETRIES; attempt++) {
++		ret = sc8581_read_byte_locked(chip, REG_CTRL1, &ctrl);
++		if (ret) {
++			last_ret = ret;
++			dev_warn(chip->dev,
++				 "disable outputs: read attempt %d failed: %d\n",
++				 attempt + 1, ret);
++			msleep(5);
++			continue;
++		}
++		if (ctrl & 0xf8) {
++			ret = sc8581_write_byte_locked(chip, REG_CTRL1,
++						      ctrl & ~0xf8);
++			if (ret) {
++				last_ret = ret;
++				dev_warn(chip->dev,
++					 "disable outputs: write attempt %d failed: %d\n",
++					 attempt + 1, ret);
++				msleep(5);
++				continue;
++			}
++		}
++		verified = true;
++		for (i = 0; i < 2; i++) {
++			ret = sc8581_read_byte_locked(chip, REG_CTRL1, &ctrl);
++			if (ret || (ctrl & 0xf8)) {
++				last_ret = ret ? ret : -EIO;
++				verified = false;
++				break;
++			}
++		}
++		if (verified) {
++			chip->ovpgate_en = false;
++			chip->charge_enabled = false;
++			return 0;
++		}
++		dev_warn(chip->dev,
++			 "disable outputs: read-back not clean (attempt %d, ctrl=0x%02x)\n",
++			 attempt + 1, ctrl);
++		msleep(5);
++	}
++	dev_err(chip->dev,
++		"failed to disable outputs: CTRL1 bits7:3 not all clear (%d)\n",
++		last_ret);
++	chip->ovpgate_en = false;
++	chip->fault_latched = true;
++	return last_ret ? last_ret : -EIO;
++}
++
++static int sc8581_disable_adc_locked(struct sc8581_chip *chip)
++{
++	int attempt, ret, last_ret = 0;
++
++	for (attempt = 0; attempt < 3; attempt++) {
++		ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x80, 0x00);
++		if (!ret)
++			return 0;
++		last_ret = ret;
++		msleep(5);
+ 	}
+-	ret = sc8581_read_byte_locked(chip, REG_CTRL1, &ctrl);
++	dev_err(chip->dev, "failed to disable ADC: %d\n", last_ret);
++	return last_ret;
++}
++
++static int sc8581_safe_off_locked(struct sc8581_chip *chip)
++{
++	int ret, adc_ret;
++
++	ret = sc8581_disable_outputs_locked(chip);
++	adc_ret = sc8581_disable_adc_locked(chip);
++	if (adc_ret && !ret)
++		ret = adc_ret;
++	/* NLPM low is the last-resort hardware fallback even when an I2C
++	 * disable failed. */
++	sc8581_nlpm_drive(chip, false);
++	if (ret)
++		chip->fault_latched = true;
++	return ret;
++}
++
++/* Explicit emergency path (S-P0-02): latch the fault and shut every output
++ * down.  Ordinary write APIs never call this function implicitly. */
++static int sc8581_force_safe_off_locked(struct sc8581_chip *chip)
++{
++	int nlpm_ret, ret;
++
++	chip->fault_latched = true;
++	nlpm_ret = sc8581_nlpm_ensure_requested(chip);
++	ret = sc8581_safe_off_locked(chip);
+ 	if (ret)
+ 		return ret;
+-	if (ctrl & 0x80) {
+-		dev_err(chip->dev, "charge enable bit still set after disable\n");
+-		return -EIO;
+-	}
+-	chip->ovpgate_en = false;
+-	return 0;
++	return nlpm_ret;
++}
++
++static void sc8581_fault_shutdown_locked(struct sc8581_chip *chip,
++					 const char *reason)
++{
++	int ret;
++
++	dev_err(chip->dev, "fault shutdown: %s\n", reason);
++	chip->fault_latched = true;
++	ret = sc8581_safe_off_locked(chip);
++	if (ret)
++		dev_err(chip->dev, "fault shutdown: safe off failed: %d\n", ret);
++}
++
++static void sc8581_probe_error_cleanup(struct sc8581_chip *chip)
++{
++	int ret;
++
++	mutex_lock(&chip->lock);
++	ret = sc8581_safe_off_locked(chip);
++	mutex_unlock(&chip->lock);
++	if (ret)
++		dev_err(chip->dev, "probe cleanup: safe off failed: %d\n", ret);
+ }
+ 
+ static int sc8581_set_fsw_locked(struct sc8581_chip *chip, u32 fsw)
+@@ -894,85 +1066,120 @@
+ /* Full original init sequence (only when both safety switches are open).
+  * Deviation: register 0x0B bits 5:3 (ACDRV/WPC/OVPGATE) are never set during
+  * probe; those gates are only enabled through the explicit API calls. */
+-static void sc8581_base_init_locked(struct sc8581_chip *chip)
++static int sc8581_base_init_locked(struct sc8581_chip *chip)
+ {
+ 	bool is_sy = (chip->chip_vendor == SC8581_VENDOR_SY6541);
+ 	int ret;
+ 
++	chip->base_init_ok = false;
+ 	if (!sc8581_write_allowed(chip))
+-		return;
++		return -EPERM;
+ 	if (is_sy) {
+ 		ret = sc8581_rmw_locked(chip, REG_MODE, 0x08, 0x08);
+-		if (ret)
+-			dev_warn(chip->dev, "base init mode bit3: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init mode bit3: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_TIMEOUT, 0x38, 0x28);
+-		if (ret)
+-			dev_warn(chip->dev, "base init timeout: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init timeout: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_BUS_UCP, 0x30, 0x10);
+-		if (ret)
+-			dev_warn(chip->dev, "base init busucp cfg: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init busucp cfg: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_VUSB_OVP, 0x80, 0x80);
+-		if (ret)
+-			dev_warn(chip->dev, "base init usb ovp cfg: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init usb ovp cfg: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x40, 0x00);
+ 		if (!ret)
+ 			ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x01, 0x00);
+ 		if (!ret)
+ 			ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x80, 0x00);
+-		if (ret)
+-			dev_warn(chip->dev, "base init adc ctrl: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init adc ctrl: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_SY_CFG_F6, 0x20, 0x20);
+-		if (ret)
+-			dev_warn(chip->dev, "base init sy f6: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init sy f6: %d\n", ret);
++			return ret;
++		}
+ 	} else {
+ 		ret = sc8581_rmw_locked(chip, REG_MODE, 0x88, 0x08);
+-		if (ret)
+-			dev_warn(chip->dev, "base init mode: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init mode: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_TIMEOUT, 0x38, 0x28);
+-		if (ret)
+-			dev_warn(chip->dev, "base init timeout: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init timeout: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_BUS_UCP, 0x30, 0x10);
+-		if (ret)
+-			dev_warn(chip->dev, "base init busucp cfg: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init busucp cfg: %d\n", ret);
++			return ret;
++		}
+ 		if (chip->chip_vendor != SC8581_VENDOR_SC8585) {
+ 			ret = sc8581_rmw_locked(chip, REG_CFG_7C, 0x08, 0x08);
+ 			if (!ret)
+ 				ret = sc8581_rmw_locked(chip, REG_MODE, 0x10, 0x00);
+ 			if (!ret)
+ 				ret = sc8581_rmw_locked(chip, REG_CFG_70, 0x08, 0x00);
+-			if (ret)
+-				dev_warn(chip->dev, "base init vendor cfg: %d\n", ret);
++			if (ret) {
++				dev_err(chip->dev, "base init vendor cfg: %d\n", ret);
++				return ret;
++			}
+ 		}
+ 		ret = sc8581_rmw_locked(chip, REG_FSW, 0x03, 0x03);
+-		if (ret)
+-			dev_warn(chip->dev, "base init fsw unlock: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init fsw unlock: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_VUSB_OVP, 0x80, 0x00);
+-		if (ret)
+-			dev_warn(chip->dev, "base init usb ovp cfg: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init usb ovp cfg: %d\n", ret);
++			return ret;
++		}
+ 		ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x40, 0x00);
+ 		if (!ret)
+ 			ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x01, 0x00);
+ 		if (!ret)
+ 			ret = sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x80, 0x00);
+-		if (ret)
+-			dev_warn(chip->dev, "base init adc ctrl: %d\n", ret);
++		if (ret) {
++			dev_err(chip->dev, "base init adc ctrl: %d\n", ret);
++			return ret;
++		}
+ 		if (chip->chip_vendor == SC8581_VENDOR_SC8581) {
+ 			ret = sc8581_rmw_locked(chip, REG_OVPGATE_STATUS, 0x20, 0x20);
+ 			if (!ret)
+ 				ret = sc8581_rmw_locked(chip, REG_CFG_7C, 0x01, 0x01);
+-			if (ret)
+-				dev_warn(chip->dev, "base init vendor2 cfg: %d\n", ret);
++			if (ret) {
++				dev_err(chip->dev, "base init vendor2 cfg: %d\n", ret);
++				return ret;
++			}
+ 		}
+ 		if (chip->chip_vendor == SC8581_VENDOR_SC8585) {
+ 			ret = sc8581_write_byte_locked(chip, REG_SC8585_CFG, 0x82);
+-			if (ret)
+-				dev_warn(chip->dev, "base init 0x42: %d\n", ret);
++			if (ret) {
++				dev_err(chip->dev, "base init 0x42: %d\n", ret);
++				return ret;
++			}
+ 		}
+ 	}
+ 	ret = sc8581_set_fsw_locked(chip, 600);
+-	if (ret)
+-		dev_warn(chip->dev, "base init set_fsw(600): %d\n", ret);
++	if (ret) {
++		dev_err(chip->dev, "base init set_fsw(600): %d\n", ret);
++		return ret;
++	}
++	chip->base_init_ok = true;
+ 	dev_info(chip->dev, "full base init sequence completed\n");
++	return 0;
+ }
+ 
+ static int sc8581_verify_bit_locked(struct sc8581_chip *chip, u8 reg, u8 mask,
+@@ -994,13 +1201,39 @@
+ 	return 0;
+ }
+ 
++/* S-P1-01: one gate for every path that can turn an output on.  Read-only
++ * and write permission errors keep their -EPERM contract; an unsafe chip
++ * state (failed protection programming, failed base init or a latched fault)
++ * refuses with -EIO.  Disable paths are not gated so emergency shutdown and
++ * normal teardown still work. */
++static int sc8581_enable_gate_locked(struct sc8581_chip *chip, const char *what)
++{
++	if (READ_ONCE(read_only_mode))
++		return -EPERM;
++	if (!sc8581_write_allowed(chip))
++		return -EPERM;
++	if (chip->fault_latched || !chip->prot_ok || !chip->base_init_ok) {
++		dev_err(chip->dev,
++			"%s enable refused: fault=%d prot_ok=%d base_init_ok=%d\n",
++			what, chip->fault_latched, chip->prot_ok,
++			chip->base_init_ok);
++		return -EIO;
++	}
++	return 0;
++}
++
+ static int sc8581_enable_charge_locked(struct sc8581_chip *chip, bool enable)
+ {
+ 	u8 val;
+ 	int ret;
+ 
+-	if (enable && !sc8581_write_allowed(chip))
++	if (READ_ONCE(read_only_mode))
+ 		return -EPERM;
++	if (enable) {
++		ret = sc8581_enable_gate_locked(chip, "charge");
++		if (ret)
++			return ret;
++	}
+ 	if (enable && chip->chip_vendor == SC8581_VENDOR_SY6541) {
+ 		ret = sc8581_read_byte_locked(chip, REG_SY_CFG_F6, &val);
+ 		if (ret)
+@@ -1016,10 +1249,18 @@
+ 	ret = sc8581_verify_bit_locked(chip, REG_CTRL1, 0x80,
+ 				      enable ? 0x80 : 0x00, "charge enable");
+ 	if (ret) {
+-		if (enable)
++		if (enable) {
+ 			sc8581_rmw_locked(chip, REG_CTRL1, 0x80, 0x00);
++			chip->charge_enabled = false;
++		}
+ 		return ret;
+ 	}
++	chip->charge_enabled = enable;
++	if (enable)
++		schedule_delayed_work(&chip->watchdog_work,
++				      msecs_to_jiffies(SC8581_WDT_POLL_MS));
++	else
++		cancel_delayed_work(&chip->watchdog_work);
+ 	dev_info(chip->dev, "%s charge pump\n", enable ? "enabled" : "disabled");
+ 	return 0;
+ }
+@@ -1192,6 +1433,11 @@
+ {
+ 	int ret;
+ 
++	if (enable) {
++		ret = sc8581_enable_gate_locked(chip, "QB");
++		if (ret)
++			return ret;
++	}
+ 	ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x40, enable ? 0x40 : 0x00);
+ 	if (ret)
+ 		return ret;
+@@ -1203,6 +1449,11 @@
+ {
+ 	int ret;
+ 
++	if (enable) {
++		ret = sc8581_enable_gate_locked(chip, "WPCGATE");
++		if (ret)
++			return ret;
++	}
+ 	ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x10, enable ? 0x10 : 0x00);
+ 	if (ret)
+ 		return ret;
+@@ -1214,6 +1465,11 @@
+ {
+ 	int ret;
+ 
++	if (enable) {
++		ret = sc8581_enable_gate_locked(chip, "ACDRV_MANUAL");
++		if (ret)
++			return ret;
++	}
+ 	ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x20, enable ? 0x20 : 0x00);
+ 	if (ret)
+ 		return ret;
+@@ -1226,6 +1482,11 @@
+ 	u8 val;
+ 	int i, ret;
+ 
++	if (enable) {
++		ret = sc8581_enable_gate_locked(chip, "OVPGATE");
++		if (ret)
++			return ret;
++	}
+ 	chip->ovpgate_en = enable;
+ 	if (!chip->i2c_is_working)
+ 		msleep(30);
+@@ -1353,8 +1614,13 @@
+ 	u8 ctrl, mode;
+ 	int i, ret;
+ 
+-	if (enable && !sc8581_write_allowed(chip))
++	if (READ_ONCE(read_only_mode))
+ 		return -EPERM;
++	if (enable) {
++		ret = sc8581_enable_gate_locked(chip, "reverse charging");
++		if (ret)
++			return ret;
++	}
+ 
+ 	for (i = 0; i < 10; i++) {
+ 		if (enable) {
+@@ -1362,6 +1628,7 @@
+ 			ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x80, 0x00);
+ 			if (ret)
+ 				return ret;
++			chip->charge_enabled = false;
+ 			if (is_sy) {
+ 				ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x40, 0x40);
+ 				if (ret)
+@@ -1391,26 +1658,10 @@
+ 			msleep(10);
+ 			continue;
+ 		}
+-		/* disable path: always allowed */
+-		ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x80, 0x00);
+-		if (ret)
+-			return ret;
+-		ret = sc8581_enable_qb_locked(chip, false);
+-		if (ret)
+-			return ret;
+-		if (is_sy) {
+-			ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x40, 0x00);
+-			if (ret)
+-				return ret;
+-		}
+-		ret = sc8581_enable_ovpgate_locked(chip, false);
++		/* disable path: unified full safe-off (bit7:3) with read-back */
++		ret = sc8581_disable_outputs_locked(chip);
+ 		if (ret)
+ 			return ret;
+-		if (is_sy) {
+-			ret = sc8581_rmw_locked(chip, REG_CTRL1, 0x20, 0x00);
+-			if (ret)
+-				return ret;
+-		}
+ 		ret = sc8581_program_protections_locked(chip, 1);
+ 		if (ret)
+ 			return ret;
+@@ -1544,6 +1795,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	ret = sc8581_enable_charge_locked(chip, enable);
+ 	sc8581_put_locked(chip);
+ 	return ret;
+@@ -1574,6 +1830,9 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret)
++		goto out;
+ 	if (!sc8581_write_allowed(chip)) {
+ 		ret = -EPERM;
+ 		goto out;
+@@ -1616,6 +1875,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	if (!sc8581_write_allowed(chip))
+ 		ret = -EPERM;
+ 	else
+@@ -1663,6 +1927,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	if (!sc8581_write_allowed(chip))
+ 		ret = -EPERM;
+ 	else
+@@ -1679,6 +1948,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	ret = sc8581_enable_adc_locked(chip, enable);
+ 	sc8581_put_locked(chip);
+ 	return ret;
+@@ -1805,6 +2079,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	if (enable && !sc8581_write_allowed(chip))
+ 		ret = -EPERM;
+ 	else
+@@ -1821,6 +2100,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	if (enable && !sc8581_write_allowed(chip))
+ 		ret = -EPERM;
+ 	else
+@@ -1853,6 +2137,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	if (enable && !sc8581_write_allowed(chip))
+ 		ret = -EPERM;
+ 	else
+@@ -1869,6 +2158,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	if (enable && !sc8581_write_allowed(chip))
+ 		ret = -EPERM;
+ 	else
+@@ -1885,6 +2179,9 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret)
++		goto out;
+ 	if (!enable && !sc8581_write_allowed(chip)) {
+ 		ret = -EPERM;
+ 		goto out;
+@@ -1906,6 +2203,9 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret)
++		goto out;
+ 	if (!sc8581_write_allowed(chip)) {
+ 		ret = -EPERM;
+ 		goto out;
+@@ -1924,6 +2224,9 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret)
++		goto out;
+ 	if (!sc8581_write_allowed(chip)) {
+ 		ret = -EPERM;
+ 		goto out;
+@@ -1942,6 +2245,11 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
+ 	ret = sc8581_set_revchg_locked(chip, enable);
+ 	sc8581_put_locked(chip);
+ 	return ret;
+@@ -1955,6 +2263,9 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret)
++		goto out;
+ 	if (!sc8581_write_allowed(chip)) {
+ 		ret = -EPERM;
+ 		goto out;
+@@ -2005,12 +2316,40 @@
+ 
+ 	if (!chip)
+ 		return -ENODEV;
++	ret = sc8581_ro_guard(chip);
++	if (ret) {
++		sc8581_put_locked(chip);
++		return ret;
++	}
++	if (!sc8581_write_allowed(chip)) {
++		sc8581_put_locked(chip);
++		return -EPERM;
++	}
+ 	ret = sc8581_reprogram_protections_locked(chip);
+ 	sc8581_put_locked(chip);
+ 	return ret;
+ }
+ EXPORT_SYMBOL_GPL(mipps_cp_reprogram_protections);
+ 
++/* Explicit emergency shutdown.  This is the only runtime write path that
++ * is allowed while read_only_mode=1; ordinary write APIs never call it.
++ * It clears outputs/ADC, requests NLPM on demand if strict read-only probe
++ * skipped it, pulls NLPM low when cp-nlpm-gpio is described, and latches
++ * the fault state. */
++int mipps_cp_force_safe_off(void)
++{
++	struct sc8581_chip *chip = sc8581_get_locked();
++	int ret;
++
++	if (!chip)
++		return -ENODEV;
++	dev_warn(chip->dev, "explicit force safe off requested\n");
++	ret = sc8581_force_safe_off_locked(chip);
++	sc8581_put_locked(chip);
++	return ret;
++}
++EXPORT_SYMBOL_GPL(mipps_cp_force_safe_off);
++
+ int mipps_cp_dump_registers(void)
+ {
+ 	struct sc8581_chip *chip = sc8581_get_locked();
+@@ -2046,6 +2385,27 @@
+ 		sc8581_event_add(buf, event);
+ }
+ 
++static bool sc8581_event_is_fault(u32 event)
++{
++	switch (event) {
++	case MIPPS_CP_EVT_VOUT_UVLO:
++	case MIPPS_CP_EVT_POR:
++	case MIPPS_CP_EVT_VBAT_OVP:
++	case MIPPS_CP_EVT_VBUS_OVP:
++	case MIPPS_CP_EVT_VUSB_OVP:
++	case MIPPS_CP_EVT_VWPC_OVP:
++	case MIPPS_CP_EVT_PMID2_OVP:
++	case MIPPS_CP_EVT_PMID2_UVP:
++	case MIPPS_CP_EVT_IBAT_OCP:
++	case MIPPS_CP_EVT_IBUS_OCP:
++	case MIPPS_CP_EVT_IBUS_UCP:
++	case MIPPS_CP_EVT_TSHUT:
++		return true;
++	default:
++		return false;
++	}
++}
++
+ static void sc8581_irq_work_fn(struct work_struct *work)
+ {
+ 	struct sc8581_chip *chip = container_of(to_delayed_work(work),
+@@ -2121,12 +2481,61 @@
+ 		sc8581_event_add_if(chip, REG_STATUS_C, 0x02,
+ 				    MIPPS_CP_EVT_VBUS_OVP, &buf);
+ 	}
++	for (i = 0; i < buf.nr; i++) {
++		if (sc8581_event_is_fault(buf.events[i])) {
++			if (!READ_ONCE(read_only_mode))
++				sc8581_fault_shutdown_locked(chip, "IRQ fault");
++			break;
++		}
++	}
+ 	mutex_unlock(&chip->lock);
+ 
+ 	for (i = 0; i < buf.nr; i++)
+ 		blocking_notifier_call_chain(&g_cp_notifiers, buf.events[i], NULL);
+ }
+ 
++static void sc8581_watchdog_work_fn(struct work_struct *work)
++{
++	struct sc8581_chip *chip = container_of(to_delayed_work(work),
++						struct sc8581_chip, watchdog_work);
++	u8 ctrl;
++	bool resched = false;
++	int ret;
++
++	mutex_lock(&chip->lock);
++	if (READ_ONCE(read_only_mode))
++		goto out;
++	if (chip->i2c_is_working && chip->charge_enabled) {
++		ret = sc8581_read_byte_locked(chip, REG_CTRL1, &ctrl);
++		if (ret) {
++			chip->watchdog_i2c_errors++;
++			dev_warn_ratelimited(chip->dev,
++					     "watchdog: CTRL1 read failed (%d/%d): %d\n",
++					     chip->watchdog_i2c_errors,
++					     SC8581_WDT_MAX_I2C_ERRORS, ret);
++			if (chip->watchdog_i2c_errors >=
++			    SC8581_WDT_MAX_I2C_ERRORS)
++				sc8581_fault_shutdown_locked(chip,
++							     "watchdog: I2C read failures");
++		} else {
++			chip->watchdog_i2c_errors = 0;
++			if (!(ctrl & 0x80)) {
++				dev_err(chip->dev,
++					"watchdog timeout: charge enable bit cleared unexpectedly\n");
++				sc8581_fault_shutdown_locked(chip,
++							     "watchdog timeout");
++			}
++		}
++	}
++	resched = chip->chip_present && chip->charge_enabled &&
++		  !chip->fault_latched && !READ_ONCE(read_only_mode);
++out:
++	mutex_unlock(&chip->lock);
++	if (resched)
++		schedule_delayed_work(&chip->watchdog_work,
++				      msecs_to_jiffies(SC8581_WDT_POLL_MS));
++}
++
+ static irqreturn_t sc8581_int_isr(int irq, void *data)
+ {
+ 	struct sc8581_chip *chip = data;
+@@ -2240,6 +2649,7 @@
+ static int sc8581_probe(struct i2c_client *client)
+ {
+ 	struct sc8581_chip *chip;
++	bool read_only;
+ 	int ret;
+ 
+ 	chip = devm_kzalloc(&client->dev, sizeof(*chip), GFP_KERNEL);
+@@ -2251,6 +2661,7 @@
+ 	chip->i2c_is_working = true;
+ 	mutex_init(&chip->lock);
+ 	INIT_DELAYED_WORK(&chip->irq_work, sc8581_irq_work_fn);
++	INIT_DELAYED_WORK(&chip->watchdog_work, sc8581_watchdog_work_fn);
+ 	i2c_set_clientdata(client, chip);
+ 
+ 	if (READ_ONCE(buck_project)) {
+@@ -2261,44 +2672,71 @@
+ 	ret = sc8581_parse_dt(chip);
+ 	if (ret)
+ 		return ret;
+-	sc8581_setup_nlpm(chip);
++	read_only = READ_ONCE(read_only_mode);
++	if (!read_only)
++		sc8581_setup_nlpm(chip);
+ 
+ 	mutex_lock(&chip->lock);
+ 	ret = sc8581_detect_locked(chip);
+ 	if (ret)
+ 		goto err_unlock;
+ 	sc8581_set_fsw_constants(chip);
+-	ret = sc8581_disable_outputs_locked(chip);
+-	if (ret)
+-		goto err_unlock;
+-	/* Mandatory in every mode, including read_only_mode=1. */
+-	ret = sc8581_program_protections_locked(chip, 1);
+-	if (ret)
+-		goto err_unlock;
+-	if (!READ_ONCE(read_only_mode) && READ_ONCE(enable_charge_pump)) {
+-		sc8581_base_init_locked(chip);
++	if (read_only) {
++		u8 status_a = 0, status_b = 0;
++		u32 mode = 0;
++
++		/* S-P0-01: strict zero-write probe.  Only device id/status and
++		 * mode are read; NLPM is not requested or driven. */
++		ret = sc8581_read_byte_locked(chip, REG_STATUS_A, &status_a);
++		if (ret)
++			goto err_unlock;
++		ret = sc8581_read_byte_locked(chip, REG_STATUS_B, &status_b);
++		if (ret)
++			goto err_unlock;
++		if (!sc8581_get_mode_locked(chip, &mode))
++			chip->current_mode = mode;
++		dev_info(chip->dev,
++			 "read-only probe: device_id=0x%02x status_a=0x%02x status_b=0x%02x mode=%u (no writes, NLPM untouched)\n",
++			 chip->device_id, status_a, status_b, mode);
+ 	} else {
+-		dev_info(chip->dev, "protection-only init (read_only_mode=%d enable_charge_pump=%d)\n",
+-			 READ_ONCE(read_only_mode), READ_ONCE(enable_charge_pump));
++		ret = sc8581_disable_outputs_locked(chip);
++		if (ret)
++			goto err_unlock;
++		ret = sc8581_program_protections_locked(chip, 1);
++		if (ret)
++			goto err_unlock;
++		if (READ_ONCE(enable_charge_pump)) {
++			ret = sc8581_base_init_locked(chip);
++			if (ret) {
++				dev_err(chip->dev, "base init failed: %d\n", ret);
++				goto err_unlock;
++			}
++		} else {
++			dev_info(chip->dev,
++				 "protection-only init (read_only_mode=0 enable_charge_pump=0)\n");
++		}
+ 	}
+ 	mutex_unlock(&chip->lock);
+ 
+-	ret = sc8581_setup_irq_gpio(chip);
+-	if (ret)
+-		return ret;
+-	ret = request_threaded_irq(chip->irq, sc8581_int_isr, NULL,
+-				   IRQF_ONESHOT | IRQF_TRIGGER_FALLING,
+-				   dev_name(chip->dev), chip);
+-	if (ret) {
+-		dev_err(chip->dev, "request_threaded_irq(%d) failed: %d\n", chip->irq, ret);
+-		return ret;
++	if (!read_only) {
++		ret = sc8581_setup_irq_gpio(chip);
++		if (ret)
++			goto err_safeoff;
++		ret = request_threaded_irq(chip->irq, sc8581_int_isr, NULL,
++					   IRQF_ONESHOT | IRQF_TRIGGER_FALLING,
++					   dev_name(chip->dev), chip);
++		if (ret) {
++			dev_err(chip->dev, "request_threaded_irq(%d) failed: %d\n",
++				chip->irq, ret);
++			goto err_safeoff;
++		}
++		chip->irq_requested = true;
++		ret = irq_set_irq_wake(chip->irq, 1);
++		if (!ret)
++			chip->irq_wake = true;
++		else
++			dev_warn(chip->dev, "irq_set_irq_wake failed: %d\n", ret);
+ 	}
+-	chip->irq_requested = true;
+-	ret = irq_set_irq_wake(chip->irq, 1);
+-	if (!ret)
+-		chip->irq_wake = true;
+-	else
+-		dev_warn(chip->dev, "irq_set_irq_wake failed: %d\n", ret);
+ 
+ 	chip->chip_present = true;
+ 	chip->debugfs_dir = debugfs_create_dir("sc8581_sy6541", NULL);
+@@ -2336,11 +2774,18 @@
+ 		irq_set_irq_wake(chip->irq, 0);
+ 		chip->irq_wake = false;
+ 	}
+-	free_irq(chip->irq, chip);
+-	chip->irq_requested = false;
++	if (chip->irq_requested) {
++		free_irq(chip->irq, chip);
++		chip->irq_requested = false;
++	}
++	err_safeoff:
++	if (!read_only)
++		sc8581_probe_error_cleanup(chip);
+ 	return ret;
+ err_unlock:
+ 	mutex_unlock(&chip->lock);
++	if (!read_only)
++		sc8581_probe_error_cleanup(chip);
+ 	return ret;
+ }
+ 
+@@ -2362,14 +2807,25 @@
+ 		free_irq(chip->irq, chip);
+ 		chip->irq_requested = false;
+ 	}
++	cancel_delayed_work_sync(&chip->watchdog_work);
+ 	cancel_delayed_work_sync(&chip->irq_work);
+ 	debugfs_remove_recursive(chip->debugfs_dir);
+ 	chip->debugfs_dir = NULL;
++	chip->chip_present = false;
++	if (READ_ONCE(read_only_mode)) {
++		dev_info(chip->dev,
++			 "removed; strict read-only mode: no chip writes, NLPM untouched\n");
++		return;
++	}
+ 	mutex_lock(&chip->lock);
+-	sc8581_disable_outputs_locked(chip);
+-	sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x80, 0x00);
++	{
++		int ret = sc8581_safe_off_locked(chip);
++
++		if (ret)
++			dev_err(chip->dev, "remove: safe off failed: %d\n", ret);
++	}
+ 	mutex_unlock(&chip->lock);
+-	dev_info(chip->dev, "removed; outputs and ADC disabled\n");
++	dev_info(chip->dev, "removed; outputs/ADC disabled and NLPM pulled low\n");
+ }
+ 
+ static void sc8581_shutdown(struct i2c_client *client)
+@@ -2378,15 +2834,20 @@
+ 
+ 	if (!chip)
+ 		return;
++	if (READ_ONCE(read_only_mode)) {
++		dev_info(chip->dev,
++			 "shutdown: strict read-only mode: no chip writes, NLPM untouched\n");
++		return;
++	}
+ 	mutex_lock(&chip->lock);
+-	sc8581_disable_outputs_locked(chip);
+-	sc8581_rmw_locked(chip, REG_ADC_CTRL, 0x80, 0x00);
+-	mutex_unlock(&chip->lock);
+-	if (chip->ic_role == 0 && chip->nlpm_gpio >= 0) {
+-		if (gpiod_direction_output_raw(gpio_to_desc(chip->nlpm_gpio), 0))
+-			dev_warn(chip->dev, "unable to pull nlpm gpio low\n");
++	{
++		int ret = sc8581_safe_off_locked(chip);
++
++		if (ret)
++			dev_err(chip->dev, "shutdown: safe off failed: %d\n", ret);
+ 	}
+-	dev_info(chip->dev, "shutdown: charge disabled\n");
++	mutex_unlock(&chip->lock);
++	dev_info(chip->dev, "shutdown: outputs/ADC disabled and NLPM pulled low\n");
+ }
+ 
+ static int sc8581_suspend(struct device *dev)

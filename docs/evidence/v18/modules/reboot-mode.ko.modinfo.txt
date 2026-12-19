@@ -1,0 +1,8 @@
+filename:       /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/verify_baseline/ramdisk/lib/modules/reboot-mode.ko
+built_with:     DDK
+author:         Andy Yan <andy.yan@rock-chips.com>
+description:    System reboot mode core library
+license:        GPL v2
+name:           reboot_mode
+depends:        
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64

@@ -1,0 +1,2 @@
+# Minimal package marker for the copied msm kernel extension.
+exports_files(["msm_kernel_extensions.bzl"])

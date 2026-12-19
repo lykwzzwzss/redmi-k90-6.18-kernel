@@ -1,0 +1,8 @@
+debugcc-sun.ko	//soc-repo:sun_perf/drivers/clk/qcom/debugcc-sun	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/clk/qcom/debugcc-sun/debugcc-sun.ko
+qti-ocp-notifier.ko	//soc-repo:sun_perf/drivers/regulator/qti-ocp-notifier	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/regulator/qti-ocp-notifier/qti-ocp-notifier.ko
+msm_kgsl.ko	//kgsl:sun_perf_msm_kgsl	bazel-out/k8-fastbuild/bin/kgsl/sun_perf_msm_kgsl/msm_kgsl.ko
+governor_msm_adreno_tz.ko	//soc-repo:sun_perf/drivers/devfreq/governor_msm_adreno_tz	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/devfreq/governor_msm_adreno_tz/governor_msm_adreno_tz.ko
+governor_gpubw_mon.ko	//soc-repo:sun_perf/drivers/devfreq/governor_gpubw_mon	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/devfreq/governor_gpubw_mon/governor_gpubw_mon.ko
+qrtr-smd.ko	//soc-repo:sun_perf/net/qrtr/qrtr-smd	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/net/qrtr/qrtr-smd/qrtr-smd.ko
+qcom-pon.ko	//soc-repo:sun_perf/drivers/power/reset/qcom-pon	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/power/reset/qcom-pon/qcom-pon.ko
+reboot-mode.ko	//soc-repo:sun_perf/drivers/power/reset/reboot-mode	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/power/reset/reboot-mode/reboot-mode.ko

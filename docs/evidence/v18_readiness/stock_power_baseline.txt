@@ -1,0 +1,123 @@
+=== stock identity ===
+uid=0(root) gid=0(root) groups=0(root) context=u:r:ksu:s0
+6.6.118-android15-8-g0908354dac1b-ab16143355-4k
+_b
+1
+=== power_supply ===
+total 0
+lrwxrwxrwx 1 root root 0 2026-12-17 15:47 battery -> ../../devices/platform/soc/soc:mca_business_battery/power_supply/battery
+lrwxrwxrwx 1 root root 0 2026-12-17 15:52 ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1 -> ../../devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply/ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1
+lrwxrwxrwx 1 root root 0 2026-12-17 15:47 usb -> ../../devices/platform/soc/soc:mca_business_charger/power_supply/usb
+lrwxrwxrwx 1 root root 0 2026-12-17 15:47 wireless -> ../../devices/platform/soc/soc:mca_business_charger/power_supply/wireless
+--- /sys/class/power_supply/battery
+/sys/bus/platform/drivers/business_battery
+Battery
+1
+Charging
+89
+4267000
+-241000
+--- /sys/class/power_supply/ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1
+/sys/bus/platform/drivers/ucsi_glink
+USB
+5000000
+0
+--- /sys/class/power_supply/usb
+/sys/bus/platform/drivers/business_charger
+USB
+1
+5048000
+494000
+--- /sys/class/power_supply/wireless
+/sys/bus/platform/drivers/business_charger
+Wireless
+0
+4267
+-241000
+=== /proc/modules battery/charger/mca/pon/glink/ucsi/pmic ===
+mca_business_charger_comp 49152 0 - Live 0x0000000000000000
+mca_qcom_sysfs 28672 0 - Live 0x0000000000000000
+mca_quick_wireless 53248 0 - Live 0x0000000000000000
+fsa4480_i2c 20480 4 machine_dlkm,mbhc_dlkm,msm_drm,mca_business_charger_comp, Live 0x0000000000000000
+mca_strategy_quickchg 110592 0 - Live 0x0000000000000000
+mca_buckchg_jeita 36864 0 - Live 0x0000000000000000
+mca_charger_thermal 32768 1 mca_qcom_sysfs, Live 0x0000000000000000
+mca_basic_wireless 86016 2 mca_qcom_sysfs,mca_quick_wireless, Live 0x0000000000000000
+mca_strategy_fg_comp 110592 0 - Live 0x0000000000000000
+mca_strategy_buckchg 65536 0 - Live 0x0000000000000000
+mca_qcom_subpmic_proxy 40960 3 qcom_hv_haptics,leds_qti_flash,swr_haptics_dlkm, Live 0x0000000000000000
+mca_pd_auth 16384 0 - Live 0x0000000000000000
+mca_connector_antiburn 32768 1 mca_business_charger_comp, Live 0x0000000000000000
+mca_platform_bc12_class 16384 1 mca_qcom_subpmic_proxy, Live 0x0000000000000000
+mca_charge_interface 20480 4 mca_quick_wireless,mca_strategy_quickchg,mca_basic_wireless,mca_strategy_buckchg, Live 0x0000000000000000
+glink_pkt 40960 4 - Live 0x0000000000000000
+qcom_pon 16384 0 - Live 0x0000000000000000
+mca_ut_test 16384 0 - Live 0x0000000000000000
+mca_qcom_panel 16384 0 - Live 0x0000000000000000
+mca_business_misc_comp 16384 0 - Live 0x0000000000000000
+mca_smart_charge 49152 8 mca_strategy_fg_comp,mca_quick_wireless,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_basic_wireless,mi_thermal_interface,mca_strategy_buckchg, Live 0x0000000000000000
+qti_glink_adc 16384 0 - Live 0x0000000000000000
+mca_ibat_ocp_monitor 16384 0 - Live 0x0000000000000000
+mca_protocol_pd_class 57344 11 mca_business_charger_comp,mca_qcom_sysfs,mca_strategy_fg_comp,mca_strategy_buckchg,mca_pd_auth,mca_strategy_quickchg,mca_basic_wireless,mca_qcom_subpmic_proxy,qcom_adsp_pd_protocol,mca_connector_antiburn,mca_platform_bc12_class, Live 0x0000000000000000
+pmic_glink_debug 16384 0 - Live 0x0000000000000000
+qti_battery_debug 24576 0 - Live 0x0000000000000000
+ucsi_qti_glink 24576 3 fsa4480_i2c,wcd_usbss_i2c,typec_analog_acc_dlkm, Live 0x0000000000000000
+mca_adsp_glink 20480 4 sc96281_comp,nuvolta_1652,mca_qcom_subpmic_proxy,qcom_adsp_pd_protocol, Live 0x0000000000000000
+charger_ulog_glink 20480 0 - Live 0x0000000000000000
+altmode_glink 24576 1 msm_drm, Live 0x0000000000000000
+bq27z561 217088 0 - Live 0x0000000000000000
+mca_path_control 24576 0 - Live 0x0000000000000000
+charger_partition 32768 5 mca_business_charger_comp,mca_strategy_quickchg,mca_strategy_fg_comp,mca_smart_charge,mca_protocol_pd_class, Live 0x0000000000000000
+mca_vbat_ovp_monitor 16384 0 - Live 0x0000000000000000
+mca_pwm_fan 28672 0 - Live 0x0000000000000000
+sc8581_sy6541 77824 0 - Live 0x0000000000000000
+mca_workqueue 16384 4 mca_strategy_buckchg,mca_basic_wireless,mca_strategy_fg_comp,mca_connector_antiburn, Live 0x0000000000000000
+mca_lpd_detect 20480 1 mca_business_charger_comp, Live 0x0000000000000000
+mca_business_battery_comp 20480 0 - Live 0x0000000000000000
+mca_platform_fg_ic_ops 61440 9 mca_strategy_buckchg,mca_quick_wireless,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_strategy_fg_comp,mca_ut_test,mca_ibat_ocp_monitor,bq27z561, Live 0x0000000000000000
+mca_wireless_revchg 53248 5 mca_business_charger_comp,mca_qcom_sysfs,mca_strategy_buckchg,mca_basic_wireless,mca_path_control, Live 0x0000000000000000
+mca_hwid 16384 16 mca_quick_wireless,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_basic_wireless,mca_strategy_fg_comp,mca_strategy_buckchg,mca_qcom_subpmic_proxy,mca_connector_antiburn,mca_ut_test,mca_smart_charge,bq27z561,charger_partition,mca_vbat_ovp_monitor,mca_pwm_fan,sc8581_sy6541, Live 0x0000000000000000
+mca_bmd 16384 0 - Live 0x0000000000000000
+qti_pmic_glink 24576 7 qti_glink_adc,pmic_glink_debug,qti_battery_debug,ucsi_qti_glink,mca_adsp_glink,charger_ulog_glink,altmode_glink, Live 0x0000000000000000
+mca_platform_base 16384 0 - Live 0x0000000000000000
+mca_protocol_qc_class 20480 2 mca_strategy_quickchg,mca_qcom_subpmic_proxy, Live 0x0000000000000000
+mca_platform_cp_class 53248 10 mca_business_charger_comp,mca_qcom_sysfs,mca_strategy_buckchg,mca_quick_wireless,mca_strategy_quickchg,mca_basic_wireless,mca_qcom_subpmic_proxy,mca_path_control,sc8581_sy6541,mca_wireless_revchg, Live 0x0000000000000000
+mca_common 28672 13 mca_business_charger_comp,mca_quick_wireless,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_basic_wireless,mca_strategy_fg_comp,mca_strategy_buckchg,mca_ut_test,mca_business_misc_comp,mca_smart_charge,mca_business_battery_comp,mca_wireless_revchg, Live 0x0000000000000000
+mca_qcom_smem 16384 4 mca_charger_thermal,mca_strategy_fg_comp,mca_strategy_buckchg,mca_hwid, Live 0x0000000000000000
+glink_probe 24576 0 - Live 0x0000000000000000
+mca_charge_mievent 53248 12 mca_business_charger_comp,mca_pd_auth,mca_strategy_buckchg,mca_strategy_quickchg,mca_basic_wireless,mca_strategy_fg_comp,mca_connector_antiburn,mca_smart_charge,mca_ibat_ocp_monitor,sc8581_sy6541,mca_wireless_revchg,mca_bmd, Live 0x0000000000000000
+mca_soc_limit 16384 0 - Live 0x0000000000000000
+mca_platform_wireless_class 69632 12 mca_business_charger_comp,mca_qcom_sysfs,sc96281_comp,mca_quick_wireless,nuvolta_1652,mca_basic_wireless,mca_ut_test,mca_ibat_ocp_monitor,mca_path_control,mca_vbat_ovp_monitor,mca_wireless_revchg,mca_bmd, Live 0x0000000000000000
+mca_platform_loadsw_class 20480 7 mca_quick_wireless,mca_strategy_buckchg,mca_strategy_quickchg,mca_buckchg_jeita,mca_basic_wireless,mca_strategy_fg_comp,mca_ibat_ocp_monitor, Live 0x0000000000000000
+mca_parse_dts 20480 27 mca_business_charger_comp,sc96281_comp,mca_quick_wireless,nuvolta_1652,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_basic_wireless,mca_strategy_fg_comp,mca_strategy_buckchg,mca_qcom_subpmic_proxy,mca_connector_antiburn,mca_smart_charge,mca_ibat_ocp_monitor,mca_protocol_pd_class,bq27z561,mca_path_control,mca_vbat_ovp_monitor,mca_pwm_fan,sc8581_sy6541,mca_business_battery_comp,mca_wireless_revchg,mca_bmd,mca_platform_cp_class,hl7603,mca_platform_wireless_class,mca_platform_loadsw_class, Live 0x0000000000000000
+repeater_qti_pmic_eusb2 24576 1 - Live 0x0000000000000000
+mca_platform_buckchg_class 65536 17 mca_business_charger_comp,mca_qcom_sysfs,mca_pd_auth,mca_quick_wireless,mca_strategy_quickchg,mca_basic_wireless,mca_strategy_fg_comp,mca_strategy_buckchg,mca_qcom_subpmic_proxy,mca_connector_antiburn,mca_ibat_ocp_monitor,mca_path_control,mca_vbat_ovp_monitor,mca_lpd_detect,mca_business_battery_comp,mca_wireless_revchg,mca_bmd, Live 0x0000000000000000
+mca_strategy_class 20480 18 mca_business_charger_comp,mca_qcom_sysfs,sc96281_comp,mca_quick_wireless,nuvolta_1652,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_basic_wireless,mca_strategy_fg_comp,mca_strategy_buckchg,mca_qcom_subpmic_proxy,mca_ut_test,mca_smart_charge,bq27z561,charger_partition,mca_wireless_revchg,mca_bmd, Live 0x0000000000000000
+mca_protocol_class 24576 12 mca_business_charger_comp,mca_qcom_sysfs,mca_strategy_buckchg,mca_strategy_fg_comp,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_connector_antiburn,mca_platform_bc12_class,mca_protocol_pd_class,mca_wireless_revchg,mca_protocol_qc_class, Live 0x0000000000000000
+mca_log 24576 47 mca_business_charger_comp,mca_qcom_sysfs,mca_quick_wireless,mca_strategy_quickchg,mca_buckchg_jeita,mca_charger_thermal,mca_basic_wireless,mca_strategy_fg_comp,nuvolta_1652,mca_strategy_buckchg,sc96281_comp,mca_qcom_subpmic_proxy,mca_pd_auth,qcom_adsp_pd_protocol,mca_connector_antiburn,mca_platform_bc12_class,mca_charge_interface,mca_ut_test,mca_qcom_panel,mca_business_misc_comp,mca_smart_charge,mca_ibat_ocp_monitor,mca_protocol_pd_class,mca_adsp_glink,charger_ulog_glink,bq27z561,mca_path_control,charger_partition,mca_vbat_ovp_monitor,mca_pwm_fan,sc8581_sy6541,mca_workqueue,mca_lpd_detect,mca_business_battery_comp,mca_wireless_revchg,mca_hwid,mca_bmd,mca_platform_base,mca_platform_cp_class,mca_common,mca_qcom_smem,mca_charge_mievent,hl7603,mca_soc_limit,mca_platform_wireless_class,mca_platform_loadsw_class,mca_parse_dts, Live 0x0000000000000000
+qcom_glink_spss 16384 2 qcom_spss,glink_probe, Live 0x0000000000000000
+pdr_interface 24576 4 slim_qcom_ngd_ctrl,frpc_adsprpc,q6_pdr_dlkm,qti_pmic_glink, Live 0x0000000000000000
+mca_event 20480 27 mca_business_charger_comp,sc96281_comp,mca_pd_auth,nuvolta_1652,mca_strategy_quickchg,mca_basic_wireless,mca_strategy_fg_comp,mi_thermal_interface,mca_strategy_buckchg,mca_qcom_subpmic_proxy,qcom_adsp_pd_protocol,mca_connector_antiburn,mca_charge_interface,mca_qcom_panel,mca_smart_charge,mca_ibat_ocp_monitor,mca_protocol_pd_class,mca_vbat_ovp_monitor,mca_pwm_fan,sc8581_sy6541,mca_business_battery_comp,mca_wireless_revchg,mca_bmd,mca_charge_mievent,hl7603,mca_soc_limit,mca_log, Live 0x0000000000000000
+mca_strategy_fg_class 32768 16 mca_business_charger_comp,mca_qcom_sysfs,mca_quick_wireless,mca_strategy_quickchg,mca_buckchg_jeita,mca_basic_wireless,mca_strategy_fg_comp,mca_strategy_buckchg,mca_ut_test,mca_smart_charge,mca_ibat_ocp_monitor,mca_vbat_ovp_monitor,mca_business_battery_comp,mca_wireless_revchg,mca_bmd,mca_soc_limit, Live 0x0000000000000000
+reboot_mode 16384 1 qcom_pon, Live 0x0000000000000000
+mca_sysfs 20480 27 mca_business_charger_comp,dwc3_msm,mca_strategy_fg_comp,mca_strategy_quickchg,mca_charger_thermal,mca_pd_auth,mca_basic_wireless,mca_connector_antiburn,mca_charge_interface,mca_smart_charge,mca_ibat_ocp_monitor,mca_protocol_pd_class,bq27z561,mca_path_control,charger_partition,mca_vbat_ovp_monitor,mca_pwm_fan,sc8581_sy6541,mca_lpd_detect,mca_wireless_revchg,mca_bmd,mca_platform_cp_class,hl7603,mca_platform_wireless_class,mca_platform_loadsw_class,mca_log,mca_event, Live 0x0000000000000000
+pm8941_pwrkey 20480 2 msm_drm,mtdoops, Live 0x0000000000000000
+repeater 20480 4 dwc3_msm,repeater_qti_pmic_eusb2,phy_msm_snps_eusb2,phy_msm_m31_eusb2, Live 0x0000000000000000
+spmi_pmic_arb_debug 16384 0 - Live 0x0000000000000000
+panel_event_notifier 16384 6 msm_drm,mi_thermal_interface,qti_amoled_ecm,mca_qcom_panel,xiaomi_touch,mi_fp, Live 0x0000000000000000
+qcom_i2c_pmic 24576 0 - Live 0x0000000000000000
+rproc_qcom_common 45056 21 ipam,q6_notifier_dlkm,qcom_hv_haptics,synx_driver,swr_haptics_dlkm,spss_utils,msm_hw_fence,adsp_sleepmon,slim_qcom_ngd_ctrl,qcom_spss,btfmcodec,qcom_q6v5_pas,qti_pmic_glink,glink_probe,qcom_q6v5,pci_msm_drv,qsee_ipc_irq_bridge,qcom_sysmon,pdr_interface,gpio_mi_t1,msm_memshare, Live 0x0000000000000000
+qcom_glink_smem 20480 2 glink_probe,rproc_qcom_common, Live 0x0000000000000000
+qcom_glink 57344 8 qrtr_smd,qcom_spss,glink_pkt,glink_probe,qcom_glink_spss,msm_memshare,rproc_qcom_common,qcom_glink_smem, Live 0x0000000000000000
+qcom_spmi_pmic 20480 0 - Live 0x0000000000000000
+mi_power 45056 2 qcom_stats,qcom_spmi_pmic, Live 0x0000000000000000
+bcl_pmic5 32768 0 - Live 0x0000000000000000
+hwid 20480 15 qca_cld3_kiwi_v2,machine_dlkm,msm_drm,cnss2,dwc3_msm,wcd_usbss_i2c,snd_usb_audio_qmi,stm_st54se_gpio,phy_msm_ssusb_qmp,charger_partition,mca_hwid,repeater_qti_pmic_eusb2,mi_fp,xiaomi_wifi_gpio,ufs_qcom, Live 0x0000000000000000
+pmic_pon_log 24576 0 - Live 0x0000000000000000
+qcom_ipc_logging 36864 52 rmnet_ctl,ipanetm,msm_drm,ipam,audio_pkt_dlkm,usb_f_qdss,usb_f_gsi,spcom,dwc3_msm,cnss2,nxp_nci,snd_usb_audio_qmi,slim_qcom_ngd_ctrl,cnss_plat_ipc_qmi_svc,glink_pkt,gsim,qcom_spmi_adc5_gen3,f_fs_ipc_log,i2c_msm_geni,ucsi_qti_glink,charger_ulog_glink,altmode_glink,mhi_dev_satellite,mhi_dev_uci,mhi,qti_pmic_glink,glink_probe,q2spi_geni,i3c_master_msm_geni,pci_msm_drv,qsee_ipc_irq_bridge,sps_drv,spi_msm_geni,qti_ocp_notifier,bam_dma,qcom_glink_smem,msm_geni_serial,msm_gpi,qcom_glink,smp2p,ufs_qcom,sdhci_msm,msm_qmp,bcl_pmic5,qcom_aoss,pmic_pon_log,rpmh_regulator,qcom_pdc,qrtr,qcom_tsens,qcom_rpmh,crm_v2,[permanent], Live 0x0000000000000000
+smem 24576 19 msm_drm,ipam,cnss2,adsp_sleepmon,smem_mailbox,mca_qcom_smem,qcom_q6v5,qcom_glink_spss,rproc_qcom_common,rdbg,qcom_smd,qcom_glink_smem,qcom_stats,smp2p,sysmon_subsystem_stats,mi_power,msm_qmp,socinfo,minidump, Live 0x0000000000000000
+miev 24576 19 tfa98xx_dlkm,fs19xx_dlkm,sia91xx_dlkm,aw882xx_dlkm,machine_dlkm,mbhc_dlkm,msm_drm,msm_kgsl,qcom_hv_haptics,wcd_usbss_i2c,cs35l43_dlkm,msm_video,audpkt_ion_dlkm,xiaomi_touch,mca_charge_mievent,ufs_qcom, Live 0x0000000000000000 (C)
+qti_regmap_debugfs 24576 11 wcd9378_dlkm,wcd938x_dlkm,wcd939x_dlkm,lpass_cdc_dlkm,wsa884x_dlkm,qmp_dlkm,wsa883x_dlkm,fsa4480_i2c,wcd_usbss_i2c,qcom_i2c_pmic,qcom_spmi_pmic, Live 0x0000000000000000
+spmi_pmic_arb 36864 1 msm_drm, Live 0x0000000000000000
+=== /proc/modules total ===
+606 /proc/modules

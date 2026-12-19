@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>K90-Opt 控制台</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 16px; background: #0f1115; color: #e8eaed; }
+    h1 { font-size: 1.15rem; margin: 0 0 12px; }
+    .card { background: #1b1e24; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button { background: #2b303a; color: #e8eaed; border: 1px solid #3a4150; border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; }
+    button.primary { background: #1f6feb; border-color: #1f6feb; }
+    button.warn { background: #8b3a1a; border-color: #a14a24; }
+    .muted { color: #9aa0a6; font-size: 0.85rem; line-height: 1.5; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; margin-left: 6px; }
+    .badge.dry { background: #3d3210; color: #ffd866; }
+    .badge.live { background: #17351f; color: #7ee787; }
+    pre { white-space: pre-wrap; word-break: break-all; background: #0d0f13; border-radius: 8px; padding: 10px; font-size: 0.78rem; max-height: 55vh; overflow: auto; margin: 0; }
+    #msg { min-height: 1.2em; color: #f0b72f; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>K90-Opt · SM8750 + Linux 6.18 联合优化</h1>
+
+  <div class="card">
+    <div><strong>运行模式</strong><span id="mode-badge" class="badge dry">读取中</span></div>
+    <div class="muted" id="mode-desc">正在读取 /data/adb/k90_opt/daemon.conf ...</div>
+    <div class="row">
+      <button id="refresh" class="primary">刷新状态</button>
+      <button id="to-dry">切换为只读 dry-run</button>
+      <button id="to-live" class="warn">启用写入模式</button>
+      <button id="restart">重启守护进程</button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <div><strong>k90-optd 最近日志</strong></div>
+    <div class="muted">场景 / 频点 / 温控 PID / 冻结数 / FAS 状态</div>
+    <pre id="log">加载中...</pre>
+  </div>
+
+  <div class="card">
+    <div><strong>说明</strong></div>
+    <div class="muted">
+      首启默认 DRY_RUN=1（只读观测）。启用写入模式后 daemon 才会写 sysfs/cgroup；异常退出或收到 SIGTERM 时会自动解冻全部墓碑 cgroup。
+      修改 daemon.conf 后点击“重启守护进程”生效。
+    </div>
+  </div>
+
+  <script>
+    var CONF = '/data/adb/k90_opt/daemon.conf';
+    var LOG = '/data/adb/k90_opt/k90-optd.log';
+    var START = '/data/adb/modules/k90_opt/service.sh';
+
+    function byId(id) { return document.getElementById(id); }
+
+    function ensureKsu() {
+      if (!window.ksu || typeof window.ksu.exec !== 'function') {
+        throw new Error('当前环境不支持 KernelSU WebUI exec API');
+      }
+    }
+
+    async function sh(cmd) {
+      ensureKsu();
+      var res = await window.ksu.exec(cmd);
+      if (res.errno !== 0) {
+        throw new Error((res.stderr || res.stdout || ('exit ' + res.errno)).trim());
+      }
+      return res.stdout || '';
+    }
+
+    async function load() {
+      try {
+        var conf = await sh('cat ' + CONF + ' 2>/dev/null || true');
+        var dry = conf.indexOf('DRY_RUN=0') < 0;
+        byId('mode-badge').textContent = dry ? 'DRY-RUN 只读' : 'WRITE 写入';
+        byId('mode-badge').className = 'badge ' + (dry ? 'dry' : 'live');
+        byId('mode-desc').textContent = dry
+          ? '只读观测模式：打印拟执行动作，不写入任何 sysfs/cgroup。'
+          : '写入模式：正在按配置调整频率上限、uclamp、墓碑冻结与温控。';
+        var log = await sh('tail -n 80 ' + LOG + ' 2>/dev/null || true');
+        byId('log').textContent = log || '(暂无日志)';
+      } catch (e) {
+        byId('msg').textContent = String(e.message || e);
+      }
+    }
+
+    async function setMode(live) {
+      var value = live ? '0' : '1';
+      try {
+        await sh("sed -i 's/^DRY_RUN=.*/DRY_RUN=" + value + "/' " + CONF +
+          " 2>/dev/null || true; grep -q '^DRY_RUN=' " + CONF +
+          " || echo 'DRY_RUN=" + value + "' >> " + CONF);
+        byId('msg').textContent = live ? '已切换为写入模式，正在重启...' : '已切换为只读模式，正在重启...';
+        await restart();
+      } catch (e) {
+        byId('msg').textContent = String(e.message || e);
+      }
+    }
+
+    async function restart() {
+      await sh('nohup sh ' + START + ' >/dev/null 2>&1 &');
+      byId('msg').textContent = '已发送重启请求，稍后刷新查看日志。';
+      setTimeout(load, 3000);
+    }
+
+    byId('refresh').addEventListener('click', load);
+    byId('to-dry').addEventListener('click', function () { setMode(false); });
+    byId('to-live').addEventListener('click', function () {
+      if (window.confirm('确认启用写入模式？将开始实际调整频率、uclamp 与墓碑冻结。')) {
+        setMode(true);
+      }
+    });
+    byId('restart').addEventListener('click', function () {
+      restart().catch(function (e) { byId('msg').textContent = String(e.message || e); });
+    });
+
+    load();
+  </script>
+</body>
+</html>

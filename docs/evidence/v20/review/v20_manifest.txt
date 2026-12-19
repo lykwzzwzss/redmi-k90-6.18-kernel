@@ -1,0 +1,16 @@
+Phase 2C-v20 final candidate manifest (offline, 2026-12-18)
+
+No new kernel/module build this round. The three candidate images are byte-identical
+to the verified v18/v18/v8 images; only the v20 filenames and this evidence bundle are new.
+The ADB investigation found no proven device-side kernel defect; see PHASE2C_V20_REPORT.md.
+
+partition      v20 file                                          sha256                                                           source image (byte-identical)
+boot_b         phase2c_v20/boot_618_v20_ksu_avb.img               5eddba5313c774cb2110f15e31b8f3d5c625659033ff04143c725057ea0291e0  boot_618_v18_ksu_avb.img
+vendor_boot_b  phase2c_v20/vendor_boot_618_phase2c_v20_avb.img   c3dbc92bf6c65b659b55ced622521e940c9a81fb0565cac274ba95abc0522ec8  vendor_boot_618_phase2c_v18_avb.img
+vendor_dlkm_b  phase2c_v20/vendor_dlkm_618_v20.img               8887ba8bf8d1caa2fce501b61a3c864eb38777ddfe2ec3e3688ceff88387d06f  vendor_dlkm_618_v8.img
+
+Carried touch fix: v19 goodix_ts_core.c (HTC_PROJECT_CFG_NAME=annibale_gtp_thp_config.ini;
+ABS_MT_POSITION_X/Y max=panel_max_x/y-1); goodix_core.ko sha256
+c6a0f149a853e23b2cb715804f407d2a69dee0d55159f8ede0b2eb23732a34fb.
+No changes to msm_kgsl.ko, v13-v18 regression items, KernelSU 3.3.1, init_boot, vbmeta,
+dtbo, abl, xbl, tz, aop, modem, dsp or persist.

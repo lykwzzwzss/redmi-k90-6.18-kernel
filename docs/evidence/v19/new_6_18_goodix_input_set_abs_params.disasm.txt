@@ -1,0 +1,22 @@
+    edd4:      	mov	w2, wzr
+    edd8:      	mov	w4, wzr
+    eddc:      	mov	w5, wzr
+    ede0:      	orr	x8, x8, x10
+    ede4:      	add	x10, x19, #0x140
+    ede8:      	mov	x20, x0
+    edec:      	str	x8, [x0, #0x58]
+    edf0:      	csel	x22, xzr, x10, eq
+    edf4:      	ldr	w8, [x22, #0x90]
+    edf8:      	sub	w3, w8, #0x1
+    edfc:      	bl	0xedfc <goodix_ts_stage2_init+0xd8>
+		000000000000edfc:  R_AARCH64_CALL26	input_set_abs_params
+    ee00:      	ldr	w8, [x22, #0x94]
+    ee04:      	mov	x0, x20
+    ee08:      	mov	w1, #0x36               // =54
+    ee0c:      	mov	w2, wzr
+    ee10:      	mov	w4, wzr
+    ee14:      	mov	w5, wzr
+    ee18:      	sub	w3, w8, #0x1
+    ee1c:      	bl	0xee1c <goodix_ts_stage2_init+0xf8>
+		000000000000ee1c:  R_AARCH64_CALL26	input_set_abs_params
+    ee20:      	ldr	w3, [x22, #0x9c]

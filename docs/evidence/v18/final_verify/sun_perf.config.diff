@@ -1,0 +1,18 @@
+--- out_phase2_boot/phase2c_v18/evidence/pre_v18/sun_perf.config	2026-12-17 16:27:56.362543245 +0800
++++ /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/soc-repo/sun_perf_config/out_dir/.config	2026-12-17 16:36:33.379040341 +0800
+@@ -7854,6 +7854,15 @@
+ # CONFIG_PECI is not set
+ # CONFIG_HTE is not set
+ # CONFIG_CDX_BUS is not set
++
++#
++# KernelSU
++#
++CONFIG_KSU=y
++# CONFIG_KSU_DEBUG is not set
++# CONFIG_KSU_DISABLE_MANAGER is not set
++# CONFIG_KSU_DISABLE_POLICY is not set
++# end of KernelSU
+ # end of Device Drivers
+ 
+ #

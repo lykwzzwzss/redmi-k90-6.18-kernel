@@ -1,0 +1,8 @@
+baseline_standalone=190 baseline_merged=193
+candidate_standalone=191 candidate_merged=194
+unresolved=0 crc_mismatch=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0
+baseline_final_set_equals_image_payload=PASS
+candidate_final_set_equals_image_payload=PASS
+merged_final_sets_include_vendor_dlkm_3_modules=PASS
+vendor_dlkm_extra_modules=goodix_core.ko,k90_dlkm_ready.ko,qcom_q6v5_pas.ko
+qcom-pon/reboot-mode order and qti dependency order=PASS

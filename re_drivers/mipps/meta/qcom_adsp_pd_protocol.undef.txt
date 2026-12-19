@@ -1,0 +1,12 @@
+                 U devm_kmalloc
+                 U mca_adsp_glink_read_prop
+                 U mca_adsp_glink_write_prop
+                 U mca_event_block_notify_register
+                 U __mca_log_err
+                 U __mca_log_info
+                 U __platform_driver_register
+                 U platform_driver_unregister
+                 U _printk
+                 U protocol_class_pd_register_ops
+                 U __stack_chk_fail
+                 U strscpy

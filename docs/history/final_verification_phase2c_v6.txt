@@ -1,0 +1,87 @@
+Phase 2C-v6 final verification
+offline only: no device connection, no fastboot, no flashing
+
+## 1. deliverable images
+e5dc8c27805720bfd76ffc8bee0618749cb29ac0c1c278b3e6b51d061af3c734  out_phase2_boot/vendor_boot_618_phase2c_v6_avb.img
+c8a77d2cc017817b6283e68b0d258f42586a7aeedd77f8131fa3d06cb5c96a96  out_phase2_boot/vendor_boot_618_phase2c_v6_capture_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v6_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v6_capture_avb.img
+11636736 out_phase2_boot/vendor_boot_618_phase2c_v6.img
+11640832 out_phase2_boot/vendor_boot_618_phase2c_v6_capture.img
+SHA256_ASSERTIONS=PASS
+
+## 2. v5 artifacts preserved
+056045e94465ea129f7558384b86b58ad397f618c0c29d04b84a0d099653cc0f  out_phase2_boot/vendor_boot_618_phase2c_v5_avb.img
+49483f98201e1e12e95da47e520fd546cb0f56e8ea03c07c0d1062d11868ae04  out_phase2_boot/vendor_boot_618_phase2c_v5_capture_avb.img
+36cdfe2b56f92eb352cb9e456857776f9b700eb213b2704f655e094d4a457529  out_phase2_boot/vendor_dlkm_618_min.img
+V5_PRESERVED=PASS
+
+## 3. AVB verify_image (v6 vendor_boot)
+-- normal --
+Verifying image /tmp/phase2c_v6_avb_verify/normal/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v6_avb_verify/normal/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v6_avb_verify/normal/vendor_boot.img for image of 11636736 bytes
+-- capture --
+Verifying image /tmp/phase2c_v6_avb_verify/capture/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v6_avb_verify/capture/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v6_avb_verify/capture/vendor_boot.img for image of 11640832 bytes
+
+## 4. unpack payload from final images and stock
+unpack=5 payloads
+
+## 5. DTB byte-for-byte vs stock
+v6_normal DTB == stock DTB (cmp PASS)
+v6_capture DTB == stock DTB (cmp PASS)
+DTB_CMP_STOCK=PASS
+
+## 6. fstab and bootconfig vs v5
+v6_normal fstab.qcom == v5 fstab.qcom; bootconfig == v5 bootconfig
+v6_capture fstab.qcom == v5 fstab.qcom; bootconfig == v5 bootconfig
+normal fstab changed lines: [75, 76] all other bytes identical
+capture fstab changed lines: [75, 76] all other bytes identical
+FSTAB_V6_EQUALS_V5=PASS
+
+## 7. EUD alias and load order in final payload
+normal /tmp/phase2c_v6_verify/v6_normal/ramdisk/lib/modules/modules.load first= boottime.ko eud_index= 58 dwc3_index= 179
+normal /tmp/phase2c_v6_verify/v6_normal/ramdisk/lib/modules/modules.load.recovery first= boottime.ko eud_index= 58 dwc3_index= 179
+normal eud.ko before dwc3-msm.ko in modules.load and recovery
+capture /tmp/phase2c_v6_verify/v6_capture/ramdisk/lib/modules/modules.load first= k90_boot_dumper.ko eud_index= 59 dwc3_index= 180
+capture /tmp/phase2c_v6_verify/v6_capture/ramdisk/lib/modules/modules.load.recovery first= k90_boot_dumper.ko eud_index= 59 dwc3_index= 180
+capture eud.ko before dwc3-msm.ko in modules.load and recovery
+EUD_BEFORE_DWC3=PASS
+
+## 8. closure
+normal total 185 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+capture total 186 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+## 9. module deltas vs v5 (final payloads)
+normal added= ['eud.ko'] removed= [] changed= ['dwc3-msm.ko'] same= 183
+capture added= ['eud.ko'] removed= [] changed= ['dwc3-msm.ko'] same= 184
+
+## 10. eud/dwc3 hashes and patch
+9bb9351dc801b7e83aeeeed30dbf9679ac5091940b0cb8e3a8f3539033a8b49b  /tmp/phase2c_v6_verify/v6_normal/ramdisk/lib/modules/eud.ko
+c63929d6c7d50d2e6bf463432a33392734924cbac0a910a98000da21c91d773d  /tmp/phase2c_v6_verify/v6_normal/ramdisk/lib/modules/dwc3-msm.ko
+ad48b7389fa9c0b2d9234b2ff5565dfbc8b2e7c5b0dec5b96d6214dcb41238dd  /tmp/phase2c_v6_verify/v5_normal/ramdisk/lib/modules/dwc3-msm.ko
+54521cd70abf7abe02a684184804a0e545b8916669a659b8e425769b29a5e2a4  out_phase2_boot/phase2c_v6/evidence/phase2c_v6_dwc3_eud_fix.patch
+
+## 11. QEMU smoke (normal, 185 modules)
+[initramfs] Packed 185 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (5034581 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=90s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v6/normal/evidence/qemu_phase2c_v6_185.log
+Smoke completed : True
+Modules PASS    : 185
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+
+## 12. build logs
+INFO: Elapsed time: 59.351s, Critical Path: 20.69s
+INFO: Build completed successfully, 4 total actions
+BUILD_RC=0
+INFO: Elapsed time: 49.873s, Critical Path: 47.11s
+INFO: Build completed successfully, 11 total actions
+BUILD_RC=0
+out_phase2_boot/phase2c_v6_package_normal.log:PHASE2C_PACKAGE_normal=PASS
+out_phase2_boot/phase2c_v6_package_capture.log:PHASE2C_PACKAGE_capture=PASS
+
+PHASE2C_FINAL_VERIFICATION=PASS

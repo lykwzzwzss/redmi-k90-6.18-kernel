@@ -1,0 +1,1043 @@
+
+/home/kokomi/projects/k90kernel/re_drivers/mipps/orig/mca_pd_auth.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <strategy_pd_auth_probe-0x4>:
+   0:	.word	0x63df1691
+
+0000000000000004 <strategy_pd_auth_probe>:
+   4:	paciasp
+   8:	stp	x29, x30, [sp, #-32]!
+   c:	stp	x20, x19, [sp, #16]
+  10:	mov	x29, sp
+  14:	mov	x20, x0
+  18:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			18: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x20f
+  1c:	add	x0, x0, #0x0
+			1c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x20f
+  20:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			20: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x317
+  24:	add	x1, x1, #0x0
+			24: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x317
+  28:	mov	w2, #0x163                 	// #355
+  2c:	bl	0 <__mca_log_info>
+			2c: R_AARCH64_CALL26	__mca_log_info
+  30:	add	x19, x20, #0x10
+  34:	mov	w1, #0x10                  	// #16
+  38:	mov	w2, #0xdc0                 	// #3520
+  3c:	mov	x0, x19
+  40:	bl	0 <devm_kmalloc>
+			40: R_AARCH64_CALL26	devm_kmalloc
+  44:	cbz	x0, ac <strategy_pd_auth_probe+0xa8>
+  48:	str	x19, [x0]
+  4c:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			4c: R_AARCH64_ADR_PREL_PG_HI21	.data+0xf8
+  50:	add	x1, x1, #0x0
+			50: R_AARCH64_ADD_ABS_LO12_NC	.data+0xf8
+  54:	str	wzr, [x0, #8]
+  58:	mov	w2, #0xb                   	// #11
+  5c:	str	x0, [x20, #168]
+  60:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			60: R_AARCH64_ADR_PREL_PG_HI21	.bss
+  64:	add	x0, x0, #0x0
+			64: R_AARCH64_ADD_ABS_LO12_NC	.bss
+  68:	bl	0 <mca_sysfs_init_attrs>
+			68: R_AARCH64_CALL26	mca_sysfs_init_attrs
+  6c:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			6c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x64
+  70:	add	x0, x0, #0x0
+			70: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x64
+  74:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			74: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1fe
+  78:	add	x1, x1, #0x0
+			78: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1fe
+  7c:	adrp	x3, 0 <strategy_pd_auth_probe-0x4>
+			7c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x4c0
+  80:	add	x3, x3, #0x0
+			80: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x4c0
+  84:	mov	x2, x19
+  88:	bl	0 <mca_sysfs_create_link_group>
+			88: R_AARCH64_CALL26	mca_sysfs_create_link_group
+  8c:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			8c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x29a
+  90:	add	x0, x0, #0x0
+			90: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x29a
+  94:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			94: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x317
+  98:	add	x1, x1, #0x0
+			98: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x317
+  9c:	mov	w2, #0x16e                 	// #366
+  a0:	bl	0 <__mca_log_err>
+			a0: R_AARCH64_CALL26	__mca_log_err
+  a4:	mov	w0, wzr
+  a8:	b	c8 <strategy_pd_auth_probe+0xc4>
+  ac:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			ac: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x129
+  b0:	add	x0, x0, #0x0
+			b0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x129
+  b4:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			b4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x317
+  b8:	add	x1, x1, #0x0
+			b8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x317
+  bc:	mov	w2, #0x166                 	// #358
+  c0:	bl	0 <__mca_log_err>
+			c0: R_AARCH64_CALL26	__mca_log_err
+  c4:	mov	w0, #0xfffffff4            	// #-12
+  c8:	ldp	x20, x19, [sp, #16]
+  cc:	ldp	x29, x30, [sp], #32
+  d0:	autiasp
+  d4:	ret
+  d8:	.short	0x1691
+  da:	.byte	0xdf
+  db:	.byte	0x63
+
+00000000000000dc <strategy_pd_auth_remove>:
+  dc:	paciasp
+  e0:	stp	x29, x30, [sp, #-16]!
+  e4:	mov	x29, sp
+  e8:	add	x2, x0, #0x10
+  ec:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			ec: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x64
+  f0:	add	x0, x0, #0x0
+			f0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x64
+  f4:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			f4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1fe
+  f8:	add	x1, x1, #0x0
+			f8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1fe
+  fc:	adrp	x3, 0 <strategy_pd_auth_probe-0x4>
+			fc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x4c0
+ 100:	add	x3, x3, #0x0
+			100: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x4c0
+ 104:	bl	0 <mca_sysfs_remove_link_group>
+			104: R_AARCH64_CALL26	mca_sysfs_remove_link_group
+ 108:	mov	w0, wzr
+ 10c:	ldp	x29, x30, [sp], #16
+ 110:	autiasp
+ 114:	ret
+ 118:	.word	0xa76ef056
+
+000000000000011c <strategy_pd_auth_shutdown>:
+ 11c:	ret
+ 120:	.word	0xdf43c25c
+
+0000000000000124 <strategy_pd_auth_sysfs_show>:
+ 124:	paciasp
+ 128:	sub	sp, sp, #0x190
+ 12c:	stp	x29, x30, [sp, #336]
+ 130:	str	x28, [sp, #352]
+ 134:	stp	x22, x21, [sp, #368]
+ 138:	stp	x20, x19, [sp, #384]
+ 13c:	add	x29, sp, #0x150
+ 140:	mrs	x8, sp_el0
+ 144:	mov	x19, x2
+ 148:	mov	x21, x1
+ 14c:	ldr	x8, [x8, #1568]
+ 150:	mov	x22, x0
+ 154:	stur	x8, [x29, #-8]
+ 158:	str	wzr, [sp, #32]
+ 15c:	stp	xzr, xzr, [sp, #16]
+ 160:	bl	0 <protocol_class_pd_get_port_num>
+			160: R_AARCH64_CALL26	protocol_class_pd_get_port_num
+ 164:	ldr	x8, [x22, #152]
+ 168:	strb	wzr, [sp, #12]
+ 16c:	stp	xzr, xzr, [sp, #88]
+ 170:	stp	xzr, xzr, [sp, #72]
+ 174:	stp	xzr, xzr, [sp, #56]
+ 178:	stp	xzr, xzr, [sp, #40]
+ 17c:	cbz	x8, 24c <strategy_pd_auth_sysfs_show+0x128>
+ 180:	mov	w20, w0
+ 184:	ldr	x0, [x21]
+ 188:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			188: R_AARCH64_ADR_PREL_PG_HI21	.data+0xf8
+ 18c:	add	x1, x1, #0x0
+			18c: R_AARCH64_ADD_ABS_LO12_NC	.data+0xf8
+ 190:	mov	w2, #0xb                   	// #11
+ 194:	bl	0 <mca_sysfs_lookup_attr>
+			194: R_AARCH64_CALL26	mca_sysfs_lookup_attr
+ 198:	cbz	x0, 24c <strategy_pd_auth_sysfs_show+0x128>
+ 19c:	ldr	w8, [x0, #32]
+ 1a0:	sub	w8, w8, #0x1
+ 1a4:	cmp	w8, #0x9
+ 1a8:	b.hi	254 <strategy_pd_auth_sysfs_show+0x130>  // b.pmore
+ 1ac:	adrp	x9, 0 <strategy_pd_auth_probe-0x4>
+			1ac: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 1b0:	add	x9, x9, #0x0
+			1b0: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 1b4:	add	x21, sp, #0x68
+ 1b8:	adr	x10, 1c8 <strategy_pd_auth_sysfs_show+0xa4>
+ 1bc:	ldrb	w11, [x9, x8]
+ 1c0:	add	x10, x10, x11, lsl #2
+ 1c4:	br	x10
+ 1c8:	add	x1, sp, #0x24
+ 1cc:	add	x2, sp, #0x68
+ 1d0:	mov	w0, w20
+ 1d4:	str	wzr, [sp, #36]
+ 1d8:	stp	xzr, xzr, [x21, #192]
+ 1dc:	stp	xzr, xzr, [x21, #176]
+ 1e0:	stp	xzr, xzr, [x21, #160]
+ 1e4:	stp	xzr, xzr, [x21, #144]
+ 1e8:	stp	xzr, xzr, [x21, #128]
+ 1ec:	stp	xzr, xzr, [x21, #112]
+ 1f0:	stp	xzr, xzr, [x21, #96]
+ 1f4:	stp	xzr, xzr, [x21, #80]
+ 1f8:	stp	xzr, xzr, [x21, #64]
+ 1fc:	stp	xzr, xzr, [x21, #48]
+ 200:	str	xzr, [x21, #40]
+ 204:	stp	xzr, xzr, [sp, #128]
+ 208:	stp	xzr, xzr, [sp, #112]
+ 20c:	str	xzr, [sp, #104]
+ 210:	bl	0 <protocol_class_pd_get_vdm_cmd>
+			210: R_AARCH64_CALL26	protocol_class_pd_get_vdm_cmd
+ 214:	ldr	w3, [sp, #36]
+ 218:	cmp	w3, #0x9
+ 21c:	b.hi	4e8 <strategy_pd_auth_sysfs_show+0x3c4>  // b.pmore
+ 220:	adrp	x9, 0 <strategy_pd_auth_probe-0x4>
+			220: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xa
+ 224:	add	x9, x9, #0x0
+			224: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xa
+ 228:	adr	x10, 238 <strategy_pd_auth_sysfs_show+0x114>
+ 22c:	ldrb	w11, [x9, x3]
+ 230:	add	x10, x10, x11, lsl #2
+ 234:	br	x10
+ 238:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			238: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x234
+ 23c:	add	x2, x2, #0x0
+			23c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x234
+ 240:	mov	x0, x19
+ 244:	mov	w1, #0x1000                	// #4096
+ 248:	b	310 <strategy_pd_auth_sysfs_show+0x1ec>
+ 24c:	mov	x0, #0xffffffffffffffff    	// #-1
+ 250:	b	318 <strategy_pd_auth_sysfs_show+0x1f4>
+ 254:	mov	w0, wzr
+ 258:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 25c:	add	x1, sp, #0x28
+ 260:	mov	w0, w20
+ 264:	mov	w2, #0x40                  	// #64
+ 268:	bl	0 <protocol_class_pd_get_current_state>
+			268: R_AARCH64_CALL26	protocol_class_pd_get_current_state
+ 26c:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			26c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xa3
+ 270:	add	x2, x2, #0x0
+			270: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xa3
+ 274:	add	x3, sp, #0x28
+ 278:	mov	x0, x19
+ 27c:	mov	w1, #0x1000                	// #4096
+ 280:	bl	0 <snprintf>
+			280: R_AARCH64_CALL26	snprintf
+ 284:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 288:	add	x1, sp, #0x20
+ 28c:	mov	w0, w20
+ 290:	bl	0 <protocol_class_pd_get_adapter_id>
+			290: R_AARCH64_CALL26	protocol_class_pd_get_adapter_id
+ 294:	ldr	w3, [sp, #32]
+ 298:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			298: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x26d
+ 29c:	add	x2, x2, #0x0
+			29c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x26d
+ 2a0:	b	308 <strategy_pd_auth_sysfs_show+0x1e4>
+ 2a4:	add	x1, sp, #0x1c
+ 2a8:	mov	w0, w20
+ 2ac:	bl	0 <protocol_class_pd_get_product_vdo>
+			2ac: R_AARCH64_CALL26	protocol_class_pd_get_product_vdo
+ 2b0:	ldr	w3, [sp, #28]
+ 2b4:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			2b4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x273
+ 2b8:	add	x2, x2, #0x0
+			2b8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x273
+ 2bc:	b	308 <strategy_pd_auth_sysfs_show+0x1e4>
+ 2c0:	add	x1, sp, #0x18
+ 2c4:	mov	w0, w20
+ 2c8:	bl	0 <protocol_class_pd_get_adapter_svid>
+			2c8: R_AARCH64_CALL26	protocol_class_pd_get_adapter_svid
+ 2cc:	ldr	w3, [sp, #24]
+ 2d0:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			2d0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x28
+ 2d4:	add	x2, x2, #0x0
+			2d4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x28
+ 2d8:	b	308 <strategy_pd_auth_sysfs_show+0x1e4>
+ 2dc:	add	x1, sp, #0x14
+ 2e0:	mov	w0, w20
+ 2e4:	bl	0 <protocol_class_pd_get_verify_process>
+			2e4: R_AARCH64_CALL26	protocol_class_pd_get_verify_process
+ 2e8:	ldr	w3, [sp, #20]
+ 2ec:	b	300 <strategy_pd_auth_sysfs_show+0x1dc>
+ 2f0:	add	x1, sp, #0x10
+ 2f4:	mov	w0, w20
+ 2f8:	bl	0 <protocol_class_pd_get_pd_verifed>
+			2f8: R_AARCH64_CALL26	protocol_class_pd_get_pd_verifed
+ 2fc:	ldr	w3, [sp, #16]
+ 300:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			300: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe2
+ 304:	add	x2, x2, #0x0
+			304: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe2
+ 308:	mov	x0, x19
+ 30c:	mov	w1, #0x1000                	// #4096
+ 310:	bl	0 <snprintf>
+			310: R_AARCH64_CALL26	snprintf
+ 314:	sxtw	x0, w0
+ 318:	mrs	x8, sp_el0
+ 31c:	ldr	x8, [x8, #1568]
+ 320:	ldur	x9, [x29, #-8]
+ 324:	cmp	x8, x9
+ 328:	b.ne	778 <strategy_pd_auth_sysfs_show+0x654>  // b.any
+ 32c:	ldp	x20, x19, [sp, #384]
+ 330:	ldr	x28, [sp, #352]
+ 334:	ldp	x22, x21, [sp, #368]
+ 338:	ldp	x29, x30, [sp, #336]
+ 33c:	add	sp, sp, #0x190
+ 340:	autiasp
+ 344:	ret
+ 348:	add	x1, sp, #0xc
+ 34c:	mov	w0, w20
+ 350:	bl	0 <protocol_class_pd_get_power_role>
+			350: R_AARCH64_CALL26	protocol_class_pd_get_power_role
+ 354:	cbz	w0, 370 <strategy_pd_auth_sysfs_show+0x24c>
+ 358:	mov	w9, #0x6f6e                	// #28526
+ 35c:	mov	w8, #0xa                   	// #10
+ 360:	mov	w0, #0x5                   	// #5
+ 364:	movk	w9, #0x656e, lsl #16
+ 368:	strh	w8, [x19, #4]
+ 36c:	str	w9, [x19]
+ 370:	ldrb	w8, [sp, #12]
+ 374:	cmp	w8, #0x1
+ 378:	b.eq	424 <strategy_pd_auth_sysfs_show+0x300>  // b.none
+ 37c:	cbnz	w8, 314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 380:	mov	w9, #0x6973                	// #26995
+ 384:	mov	w8, #0xa                   	// #10
+ 388:	movk	w9, #0x6b6e, lsl #16
+ 38c:	b	3f4 <strategy_pd_auth_sysfs_show+0x2d0>
+ 390:	add	x1, sp, #0xc
+ 394:	mov	w0, w20
+ 398:	bl	0 <protocol_class_pd_get_data_role>
+			398: R_AARCH64_CALL26	protocol_class_pd_get_data_role
+ 39c:	ldrb	w8, [sp, #12]
+ 3a0:	cmp	w8, #0x2
+ 3a4:	b.eq	440 <strategy_pd_auth_sysfs_show+0x31c>  // b.none
+ 3a8:	cmp	w8, #0x1
+ 3ac:	b.ne	458 <strategy_pd_auth_sysfs_show+0x334>  // b.any
+ 3b0:	mov	w8, #0x6675                	// #26229
+ 3b4:	b	444 <strategy_pd_auth_sysfs_show+0x320>
+ 3b8:	sub	x1, x29, #0x98
+ 3bc:	mov	w0, w20
+ 3c0:	mov	w2, #0x7                   	// #7
+ 3c4:	stur	wzr, [x29, #-72]
+ 3c8:	stp	xzr, xzr, [x21, #144]
+ 3cc:	stp	xzr, xzr, [x21, #128]
+ 3d0:	stp	xzr, xzr, [x21, #112]
+ 3d4:	stp	xzr, xzr, [x21, #96]
+ 3d8:	stp	xzr, xzr, [x21, #80]
+ 3dc:	bl	0 <protocol_class_pd_get_pdos>
+			3dc: R_AARCH64_CALL26	protocol_class_pd_get_pdos
+ 3e0:	ldur	w8, [x29, #-136]
+ 3e4:	cbz	w8, 404 <strategy_pd_auth_sysfs_show+0x2e0>
+ 3e8:	mov	w9, #0x7274                	// #29300
+ 3ec:	mov	w8, #0xa                   	// #10
+ 3f0:	movk	w9, #0x6575, lsl #16
+ 3f4:	strh	w8, [x19, #4]
+ 3f8:	mov	w0, #0x5                   	// #5
+ 3fc:	str	w9, [x19]
+ 400:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 404:	mov	w8, #0x6573                	// #25971
+ 408:	mov	w9, #0x6166                	// #24934
+ 40c:	mov	w0, #0x6                   	// #6
+ 410:	movk	w8, #0xa, lsl #16
+ 414:	movk	w9, #0x736c, lsl #16
+ 418:	stur	w8, [x19, #3]
+ 41c:	str	w9, [x19]
+ 420:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 424:	mov	x8, #0x6f73                	// #28531
+ 428:	mov	w0, #0x7                   	// #7
+ 42c:	movk	x8, #0x7275, lsl #16
+ 430:	movk	x8, #0x6563, lsl #32
+ 434:	movk	x8, #0xa, lsl #48
+ 438:	str	x8, [x19]
+ 43c:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 440:	mov	w8, #0x6664                	// #26212
+ 444:	strb	wzr, [x19, #4]
+ 448:	movk	w8, #0xa70, lsl #16
+ 44c:	str	w8, [x19]
+ 450:	mov	w0, #0x4                   	// #4
+ 454:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 458:	adrp	x8, 0 <strategy_pd_auth_probe-0x4>
+			458: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x184
+ 45c:	add	x8, x8, #0x0
+			45c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x184
+ 460:	mov	w0, #0x8                   	// #8
+ 464:	ldr	x8, [x8]
+ 468:	strb	wzr, [x19, #8]
+ 46c:	str	x8, [x19]
+ 470:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 474:	ldr	w4, [sp, #104]
+ 478:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			478: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bf
+ 47c:	add	x2, x2, #0x0
+			47c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bf
+ 480:	mov	x0, x19
+ 484:	mov	w1, #0x1000                	// #4096
+ 488:	mov	w3, #0x1                   	// #1
+ 48c:	b	4e0 <strategy_pd_auth_sysfs_show+0x3bc>
+ 490:	ldr	w4, [sp, #112]
+ 494:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			494: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xad
+ 498:	add	x2, x2, #0x0
+			498: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xad
+ 49c:	mov	x0, x19
+ 4a0:	mov	w1, #0x1000                	// #4096
+ 4a4:	mov	w3, #0x2                   	// #2
+ 4a8:	b	4e0 <strategy_pd_auth_sysfs_show+0x3bc>
+ 4ac:	ldr	w4, [sp, #108]
+ 4b0:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			4b0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xad
+ 4b4:	add	x2, x2, #0x0
+			4b4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xad
+ 4b8:	mov	x0, x19
+ 4bc:	mov	w1, #0x1000                	// #4096
+ 4c0:	mov	w3, #0x3                   	// #3
+ 4c4:	b	4e0 <strategy_pd_auth_sysfs_show+0x3bc>
+ 4c8:	ldr	w4, [sp, #116]
+ 4cc:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			4cc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x5e
+ 4d0:	add	x2, x2, #0x0
+			4d0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x5e
+ 4d4:	mov	x0, x19
+ 4d8:	mov	w1, #0x1000                	// #4096
+ 4dc:	mov	w3, #0x8                   	// #8
+ 4e0:	bl	0 <snprintf>
+			4e0: R_AARCH64_CALL26	snprintf
+ 4e4:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 4e8:	sub	w8, w3, #0x32
+ 4ec:	cmp	w8, #0xa
+ 4f0:	b.cc	238 <strategy_pd_auth_sysfs_show+0x114>  // b.lo, b.ul, b.last
+ 4f4:	sub	w8, w3, #0x64
+ 4f8:	cmp	w8, #0x9
+ 4fc:	b.ls	238 <strategy_pd_auth_sysfs_show+0x114>  // b.plast
+ 500:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			500: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x75
+ 504:	add	x0, x0, #0x0
+			504: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x75
+ 508:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			508: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1db
+ 50c:	add	x1, x1, #0x0
+			50c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1db
+ 510:	mov	w2, #0x62                  	// #98
+ 514:	bl	0 <__mca_log_err>
+			514: R_AARCH64_CALL26	__mca_log_err
+ 518:	b	758 <strategy_pd_auth_sysfs_show+0x634>
+ 51c:	mov	w8, w0
+ 520:	cbz	w0, 554 <strategy_pd_auth_sysfs_show+0x430>
+ 524:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			524: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x18d
+ 528:	add	x0, x0, #0x0
+			528: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x18d
+ 52c:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			52c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1db
+ 530:	add	x1, x1, #0x0
+			530: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1db
+ 534:	mov	w2, #0x55                  	// #85
+ 538:	mov	w3, w8
+ 53c:	bl	0 <__mca_log_err>
+			53c: R_AARCH64_CALL26	__mca_log_err
+ 540:	ldr	w8, [sp, #36]
+ 544:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			544: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x234
+ 548:	add	x2, x2, #0x0
+			548: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x234
+ 54c:	add	w3, w8, #0x32
+ 550:	b	308 <strategy_pd_auth_sysfs_show+0x1e4>
+ 554:	ldr	x3, [x21, #48]
+ 558:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			558: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f8
+ 55c:	add	x2, x2, #0x0
+			55c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f8
+ 560:	sub	x0, x29, #0x18
+ 564:	mov	w1, #0x10                  	// #16
+ 568:	stp	xzr, xzr, [x21, #208]
+ 56c:	bl	0 <snprintf>
+			56c: R_AARCH64_CALL26	snprintf
+ 570:	sub	x0, x29, #0x98
+ 574:	mov	w1, #0x80                  	// #128
+ 578:	bl	0 <strnlen>
+			578: R_AARCH64_CALL26	strnlen
+ 57c:	cmp	x0, #0x81
+ 580:	b.cs	77c <strategy_pd_auth_sysfs_show+0x658>  // b.hs, b.nlast
+ 584:	mov	x20, x0
+ 588:	sub	x0, x29, #0x18
+ 58c:	mov	w1, #0x10                  	// #16
+ 590:	bl	0 <strnlen>
+			590: R_AARCH64_CALL26	strnlen
+ 594:	cmp	x0, #0x11
+ 598:	b.cs	77c <strategy_pd_auth_sysfs_show+0x658>  // b.hs, b.nlast
+ 59c:	cmp	x0, #0x10
+ 5a0:	b.eq	788 <strategy_pd_auth_sysfs_show+0x664>  // b.none
+ 5a4:	cmp	x20, #0x7f
+ 5a8:	b.hi	5d8 <strategy_pd_auth_sysfs_show+0x4b4>  // b.pmore
+ 5ac:	add	x8, x0, x20
+ 5b0:	mov	w9, #0x7f                  	// #127
+ 5b4:	sub	x22, x29, #0x98
+ 5b8:	sub	x10, x9, x20
+ 5bc:	cmp	x8, #0x80
+ 5c0:	sub	x1, x29, #0x18
+ 5c4:	csel	x2, x0, x10, cc	// cc = lo, ul, last
+ 5c8:	add	x0, x22, x20
+ 5cc:	csel	x20, x8, x9, cc	// cc = lo, ul, last
+ 5d0:	bl	0 <memcpy>
+			5d0: R_AARCH64_CALL26	memcpy
+ 5d4:	strb	wzr, [x22, x20]
+ 5d8:	ldr	x3, [x21, #56]
+ 5dc:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			5dc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f8
+ 5e0:	add	x2, x2, #0x0
+			5e0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f8
+ 5e4:	sub	x0, x29, #0x18
+ 5e8:	mov	w1, #0x10                  	// #16
+ 5ec:	stp	xzr, xzr, [x21, #208]
+ 5f0:	bl	0 <snprintf>
+			5f0: R_AARCH64_CALL26	snprintf
+ 5f4:	sub	x0, x29, #0x98
+ 5f8:	mov	w1, #0x80                  	// #128
+ 5fc:	bl	0 <strnlen>
+			5fc: R_AARCH64_CALL26	strnlen
+ 600:	cmp	x0, #0x80
+ 604:	b.hi	77c <strategy_pd_auth_sysfs_show+0x658>  // b.pmore
+ 608:	mov	x20, x0
+ 60c:	sub	x0, x29, #0x18
+ 610:	mov	w1, #0x10                  	// #16
+ 614:	bl	0 <strnlen>
+			614: R_AARCH64_CALL26	strnlen
+ 618:	cmp	x0, #0x10
+ 61c:	b.hi	77c <strategy_pd_auth_sysfs_show+0x658>  // b.pmore
+ 620:	b.eq	788 <strategy_pd_auth_sysfs_show+0x664>  // b.none
+ 624:	cmp	x20, #0x7f
+ 628:	b.hi	658 <strategy_pd_auth_sysfs_show+0x534>  // b.pmore
+ 62c:	add	x8, x0, x20
+ 630:	mov	w9, #0x7f                  	// #127
+ 634:	sub	x22, x29, #0x98
+ 638:	sub	x10, x9, x20
+ 63c:	cmp	x8, #0x80
+ 640:	sub	x1, x29, #0x18
+ 644:	csel	x2, x0, x10, cc	// cc = lo, ul, last
+ 648:	add	x0, x22, x20
+ 64c:	csel	x20, x8, x9, cc	// cc = lo, ul, last
+ 650:	bl	0 <memcpy>
+			650: R_AARCH64_CALL26	memcpy
+ 654:	strb	wzr, [x22, x20]
+ 658:	ldr	x3, [x21, #64]
+ 65c:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			65c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f8
+ 660:	add	x2, x2, #0x0
+			660: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f8
+ 664:	sub	x0, x29, #0x18
+ 668:	mov	w1, #0x10                  	// #16
+ 66c:	stp	xzr, xzr, [x21, #208]
+ 670:	bl	0 <snprintf>
+			670: R_AARCH64_CALL26	snprintf
+ 674:	sub	x0, x29, #0x98
+ 678:	mov	w1, #0x80                  	// #128
+ 67c:	bl	0 <strnlen>
+			67c: R_AARCH64_CALL26	strnlen
+ 680:	cmp	x0, #0x80
+ 684:	b.hi	77c <strategy_pd_auth_sysfs_show+0x658>  // b.pmore
+ 688:	mov	x20, x0
+ 68c:	sub	x0, x29, #0x18
+ 690:	mov	w1, #0x10                  	// #16
+ 694:	bl	0 <strnlen>
+			694: R_AARCH64_CALL26	strnlen
+ 698:	cmp	x0, #0x10
+ 69c:	b.hi	77c <strategy_pd_auth_sysfs_show+0x658>  // b.pmore
+ 6a0:	b.eq	788 <strategy_pd_auth_sysfs_show+0x664>  // b.none
+ 6a4:	cmp	x20, #0x7f
+ 6a8:	b.hi	6d8 <strategy_pd_auth_sysfs_show+0x5b4>  // b.pmore
+ 6ac:	add	x8, x0, x20
+ 6b0:	mov	w9, #0x7f                  	// #127
+ 6b4:	sub	x22, x29, #0x98
+ 6b8:	sub	x10, x9, x20
+ 6bc:	cmp	x8, #0x80
+ 6c0:	sub	x1, x29, #0x18
+ 6c4:	csel	x2, x0, x10, cc	// cc = lo, ul, last
+ 6c8:	add	x0, x22, x20
+ 6cc:	csel	x20, x8, x9, cc	// cc = lo, ul, last
+ 6d0:	bl	0 <memcpy>
+			6d0: R_AARCH64_CALL26	memcpy
+ 6d4:	strb	wzr, [x22, x20]
+ 6d8:	ldr	x3, [x21, #72]
+ 6dc:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			6dc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1f8
+ 6e0:	add	x2, x2, #0x0
+			6e0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1f8
+ 6e4:	sub	x0, x29, #0x18
+ 6e8:	mov	w1, #0x10                  	// #16
+ 6ec:	stp	xzr, xzr, [x21, #208]
+ 6f0:	bl	0 <snprintf>
+			6f0: R_AARCH64_CALL26	snprintf
+ 6f4:	sub	x0, x29, #0x98
+ 6f8:	mov	w1, #0x80                  	// #128
+ 6fc:	bl	0 <strnlen>
+			6fc: R_AARCH64_CALL26	strnlen
+ 700:	cmp	x0, #0x80
+ 704:	b.hi	77c <strategy_pd_auth_sysfs_show+0x658>  // b.pmore
+ 708:	mov	x20, x0
+ 70c:	sub	x0, x29, #0x18
+ 710:	mov	w1, #0x10                  	// #16
+ 714:	bl	0 <strnlen>
+			714: R_AARCH64_CALL26	strnlen
+ 718:	cmp	x0, #0x10
+ 71c:	b.hi	77c <strategy_pd_auth_sysfs_show+0x658>  // b.pmore
+ 720:	b.eq	788 <strategy_pd_auth_sysfs_show+0x664>  // b.none
+ 724:	cmp	x20, #0x7f
+ 728:	b.hi	758 <strategy_pd_auth_sysfs_show+0x634>  // b.pmore
+ 72c:	add	x8, x0, x20
+ 730:	mov	w9, #0x7f                  	// #127
+ 734:	sub	x21, x29, #0x98
+ 738:	sub	x10, x9, x20
+ 73c:	cmp	x8, #0x80
+ 740:	sub	x1, x29, #0x18
+ 744:	csel	x2, x0, x10, cc	// cc = lo, ul, last
+ 748:	add	x0, x21, x20
+ 74c:	csel	x20, x8, x9, cc	// cc = lo, ul, last
+ 750:	bl	0 <memcpy>
+			750: R_AARCH64_CALL26	memcpy
+ 754:	strb	wzr, [x21, x20]
+ 758:	ldr	w3, [sp, #36]
+ 75c:	adrp	x2, 0 <strategy_pd_auth_probe-0x4>
+			75c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1c6
+ 760:	add	x2, x2, #0x0
+			760: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1c6
+ 764:	sub	x4, x29, #0x98
+ 768:	mov	x0, x19
+ 76c:	mov	w1, #0x1000                	// #4096
+ 770:	bl	0 <snprintf>
+			770: R_AARCH64_CALL26	snprintf
+ 774:	b	314 <strategy_pd_auth_sysfs_show+0x1f0>
+ 778:	bl	0 <__stack_chk_fail>
+			778: R_AARCH64_CALL26	__stack_chk_fail
+ 77c:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			77c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x27f
+ 780:	add	x0, x0, #0x0
+			780: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x27f
+ 784:	bl	0 <fortify_panic>
+			784: R_AARCH64_CALL26	fortify_panic
+ 788:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			788: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb4
+ 78c:	add	x0, x0, #0x0
+			78c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb4
+ 790:	bl	0 <fortify_panic>
+			790: R_AARCH64_CALL26	fortify_panic
+ 794:	.word	0x95a8ba07
+
+0000000000000798 <strategy_pd_auth_sysfs_store>:
+ 798:	paciasp
+ 79c:	sub	sp, sp, #0xc0
+ 7a0:	stp	x29, x30, [sp, #128]
+ 7a4:	str	x23, [sp, #144]
+ 7a8:	stp	x22, x21, [sp, #160]
+ 7ac:	stp	x20, x19, [sp, #176]
+ 7b0:	add	x29, sp, #0x80
+ 7b4:	mrs	x8, sp_el0
+ 7b8:	mov	x19, x3
+ 7bc:	mov	x21, x2
+ 7c0:	ldr	x8, [x8, #1568]
+ 7c4:	mov	x23, x1
+ 7c8:	stur	x8, [x29, #-8]
+ 7cc:	ldr	x22, [x0, #152]
+ 7d0:	str	wzr, [sp, #8]
+ 7d4:	bl	0 <protocol_class_pd_get_port_num>
+			7d4: R_AARCH64_CALL26	protocol_class_pd_get_port_num
+ 7d8:	cbz	x22, 95c <strategy_pd_auth_sysfs_store+0x1c4>
+ 7dc:	mov	w20, w0
+ 7e0:	ldr	x0, [x23]
+ 7e4:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			7e4: R_AARCH64_ADR_PREL_PG_HI21	.data+0xf8
+ 7e8:	add	x1, x1, #0x0
+			7e8: R_AARCH64_ADD_ABS_LO12_NC	.data+0xf8
+ 7ec:	mov	w2, #0xb                   	// #11
+ 7f0:	bl	0 <mca_sysfs_lookup_attr>
+			7f0: R_AARCH64_CALL26	mca_sysfs_lookup_attr
+ 7f4:	cbz	x0, 95c <strategy_pd_auth_sysfs_store+0x1c4>
+ 7f8:	ldr	w8, [x0, #32]
+ 7fc:	sub	w8, w8, #0x1
+ 800:	cmp	w8, #0x9
+ 804:	b.hi	960 <strategy_pd_auth_sysfs_store+0x1c8>  // b.pmore
+ 808:	adrp	x9, 0 <strategy_pd_auth_probe-0x4>
+			808: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x14
+ 80c:	add	x9, x9, #0x0
+			80c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x14
+ 810:	adr	x10, 820 <strategy_pd_auth_sysfs_store+0x88>
+ 814:	ldrb	w11, [x9, x8]
+ 818:	add	x10, x10, x11, lsl #2
+ 81c:	br	x10
+ 820:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			820: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1c6
+ 824:	add	x1, x1, #0x0
+			824: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1c6
+ 828:	add	x2, sp, #0xc
+ 82c:	add	x3, sp, #0x38
+ 830:	mov	x0, x21
+ 834:	str	wzr, [sp, #12]
+ 838:	stp	xzr, xzr, [sp, #104]
+ 83c:	stp	xzr, xzr, [sp, #88]
+ 840:	stp	xzr, xzr, [sp, #72]
+ 844:	stp	xzr, xzr, [sp, #56]
+ 848:	stp	xzr, xzr, [sp, #40]
+ 84c:	stp	xzr, xzr, [sp, #24]
+ 850:	str	xzr, [sp, #16]
+ 854:	bl	0 <sscanf>
+			854: R_AARCH64_CALL26	sscanf
+ 858:	cbz	w0, 960 <strategy_pd_auth_sysfs_store+0x1c8>
+ 85c:	ldr	w4, [sp, #12]
+ 860:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			860: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xed
+ 864:	add	x0, x0, #0x0
+			864: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xed
+ 868:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			868: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x14c
+ 86c:	add	x1, x1, #0x0
+			86c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x14c
+ 870:	add	x5, sp, #0x38
+ 874:	mov	w2, #0xea                  	// #234
+ 878:	mov	x3, x21
+ 87c:	bl	0 <__mca_log_info>
+			87c: R_AARCH64_CALL26	__mca_log_info
+ 880:	ldrb	w21, [sp, #56]
+ 884:	add	x0, sp, #0x38
+ 888:	mov	w1, #0x40                  	// #64
+ 88c:	bl	0 <strnlen>
+			88c: R_AARCH64_CALL26	strnlen
+ 890:	cmp	x0, #0x41
+ 894:	b.cs	b5c <strategy_pd_auth_sysfs_store+0x3c4>  // b.hs, b.nlast
+ 898:	cmp	x0, #0x40
+ 89c:	b.eq	b68 <strategy_pd_auth_sysfs_store+0x3d0>  // b.none
+ 8a0:	add	x0, sp, #0x38
+ 8a4:	mov	w1, #0x40                  	// #64
+ 8a8:	bl	0 <strnlen>
+			8a8: R_AARCH64_CALL26	strnlen
+ 8ac:	cmp	x0, #0x41
+ 8b0:	b.cs	b5c <strategy_pd_auth_sysfs_store+0x3c4>  // b.hs, b.nlast
+ 8b4:	cmp	x0, #0x40
+ 8b8:	b.eq	b68 <strategy_pd_auth_sysfs_store+0x3d0>  // b.none
+ 8bc:	ubfx	x8, x0, #1, #31
+ 8c0:	cmp	w0, #0x2
+ 8c4:	b.cc	ae4 <strategy_pd_auth_sysfs_store+0x34c>  // b.lo, b.ul, b.last
+ 8c8:	mov	w9, w8
+ 8cc:	mov	w12, #0x20                  	// #32
+ 8d0:	mov	x11, xzr
+ 8d4:	sub	x10, x9, #0x1
+ 8d8:	mov	w14, #0x9                   	// #9
+ 8dc:	add	x15, sp, #0x10
+ 8e0:	cmp	x10, #0x20
+ 8e4:	csel	x13, x10, x12, cc	// cc = lo, ul, last
+ 8e8:	add	x10, sp, #0x38
+ 8ec:	lsl	x12, x13, #1
+ 8f0:	cmp	x11, #0x20
+ 8f4:	b.eq	b58 <strategy_pd_auth_sysfs_store+0x3c0>  // b.none
+ 8f8:	ldrb	w16, [x10, #1]
+ 8fc:	ldrb	w17, [x10], #2
+ 900:	sub	w1, w16, #0x3a
+ 904:	cmp	w1, #0x2d
+ 908:	sub	w1, w17, #0x3a
+ 90c:	csel	w2, w14, wzr, cc	// cc = lo, ul, last
+ 910:	cmp	w1, #0x2d
+ 914:	csel	w1, w14, wzr, cc	// cc = lo, ul, last
+ 918:	add	w16, w2, w16
+ 91c:	add	w17, w1, w17
+ 920:	bfi	w16, w17, #4, #28
+ 924:	strb	w16, [x15, x11]
+ 928:	add	x11, x11, #0x1
+ 92c:	cmp	x9, x11
+ 930:	b.ne	8f0 <strategy_pd_auth_sysfs_store+0x158>  // b.any
+ 934:	tbz	w0, #0, b14 <strategy_pd_auth_sysfs_store+0x37c>
+ 938:	cmp	x13, #0x1e
+ 93c:	b.hi	b58 <strategy_pd_auth_sysfs_store+0x3c0>  // b.pmore
+ 940:	sub	x11, x12, #0x3e
+ 944:	cmn	x11, #0x40
+ 948:	b.cc	b58 <strategy_pd_auth_sysfs_store+0x3c0>  // b.lo, b.ul, b.last
+ 94c:	cmp	w0, #0x4f
+ 950:	b.hi	b58 <strategy_pd_auth_sysfs_store+0x3c0>  // b.pmore
+ 954:	ldrb	w21, [x10]
+ 958:	b	aec <strategy_pd_auth_sysfs_store+0x354>
+ 95c:	mov	x19, #0xffffffffffffffff    	// #-1
+ 960:	mrs	x8, sp_el0
+ 964:	ldr	x8, [x8, #1568]
+ 968:	ldur	x9, [x29, #-8]
+ 96c:	cmp	x8, x9
+ 970:	b.ne	b54 <strategy_pd_auth_sysfs_store+0x3bc>  // b.any
+ 974:	mov	x0, x19
+ 978:	ldp	x20, x19, [sp, #176]
+ 97c:	ldr	x23, [sp, #144]
+ 980:	ldp	x22, x21, [sp, #160]
+ 984:	ldp	x29, x30, [sp, #128]
+ 988:	add	sp, sp, #0xc0
+ 98c:	autiasp
+ 990:	ret
+ 994:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			994: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe2
+ 998:	add	x1, x1, #0x0
+			998: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe2
+ 99c:	add	x2, sp, #0x8
+ 9a0:	mov	x0, x21
+ 9a4:	bl	0 <sscanf>
+			9a4: R_AARCH64_CALL26	sscanf
+ 9a8:	cmp	w0, #0x1
+ 9ac:	b.ne	aa0 <strategy_pd_auth_sysfs_store+0x308>  // b.any
+ 9b0:	ldr	w1, [sp, #8]
+ 9b4:	mov	w0, w20
+ 9b8:	bl	0 <protocol_class_pd_set_verify_process>
+			9b8: R_AARCH64_CALL26	protocol_class_pd_set_verify_process
+ 9bc:	ldr	w8, [sp, #8]
+ 9c0:	cmp	w8, #0x0
+ 9c4:	cset	w9, eq	// eq = none
+ 9c8:	str	w9, [sp, #56]
+ 9cc:	cbnz	w8, 960 <strategy_pd_auth_sysfs_store+0x1c8>
+ 9d0:	add	x2, sp, #0x38
+ 9d4:	mov	w0, #0x1                   	// #1
+ 9d8:	mov	w1, #0x7                   	// #7
+ 9dc:	bl	0 <mca_event_block_notify>
+			9dc: R_AARCH64_CALL26	mca_event_block_notify
+ 9e0:	b	960 <strategy_pd_auth_sysfs_store+0x1c8>
+ 9e4:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			9e4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe2
+ 9e8:	add	x1, x1, #0x0
+			9e8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe2
+ 9ec:	add	x2, sp, #0x8
+ 9f0:	mov	x0, x21
+ 9f4:	bl	0 <sscanf>
+			9f4: R_AARCH64_CALL26	sscanf
+ 9f8:	cmp	w0, #0x1
+ 9fc:	b.ne	ab8 <strategy_pd_auth_sysfs_store+0x320>  // b.any
+ a00:	ldr	w3, [sp, #8]
+ a04:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			a04: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2ef
+ a08:	add	x0, x0, #0x0
+			a08: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2ef
+ a0c:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			a0c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc5
+ a10:	add	x1, x1, #0x0
+			a10: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc5
+ a14:	mov	w2, #0x12c                 	// #300
+ a18:	bl	0 <__mca_log_info>
+			a18: R_AARCH64_CALL26	__mca_log_info
+ a1c:	ldr	w1, [sp, #8]
+ a20:	mov	w0, w20
+ a24:	bl	0 <protocol_class_pd_set_pd_verifed>
+			a24: R_AARCH64_CALL26	protocol_class_pd_set_pd_verifed
+ a28:	ldr	w8, [sp, #8]
+ a2c:	cbz	w8, b4c <strategy_pd_auth_sysfs_store+0x3b4>
+ a30:	mov	w8, #0xc                   	// #12
+ a34:	mov	w0, #0x1                   	// #1
+ a38:	mov	w1, #0x5                   	// #5
+ a3c:	str	w8, [x22, #8]!
+ a40:	mov	x2, x22
+ a44:	bl	0 <mca_event_block_notify>
+			a44: R_AARCH64_CALL26	mca_event_block_notify
+ a48:	b	960 <strategy_pd_auth_sysfs_store+0x1c8>
+ a4c:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			a4c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x23d
+ a50:	add	x0, x0, #0x0
+			a50: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x23d
+ a54:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			a54: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc5
+ a58:	add	x1, x1, #0x0
+			a58: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc5
+ a5c:	mov	w2, #0x137                 	// #311
+ a60:	mov	x3, x21
+ a64:	bl	0 <__mca_log_info>
+			a64: R_AARCH64_CALL26	__mca_log_info
+ a68:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			a68: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x296
+ a6c:	add	x1, x1, #0x0
+			a6c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x296
+ a70:	mov	x0, x21
+ a74:	mov	w2, #0x3                   	// #3
+ a78:	bl	0 <strncmp>
+			a78: R_AARCH64_CALL26	strncmp
+ a7c:	cbz	w0, adc <strategy_pd_auth_sysfs_store+0x344>
+ a80:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			a80: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1bb
+ a84:	add	x1, x1, #0x0
+			a84: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1bb
+ a88:	mov	x0, x21
+ a8c:	mov	w2, #0x3                   	// #3
+ a90:	bl	0 <strncmp>
+			a90: R_AARCH64_CALL26	strncmp
+ a94:	cbz	w0, b2c <strategy_pd_auth_sysfs_store+0x394>
+ a98:	mov	x19, #0xffffffffffffffea    	// #-22
+ a9c:	b	960 <strategy_pd_auth_sysfs_store+0x1c8>
+ aa0:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			aa0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2e
+ aa4:	add	x0, x0, #0x0
+			aa4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2e
+ aa8:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			aa8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc5
+ aac:	add	x1, x1, #0x0
+			aac: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc5
+ ab0:	mov	w2, #0x11d                 	// #285
+ ab4:	b	acc <strategy_pd_auth_sysfs_store+0x334>
+ ab8:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			ab8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2c5
+ abc:	add	x0, x0, #0x0
+			abc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2c5
+ ac0:	adrp	x1, 0 <strategy_pd_auth_probe-0x4>
+			ac0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xc5
+ ac4:	add	x1, x1, #0x0
+			ac4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xc5
+ ac8:	mov	w2, #0x129                 	// #297
+ acc:	mov	x3, x21
+ ad0:	bl	0 <__mca_log_err>
+			ad0: R_AARCH64_CALL26	__mca_log_err
+ ad4:	mov	x19, #0xffffffffffffffea    	// #-22
+ ad8:	b	960 <strategy_pd_auth_sysfs_store+0x1c8>
+ adc:	mov	w8, #0x1                   	// #1
+ ae0:	b	b30 <strategy_pd_auth_sysfs_store+0x398>
+ ae4:	cbz	w0, b14 <strategy_pd_auth_sysfs_store+0x37c>
+ ae8:	mov	x9, xzr
+ aec:	sub	w10, w21, #0x3a
+ af0:	mov	w11, #0xffffffc9            	// #-55
+ af4:	cmp	w10, #0x2d
+ af8:	mov	w10, #0xffffffd0            	// #-48
+ afc:	csel	w10, w11, w10, cc	// cc = lo, ul, last
+ b00:	add	x11, sp, #0x10
+ b04:	add	w10, w10, w21
+ b08:	strb	w10, [x11, x9]
+ b0c:	mov	w9, #0x1                   	// #1
+ b10:	b	b18 <strategy_pd_auth_sysfs_store+0x380>
+ b14:	mov	w9, wzr
+ b18:	ldr	w1, [sp, #12]
+ b1c:	add	w3, w9, w8
+ b20:	add	x2, sp, #0x10
+ b24:	mov	w0, w20
+ b28:	b	b44 <strategy_pd_auth_sysfs_store+0x3ac>
+ b2c:	mov	w8, #0x2                   	// #2
+ b30:	add	x2, sp, #0x8
+ b34:	mov	w0, wzr
+ b38:	mov	w1, #0xc8                  	// #200
+ b3c:	mov	w3, #0x4                   	// #4
+ b40:	str	w8, [sp, #8]
+ b44:	bl	0 <protocol_class_pd_request_vdm_cmd>
+			b44: R_AARCH64_CALL26	protocol_class_pd_request_vdm_cmd
+ b48:	b	960 <strategy_pd_auth_sysfs_store+0x1c8>
+ b4c:	bl	0 <strategy_pd_auth_probe-0x4>
+			b4c: R_AARCH64_CALL26	.text+0xb74
+ b50:	b	960 <strategy_pd_auth_sysfs_store+0x1c8>
+ b54:	bl	0 <__stack_chk_fail>
+			b54: R_AARCH64_CALL26	__stack_chk_fail
+ b58:	brk	#0x1
+ b5c:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			b5c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x27f
+ b60:	add	x0, x0, #0x0
+			b60: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x27f
+ b64:	bl	0 <fortify_panic>
+			b64: R_AARCH64_CALL26	fortify_panic
+ b68:	adrp	x0, 0 <strategy_pd_auth_probe-0x4>
+			b68: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xb4
+ b6c:	add	x0, x0, #0x0
+			b6c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xb4
+ b70:	bl	0 <fortify_panic>
+			b70: R_AARCH64_CALL26	fortify_panic
+
+0000000000000b74 <strategy_pd_auth_fail_report_dfx>:
+ b74:	paciasp
+ b78:	sub	sp, sp, #0x40
+ b7c:	stp	x29, x30, [sp, #32]
+ b80:	str	x19, [sp, #48]
+ b84:	add	x29, sp, #0x20
+ b88:	mrs	x8, sp_el0
+ b8c:	ldr	x8, [x8, #1568]
+ b90:	stur	x8, [x29, #-8]
+ b94:	bl	0 <protocol_class_pd_get_port_num>
+			b94: R_AARCH64_CALL26	protocol_class_pd_get_port_num
+ b98:	mov	w19, w0
+ b9c:	add	x1, sp, #0xc
+ ba0:	mov	w0, wzr
+ ba4:	stur	wzr, [x29, #-12]
+ ba8:	stp	wzr, wzr, [sp, #12]
+ bac:	bl	0 <platform_class_buckchg_ops_get_online>
+			bac: R_AARCH64_CALL26	platform_class_buckchg_ops_get_online
+ bb0:	ldr	w8, [sp, #12]
+ bb4:	cbz	w8, bf0 <strategy_pd_auth_fail_report_dfx+0x7c>
+ bb8:	add	x1, sp, #0x10
+ bbc:	mov	w0, w19
+ bc0:	bl	0 <protocol_class_pd_get_adapter_svid>
+			bc0: R_AARCH64_CALL26	protocol_class_pd_get_adapter_svid
+ bc4:	ldr	w8, [sp, #16]
+ bc8:	mov	w9, #0x2717                	// #10007
+ bcc:	cmp	w8, w9
+ bd0:	b.ne	bf0 <strategy_pd_auth_fail_report_dfx+0x7c>  // b.any
+ bd4:	sub	x1, x29, #0xc
+ bd8:	mov	w0, w19
+ bdc:	bl	0 <protocol_class_pd_get_adapter_id>
+			bdc: R_AARCH64_CALL26	protocol_class_pd_get_adapter_id
+ be0:	sub	x1, x29, #0xc
+ be4:	mov	w0, wzr
+ be8:	mov	w2, #0x1                   	// #1
+ bec:	bl	0 <mca_charge_mievent_report>
+			bec: R_AARCH64_CALL26	mca_charge_mievent_report
+ bf0:	mrs	x8, sp_el0
+ bf4:	ldr	x8, [x8, #1568]
+ bf8:	ldur	x9, [x29, #-8]
+ bfc:	cmp	x8, x9
+ c00:	b.ne	c18 <strategy_pd_auth_fail_report_dfx+0xa4>  // b.any
+ c04:	ldp	x29, x30, [sp, #32]
+ c08:	ldr	x19, [sp, #48]
+ c0c:	add	sp, sp, #0x40
+ c10:	autiasp
+ c14:	ret
+ c18:	bl	0 <__stack_chk_fail>
+			c18: R_AARCH64_CALL26	__stack_chk_fail
+
+Disassembly of section .plt:
+
+0000000000000000 <.plt>:
+	...
+
+Disassembly of section .init.plt:
+
+0000000000000000 <.init.plt>:
+	...
+
+Disassembly of section .text.ftrace_trampoline:
+
+0000000000000000 <.text.ftrace_trampoline>:
+	...
+
+Disassembly of section .init.text:
+
+0000000000000000 <init_module-0x4>:
+   0:	.word	0x36b1c5a6
+
+0000000000000004 <init_module>:
+   4:	paciasp
+   8:	stp	x29, x30, [sp, #-16]!
+   c:	mov	x29, sp
+  10:	adrp	x0, 0 <init_module-0x4>
+			10: R_AARCH64_ADR_PREL_PG_HI21	.data
+  14:	add	x0, x0, #0x0
+			14: R_AARCH64_ADD_ABS_LO12_NC	.data
+  18:	adrp	x1, 0 <init_module-0x4>
+			18: R_AARCH64_ADR_PREL_PG_HI21	__this_module
+  1c:	add	x1, x1, #0x0
+			1c: R_AARCH64_ADD_ABS_LO12_NC	__this_module
+  20:	bl	0 <__platform_driver_register>
+			20: R_AARCH64_CALL26	__platform_driver_register
+  24:	ldp	x29, x30, [sp], #16
+  28:	autiasp
+  2c:	ret
+
+Disassembly of section .exit.text:
+
+0000000000000000 <cleanup_module-0x4>:
+   0:	.word	0xa540670c
+
+0000000000000004 <cleanup_module>:
+   4:	paciasp
+   8:	stp	x29, x30, [sp, #-16]!
+   c:	mov	x29, sp
+  10:	adrp	x0, 0 <cleanup_module-0x4>
+			10: R_AARCH64_ADR_PREL_PG_HI21	.data
+  14:	add	x0, x0, #0x0
+			14: R_AARCH64_ADD_ABS_LO12_NC	.data
+  18:	bl	0 <platform_driver_unregister>
+			18: R_AARCH64_CALL26	platform_driver_unregister
+  1c:	ldp	x29, x30, [sp], #16
+  20:	autiasp
+  24:	ret

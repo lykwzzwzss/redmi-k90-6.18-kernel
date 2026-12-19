@@ -1,0 +1,1 @@
+725d389aad8dfd7ac4870f28c447a83823d5158f1696f2f81101023115cce581  /home/kokomi/kernel_work/android17-6.18/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c

@@ -1,0 +1,281 @@
+Phase 2C-v16 DP PLL bind-only match final verification
+offline only: no device connection, no adb, no fastboot, no flashing
+
+## 0. build, source scope and patch
+Phase 2C-v16 display target incremental build record
+
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required flags):
+
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 \
+  --//build/kernel/kleaf:allow_ddk_unsafe_headers \
+  --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group \
+  //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+
+Target: //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+Output: bazel-bin/vendor/qcom/opensource/display-drivers/sun_perf_display_drivers/msm_drm.ko
+
+Result: BUILD_RC=0; Build completed successfully; Bazel elapsed 49.631s (wall 51.447s); 3 total actions (34 action cache hit, 1 internal, 2 linux-sandbox).
+Build log: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v16_build.log
+New msm_drm.ko: sha256 b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd; size 4290296 bytes; Build ID 956f32dd7c5f3dc9619011b563171a214146ec8e.
+Old msm_drm.ko (v15): sha256 2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580.
+qcom_va_minidump.ko (unchanged): sha256 a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f.
+Source change: only msm/dp/dp_bind_stub.c; added qcom,dp-pll-3nm-v1 to msm_dp_bind_stub_match and clarified the bind-only comment. Probe log string and probe behavior are unchanged.
+Config: CONFIG_DRM_SDE_WB and CONFIG_DRM_MSM_DP_BIND_STUB remain enabled; CONFIG_DRM_MSM_DP remains off.
+patching file vendor/qcom/opensource/display-drivers/msm/dp/dp_bind_stub.c
+PATCH_APPLY_TO_V15_BASELINE=PASS; 1 file, 2 hunks; one functional line plus comment wrap
+dp_bind_stub: two compatible matches; no hardware/clock/regulator/DRM/component/USB access in code
+SOURCE_SCOPE=only msm/dp/dp_bind_stub.c changed relative to v15
+CONFIG_DRM_SDE_WB=enabled; CONFIG_DRM_MSM_DP=off; CONFIG_DRM_MSM_DP_BIND_STUB=local shim on
+DP_PLL_MATCH=added; probe log string unchanged; bind-only behavior unchanged
+
+## 1. v15 real-device evidence and DP PLL root-cause audit
+rawdump_v15.bin: OK
+rawdump_v15_strings.txt: OK
+kva_dump_v15.elf: OK
+kva_sections_v15.tsv: OK
+rawdump_sections_v15.tsv: OK
+parse_v15.py: OK
+extract_kva_v15.py: OK
+CAPTURE_REPORT.md: OK
+V15_REAL_DEVICE=WB1/WB2 bound; DP stub probe absent; DP PLL bind absent; dispcc sync_state success absent; Cesta mode2 still failed
+Phase 2C-v16 DP display / DP PLL fw_devlink dependency audit
+offline audit; baseline is the v15 build and v15 real-device rawdump
+DT_SOURCE=/home/kokomi/projects/k90kernel/k90_annibale_dump/info/fdt.dts
+DT_SHA256=4cf42250c8292eae5eb29f7de0d525b74851a75195447883891f14c0127dbf3e
+V15_CAPTURE=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v15_capture/rawdump_v15_strings.txt
+V15_CAPTURE_SHA256=e3d46a13cb4dce5c6a300a6ac4a111f9033e111a780a5d18d1337ebe9e115d30
+V15_CAPTURE_MANIFEST_SHA256=5606454ea3f54079855384a453ddf23389708b2c3701b122fe471486b66807c9
+V15_CAPTURE_REPORT_SHA256=dec72555a28f51d031a0f9357997672ed74d4987ad154c90257a4df135bcc2b2
+V15_MSM_DRM_SHA256=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+FW_DEVLINK_STRICT_IN_V15_CMDLINE=1
+
+[DP PLL node]
+node=/soc/qcom,dp_pll@88eb000 line=41301
+compatible=qcom,dp-pll-3nm-v1
+phandle=0x759
+clock_cells=1
+status=ok (property absent)
+prop_clocks=absent
+prop_power-domains=absent
+prop_interrupt-parent=absent
+prop_phys=absent
+prop_iommus=absent
+prop_interconnects=absent
+supply_props=absent
+other_standard_supplier_props=absent
+standard_supplier_count=0
+DP_PLL_COMPATIBLE=qcom,dp-pll-3nm-v1
+DP_PLL_DRIVER_REAL_SOURCE=/home/kokomi/kernel_work/android17-6.18/vendor/qcom/opensource/display-drivers/msm/dp/dp_pll.c:205
+DP_PLL_DRIVER_IN_V15_MSM_DRM=no
+DP_PLL_DRIVER_IN_V15_IMAGE_MODULES=no
+DP_PLL_DRIVER_IN_V15_KERNEL_IMAGE=no
+DP_PLL_UNBOUND_BEFORE_V16_FIX=yes
+
+[DP display node]
+node=/soc/qcom,dp_display@af54000 line=41307
+compatible=qcom,dp-display
+status=ok
+clock_count=13
+clock[core_aux_clk] -> 0x43 /soc/clock-controller@af00000 specifier=0x10
+clock[rpmh_cxo_clk] -> 0x36 /soc/rsc@16500000/drv@2/clock-controller specifier=0x0
+clock[core_usb_ref_clk_src] -> 0x5d /soc/clock-controller@f204008 specifier=0x3
+clock[core_usb_pipe_clk] -> 0x35 /soc/clock-controller@100000 specifier=0xa5
+clock[link_clk] -> 0x43 /soc/clock-controller@af00000 specifier=0x13
+clock[link_clk_src] -> 0x43 /soc/clock-controller@af00000 specifier=0x14
+clock[link_parent] -> 0x759 /soc/qcom,dp_pll@88eb000 specifier=0x0
+clock[link_iface_clk] -> 0x43 /soc/clock-controller@af00000 specifier=0x16
+clock[pixel_clk_rcg] -> 0x43 /soc/clock-controller@af00000 specifier=0x18
+clock[pixel_parent] -> 0x759 /soc/qcom,dp_pll@88eb000 specifier=0x1
+clock[pixel1_clk_rcg] -> 0x43 /soc/clock-controller@af00000 specifier=0x1a
+clock[strm0_pixel_clk] -> 0x43 /soc/clock-controller@af00000 specifier=0x17
+clock[strm1_pixel_clk] -> 0x43 /soc/clock-controller@af00000 specifier=0x19
+supply[dp_phy_gdsc-supply] -> 0x66 /soc/qcom,gdsc@150018 node_compatible="qcom,gdsc" parent=/soc parent_compatible="simple-bus"
+supply[vdd_mx-supply] -> 0x38 /soc/rsc@16500000/drv@2/rpmh-regulator-mxlvl/regulator-vdd-mxa-level node_compatible=None parent=/soc/rsc@16500000/drv@2/rpmh-regulator-mxlvl parent_compatible="qcom,rpmh-arc-regulator"
+supply[vdda_usb-0p9-supply] -> 0x349 /soc/rsc@16500000/drv@2/rpmh-regulator-ldod2/regulator-pm-v8d-l2 node_compatible=None parent=/soc/rsc@16500000/drv@2/rpmh-regulator-ldod2 parent_compatible="qcom,rpmh-vrm-regulator"
+supply[vdda-0p9-supply] -> 0x349 /soc/rsc@16500000/drv@2/rpmh-regulator-ldod2/regulator-pm-v8d-l2 node_compatible=None parent=/soc/rsc@16500000/drv@2/rpmh-regulator-ldod2 parent_compatible="qcom,rpmh-vrm-regulator"
+supply[vdda-1p2-supply] -> 0x40 /soc/rsc@16500000/drv@2/rpmh-regulator-ldog3/regulator-pm-v8g-l3 node_compatible=None parent=/soc/rsc@16500000/drv@2/rpmh-regulator-ldog3 parent_compatible="qcom,rpmh-vrm-regulator"
+interrupt_parent -> 0x756 /soc/qcom,mdss_mdp@ae00000 compatible="qcom,sde-kms"
+interrupts=<0x0c 0x00>
+power_domains=absent
+phys=absent
+iommus=absent
+interconnects=absent
+other_standard_supplier_props=absent
+custom_non_fw_devlink_refs:
+  qcom,dp-pll -> 0x759 /soc/qcom,dp_pll@88eb000 compatible="qcom,dp-pll-3nm-v1" status=ok
+  qcom,dp-aux-switch -> 0x516 /soc/qcom,qupv3_1_geni_se@ac0000/i2c@a8c000/wcd939x_i2c@e compatible="qcom,wcd939x-i2c" status=disabled
+  qcom,altmode-dev -> 0x456 /soc/qcom,pmic_glink/qcom,altmode compatible="qcom,altmode-glink" status=ok
+  usb-controller -> 0x541 /soc/ssusb@a600000 compatible="qcom,dwc-usb3-msm" status=ok
+  qcom,ext-disp -> 0x758 /soc/qcom,msm-ext-disp compatible="qcom,msm-ext-disp" status=ok
+  usb-phy -> 0x347 /soc/ssphy@88e8000 compatible="qcom,usb-ssphy-qmp-dp-combo" status=disabled
+DP_DISPLAY_CLOCKS_COUNT=13
+DP_DISPLAY_CLOCK_SUPPLIERS=0x43,0x36,0x5d,0x35,0x759
+DP_DISPLAY_SUPPLY_SUPPLIERS=0x66,0x38,0x349,0x40
+DP_DISPLAY_INTERRUPT_PARENT=0x756
+DP_DISPLAY_POWER_DOMAINS=absent
+DP_DISPLAY_PHYS=absent
+DP_DISPLAY_IOMMUS=absent
+DP_DISPLAY_INTERCONNECTS=absent
+DP_DISPLAY_OTHER_SUPPLIER_PROPS=absent
+DP_DISPLAY_UNBOUND_SUPPLIERS=/soc/qcom,dp_pll@88eb000
+DP_DISPLAY_UNBOUND_SUPPLIER_COUNT=1
+DP_DISPLAY_UNBOUND_SUPPLIER_COMPAT=qcom,dp-pll-3nm-v1
+ONLY_UNBOUND_SUPPLIER=qcom,dp-pll-3nm-v1
+ONLY_UNBOUND_SUPPLIER_PHANDLE=0x759
+
+[supplier driver/runtime evidence from v15]
+suppliers:
+  0x43 /soc/clock-controller@af00000 kind=clocks compatible="qcom,sun-dispcc", "syscon" status=ok evidence=disp_cc-sun Registered DISP CC clocks: yes
+  0x36 /soc/rsc@16500000/drv@2/clock-controller kind=clocks compatible="qcom,sun-rpmh-clk" status=ok evidence=clk_rpmh module loaded: yes; GCC/DISPCC bi_tcxo registration: yes
+  0x5d /soc/clock-controller@f204008 kind=clocks compatible="qcom,sun-tcsrcc", "syscon" status=ok evidence=tcsr_cc-sun Registered TCSR CC clocks: yes
+  0x35 /soc/clock-controller@100000 kind=clocks compatible="qcom,sun-gcc", "syscon" status=ok evidence=gcc-sun Registered GCC clocks: yes
+  0x759 /soc/qcom,dp_pll@88eb000 kind=clocks compatible="qcom,dp-pll-3nm-v1" status=ok evidence=MISSING_DRIVER; target of v16 fix
+  0x66 /soc/qcom,gdsc@150018 kind=supply compatible="qcom,gdsc" status=ok evidence=gdsc_regulator module loaded: yes
+  0x38 /soc/rsc@16500000/drv@2/rpmh-regulator-mxlvl/regulator-vdd-mxa-level kind=supply compatible=None status=ok evidence=rpmh_regulator module loaded: yes; mxlvl fw_devlink cycle fixed: yes
+  0x349 /soc/rsc@16500000/drv@2/rpmh-regulator-ldod2/regulator-pm-v8d-l2 kind=supply compatible=None status=ok evidence=rpmh_regulator module loaded: yes
+  0x349 /soc/rsc@16500000/drv@2/rpmh-regulator-ldod2/regulator-pm-v8d-l2 kind=supply compatible=None status=ok evidence=rpmh_regulator module loaded: yes
+  0x40 /soc/rsc@16500000/drv@2/rpmh-regulator-ldog3/regulator-pm-v8g-l3 kind=supply compatible=None status=ok evidence=rpmh_regulator module loaded: yes; ldog3 fw_devlink cycle fixed: yes
+  0x756 /soc/qcom,mdss_mdp@ae00000 kind=interrupt-parent compatible="qcom,sde-kms" status=ok evidence=msm_drm initialized: yes; WB component binds: yes
+
+[v15 real-device runtime markers]
+V15_WB_DISPLAY1_BOUND=yes
+V15_WB_DISPLAY2_BOUND=yes
+V15_DP_BIND_STUB_PROBE=absent
+V15_DP_PLL_BIND_EVIDENCE=absent
+V15_DISP_CC_SUN_SYNC_STATE_SUCCESS=absent
+V15_DISP_CC_SUN_PENDING_LINES=0
+V15_DISP_CC_SUN_SYNC_STATE_LINES=0
+V15_GCC_CLOCKS_REGISTERED=yes
+V15_DISP_CC_CLOCKS_REGISTERED=yes
+V15_TCSR_CC_CLOCKS_REGISTERED=yes
+V15_CLK_RPMH_LOADED=yes
+V15_GDSC_REGULATOR_LOADED=yes
+V15_RPMH_REGULATOR_LOADED=yes
+V15_MSM_DRM_INITIALIZED=yes
+V15_MXLVL_FW_DEVLINK_CYCLE_FIXED=yes
+V15_LDOG3_FW_DEVLINK_CYCLE_FIXED=yes
+V15_CAPTURE_PENDING_NOTE=v15 rawdump pending lines are absent; successful dispcc sync_state is also absent
+
+RESULT: only qcom,dp-pll-3nm-v1 (phandle 0x759) lacks a matching driver in the v15 image.
+Adding the qcom,dp-pll-3nm-v1 compatible to the bind-only DP stub lets fw_devlink switch the PLL supplier to bound, which releases af54000.qcom,dp_display from deferred probe.
+DP_PLL_UNBOUND_COUNT_BEFORE_FIX=1
+DP_DISPLAY_UNBOUND_COUNT_BEFORE_FIX=1
+AUDIT_RESULT=PASS
+ROOT_CAUSE_CHAIN=v15 has no driver matching qcom,dp-pll-3nm-v1; fw_devlink.strict=1 blocks af54000.qcom,dp_display; msm_dp_bind_stub_probe never runs; disp_cc-sun sync_state never runs
+DP_PLL_ONLY_UNBOUND_SUPPLIER_PASS
+
+## 2. final msm_drm.ko contents and provider checks
+new_msm_drm_size=4290296
+new_msm_drm_build_id=956f32dd7c5f3dc9619011b563171a214146ec8e
+drm_add_modes_noedid
+drm_framebuffer_remove
+drm_framebuffer_unregister_private
+drm_get_format_info
+drm_helper_hpd_irq_event
+drm_mode_convert_umode
+drm_mode_create
+undefined_symbol_set_unchanged_vs_v15=PASS; 7 additions vs v15D4 all have providers
+new_fops_offset=0x5d168 new_fop_flags=0x20 new_bit5=1
+old_fops_offset=0x5d0a0 old_fop_flags=0x20 old_bit5=1
+MSM_DRM_FOP_UNSIGNED_OFFSET=PASS
+V13_FOP_V14_SMMU_MEM_BUF_V15D2_DISPLAY_V15D4_CESTA_DIAGNOSTICS_RETAINED=PASS
+
+## 3. deliverable images and AVB
+Footer version:           1.0
+Image size:               100663296 bytes
+Original image size:      11452416 bytes
+VBMeta offset:            11452416
+VBMeta size:              640 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          384 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            11452416 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  fa9b24cb8b6e7c685ee122b6ef649dcc99e9d9eb2920c8d0199fb80453296d2c
+      Digest:                41c4503451870f3740716a43461e2792d496ed369ab9d93ead60d457b35504dc
+      Flags:                 0
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+Verifying image /tmp/phase2c_v16_final_verify/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v16_final_verify/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v16_final_verify/avb_verify/vendor_boot.img for image of 11452416 bytes
+V16_AVB_VERIFY=PASS; NONE footer; 96 MiB partition
+
+## 4. historical images and evidence preservation
+HISTORICAL_IMAGES_45=PASS
+V15_V15D4_V15D3_V15D2_EVIDENCE_PRESERVED=PASS
+
+## 5. DTB / fstab / bootconfig and ramdisk payload
+DTB_FSTAB_BOOTCONFIG=V15_AND_V14_MATCH; 7 bootconfig lines; no delay_sec=95
+ramdisk_files=194
+changed_files=1
+changed=lib/modules/msm_drm.ko
+old_msm_drm_sha256=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+new_msm_drm_sha256=b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd
+qcom_va_sha256=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+qcom_va_unchanged=PASS
+module_count=187
+modules_metadata_unchanged=PASS
+other_186_modules_unchanged=PASS
+modules_load_order_minidump_before_qcom_va_before_msm_drm=PASS
+MODULE_DELTA_V15_TO_V16=PASS
+
+## 6. closures: standalone 187 and merged 190
+modules=187 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+modules=190 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 187 final_set_equals_payload=PASS msm=b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd
+merged total 190 final_set_equals_payload=PASS msm=b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd
+closure_187_190=PASS
+v15_total=187 v16_total=187 added=0 removed=0
+changed_module=msm_drm.ko
+v15_msm_drm_sha256=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+v16_msm_drm_sha256=b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd
+all_other_186_modules_identical=PASS
+CLOSURE_DELTA=PASS
+known residual: missing_meta_deps remains sched-walt entries; unresolved/crc/vermagic/undef/duplicate are zero
+
+## 7. QEMU 6.18 smoke
+[initramfs] Packed 187 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4924284 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v16/evidence/qemu_phase2c_v16_187.log
+Smoke completed : True
+Modules PASS    : 187
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+QEMU_187_SMOKE=PASS; image payload and modules.load match; QEMU does not exercise device-tree display probes
+
+## 8. root-cause/fix declaration and final artifacts
+V15_REAL_DEVICE_WB1_BOUND=yes; V15_REAL_DEVICE_WB2_BOUND=yes; V15_REAL_DEVICE_DP_STUB_PROBE=absent; V15_REAL_DEVICE_DISPCC_SYNC_STATE_SUCCESS=absent
+ROOT_CAUSE=dp_pll has no matching driver; fw_devlink.strict=1 keeps af54000.qcom,dp_display deferred; stub probe and dispcc sync_state never run
+V16_FIX=add qcom,dp-pll-3nm-v1 compatible to bind-only msm_dp_bind_stub match; probe log and no-hardware behavior unchanged
+DP_PLL_DRIVER_REAL_SOURCE=msm/dp/dp_pll.c:205 (full DP remains disabled)
+CONTROL_FLOW=unchanged; no -EBUSY masking, timeout/panic change, or msm_dss_enable_clk timing change
+V13_V14_V15D4_PRESERVED=yes; v13 FOP flags remain 0x20; msm_drv.c hash unchanged; v14 has_smmu/mem_buf_dev kept; v15D4 cesta diagnostics retained
+V15_CAPTURE_PENDING_NOTE=v15 rawdump pending lines are absent and successful dispcc sync_state is also absent; pending disappearance alone must not be treated as success
+REAL_DEVICE_VALIDATION=PENDING; no device connection, no adb/fastboot, no flashing, no new rawdump/KVA
+DEVICE_ACCEPTANCE_POINTS=probe log for both 88eb000.qcom,dp_pll and af54000.qcom,dp_display; disp_cc-sun sync_state success line; no DP/WB pending lines; Cesta mode2/GDSC success; no -16/timeout/panic
+QCOM_VA_UNCHANGED=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+NO_DEVICE_ACCESS=yes
+e183294eaf35354e599d6e76eb13a5fe50363257fc4ebd5f246a7ee460c62ddd  out_phase2_boot/vendor_boot_618_phase2c_v16_avb.img
+310281bc997344442fb8823b6fd7ce7639e03ec7875d2aa0cbf1aa055c26c959  out_phase2_boot/phase2c_v16/vendor_boot_618_phase2c_v16.img
+b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd  out_phase2_boot/phase2c_v16/evidence/msm_drm.ko
+a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f  out_phase2_boot/phase2c_v16/evidence/qcom_va_minidump.ko
+83b1834ad101073b00e38eb6860f2fea23a348a7c6c840277208a0ba76b46c30  phase2c_v16_fix.patch
+050ea70751214bd0767d8c4c073bdc0b41697dbcd01548f236ff2f9f635bdc31  out_phase2_boot/phase2c_v16/evidence/build_command_v16.txt
+28c03c8ba245e7985ba04d30c56711f20eaf06176f1e1a3adc4c6790605b58ec  out_phase2_boot/phase2c_v16/evidence/phase2c_v16_validation.txt
+8b833c706e936474a8644b2327132aa6ae0492ff0439f749e63539108816a6c5  out_phase2_boot/phase2c_v16/evidence/analysis/dp_pll_fw_devlink_audit.txt
+
+FINAL_VERIFICATION_V16=PASS

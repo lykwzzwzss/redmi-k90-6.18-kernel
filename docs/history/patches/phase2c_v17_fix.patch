@@ -1,0 +1,40 @@
+--- a/lib/modules/modules.load
++++ b/lib/modules/modules.load
+@@ -137,6 +137,7 @@
+ qcom_wdt_core.ko
+ gh_virt_wdt.ko
+ qrtr.ko
++qrtr-smd.ko
+ qrtr-gunyah.ko
+ rpmh-regulator.ko
+ rproc_qcom_common.ko
+--- a/lib/modules/modules.load.recovery
++++ b/lib/modules/modules.load.recovery
+@@ -137,6 +137,7 @@
+ qcom_wdt_core.ko
+ gh_virt_wdt.ko
+ qrtr.ko
++qrtr-smd.ko
+ qrtr-gunyah.ko
+ rpmh-regulator.ko
+ rproc_qcom_common.ko
+--- a/lib/modules/modules.dep
++++ b/lib/modules/modules.dep
+@@ -141,6 +141,7 @@
+ /lib/modules/qnoc-sun.ko: /lib/modules/icc-rpmh.ko /lib/modules/qnoc-qos.ko
+ /lib/modules/qrng_dlkm.ko:
+ /lib/modules/qrtr-gunyah.ko: /lib/modules/gh_dbl.ko /lib/modules/gh_rm_drv.ko /lib/modules/gunyah_loader.ko /lib/modules/qcom-scm.ko /lib/modules/qrtr.ko
++/lib/modules/qrtr-smd.ko: /lib/modules/qrtr.ko /lib/modules/qcom_glink.ko /lib/modules/qcom_ipc_logging.ko /lib/modules/minidump.ko /lib/modules/debug_symbol.ko /lib/modules/smem.ko
+ /lib/modules/qrtr.ko: /lib/modules/qcom_ipc_logging.ko
+ /lib/modules/qseecom_proxy.ko:
+ /lib/modules/qti-regmap-debugfs.ko:
+--- a/lib/modules/modules.alias
++++ b/lib/modules/modules.alias
+@@ -689,6 +689,7 @@
+ alias platform:spmi_pmic_arb spmi_pmic_arb
+ alias platform:usb_phy_generic phy_generic
+ alias qcom,qti-pmic-glink qti_pmic_glink
++alias rpmsg:IPCRTR qrtr_smd
+ alias rpmsg:glink_ssr qcom_glink
+ alias spmi:spmi-pmic qcom_spmi_pmic
+ alias usbfunc:ccid usb_f_ccid

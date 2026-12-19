@@ -1,0 +1,4 @@
+phase1_tsv_source=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v14/evidence/phase1_v14_normal.tsv
+phase1_tsv_image_backed=/tmp/phase2c_v18_final_verify/phase1_v18_image_backed.tsv
+replaced_with_shipped_v17_bytes=zram.ko,zsmalloc.ko
+reason=zram.ko and zsmalloc.ko were rebuilt by the KSU kernel build; the images retain the v17 bytes per the 188-unchanged rule

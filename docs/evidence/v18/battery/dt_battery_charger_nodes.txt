@@ -1,0 +1,117 @@
+Phase 2C-v18 qti_battery_charger DT evidence (stock DTB + stock DTBO overlay)
+Captured: 2026-12-17 CST. Read-only extraction; no DTB/DTBO was modified by this audit.
+
+Inputs
+------
+- vendor_boot dtb: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v7/_stock_vendor/dtb
+  sha256 1117971e13be5617d36c91d25d1cea9db90a65eca3e2df2925b61b646de04924
+  Contains 8 concatenated FDT blobs (verified with an FDT magic scan):
+    blob0  offset 0x000000  size 519842
+    blob1  offset 0x07eea2  size 512125
+    blob2  offset 0x0fbf1f  size 520653
+    blob3  offset 0x17b0ec  size 512932
+    blob4  offset 0x1f8490  size 515320
+    blob5  offset 0x276188  size 507599
+    blob6  offset 0x2f2057  size 516127
+    blob7  offset 0x370076  size 508410
+  The per-blob hashes match phase2c_v18/evidence/dtb/stock_dtb_blobs.sha256.
+- stock dtbo image: /home/kokomi/projects/k90kernel/rom/extracted_imgs/dtbo.img
+  sha256 515e9eb906724f40adb74023b23bc92ece5ae29dd44ec5843c0381814b05bf0e
+  Android dt_table, 1 entry, overlay FDT at offset 0x40, size 506373.
+  It is the DTBO partition overlay, not part of the vendor_boot dtb. The bootloader
+  applies it on top of the selected base FDT at boot.
+- existing candidate observed in work dir (not produced by this audit):
+  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/dtb/dtb_battery_candidate
+  sha256 1b4eaa5e1ff75c8113df46198191562eda2c7ba1d6cf9cc897f080fa2b21d284
+
+1. Stock base node in all 8 blobs
+----------------------------------
+Path: /soc/qcom,pmic_glink/qcom,battery_charger
+Properties in every blob (fdtget -p): compatible status phandle
+status (all 8 blobs): disabled
+The node is a leaf; no reg, interrupts, clocks, supplies, nvmem, io-channels,
+or child nodes. It was not populated by of_platform_populate while disabled.
+
+Base excerpt (blob7):
+  qcom,battery_charger {
+      compatible = "qcom,battery-charger";
+      status = "disabled";
+      phandle = <0x453>;
+  };
+
+Parent excerpt (blob7; the parent has no status property, i.e. enabled):
+  qcom,pmic_glink {
+      compatible = "qcom,qti-pmic-glink";
+      qcom,pmic-glink-channel = "PMIC_RTR_ADSP_APPS";
+      qcom,subsys-name = "lpass";
+      qcom,protection-domain = "tms/servreg", "msm/adsp/charger_pd";
+      depends-on-supply = <0x22>;
+      qcom,battery_charger { ... };
+      mca,adsp_glink { compatible = "mca,adsp_glink"; status = "disabled"; };
+      qcom,ucsi { compatible = "qcom,ucsi-glink"; };
+      qcom,altmode { compatible = "qcom,altmode-glink"; };
+  };
+Symbol table entry: battery_charger = "/soc/qcom,pmic_glink/qcom,battery_charger";
+
+2. Stock DTBO overlay that targets this node
+--------------------------------------------
+The single overlay entry contains:
+  fragment@21 {
+      target = <0xffffffff>;
+      __overlay__ {
+          qcom,thermal-mitigation-step = <0x7a120>;  /* 500000 uA */
+          #cooling-cells = <0x02>;
+          qcom,wireless-fw-name = "idt9418.bin";
+          qcom,ship-mode-immediate;
+      };
+  };
+Symbol fixup in the overlay confirms the target:
+  battery_charger = "/fragment@21:target:0";
+The overlay does NOT set status, and it does not add qcom,shutdown-voltage,
+qcom,display-panels, or qcom,thermal-mitigation (the u32 array form).
+No cooling-map in the overlay references the battery_charger symbol; the only
+battery_charger fixup is the fragment@21 target.
+
+3. Effective node after bootloader overlay (stock base + stock DTBO)
+-------------------------------------------------------------------
+fdtoverlay merged all 8 stock base blobs with the stock overlay successfully.
+Merged node (identical in all 8); status is disabled in stock:
+  qcom,battery_charger {
+      qcom,ship-mode-immediate;
+      qcom,wireless-fw-name = "idt9418.bin";
+      #cooling-cells = <0x02>;
+      qcom,thermal-mitigation-step = <0x7a120>;
+      compatible = "qcom,battery-charger";
+      status = "disabled";
+      phandle = <0x453>;
+  };
+
+4. Observed candidate delta (gated; not approved)
+-------------------------------------------------
+All 8 candidate blobs read status=okay. Blob7 decompiled diff versus stock blob7:
+  -    status = "disabled";
+  +    status = "okay";
+fdtoverlay of the stock DTBO onto candidate blob7 returned rc=0 and produced:
+  qcom,battery_charger {
+      qcom,ship-mode-immediate;
+      qcom,wireless-fw-name = "idt9418.bin";
+      #cooling-cells = <0x02>;
+      qcom,thermal-mitigation-step = <0x7a120>;
+      compatible = "qcom,battery-charger";
+      status = "okay";
+      phandle = <0x453>;
+  };
+Gate label for any image using this delta: REQUIRES_USER_APPROVAL_FOR_DTB_STATUS
+
+5. Effective properties the driver will parse
+----------------------------------------------
+Present via stock DTBO: qcom,wireless-fw-name="idt9418.bin",
+  qcom,ship-mode-immediate, qcom,thermal-mitigation-step=500000, #cooling-cells=2.
+Absent: qcom,shutdown-voltage, qcom,display-panels, qcom,thermal-mitigation array.
+Consequences in qti_battery_charger_parse_dt:
+  - wls_fw_name = "idt9418.bin" (manual sysfs fw update would target this file)
+  - ship_mode_immediate = true
+  - shutdown_volt_mv = 0 (emergency power-off work is not scheduled)
+  - thermal levels computed from firmware BATT_CHG_CTRL_LIM_MAX / 500000
+  - no panel notifier registration (qcom,display-panels absent)
+  - qcom,thermal-mitigation array absent, so step mode is used

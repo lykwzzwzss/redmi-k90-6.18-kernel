@@ -1,0 +1,133 @@
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_drv.h
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_drv.h
+@@ -1209,6 +1209,9 @@
+ 
+ 	struct msm_kms *kms;
+ 
++	/* Set when the display SMMU component has bound. */
++	bool has_smmu;
++
+ 	struct sde_power_handle phandle;
+ 
+ 	/* subordinate devices, if present: */
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_smmu.c
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_smmu.c
+@@ -26,6 +26,7 @@
+ #include <linux/qcom-iommu-util.h>
+ 
+ #include <soc/qcom/secure_buffer.h>
++#include <drm/drm_device.h>
+ 
+ #include "msm_drv.h"
+ #include "msm_gem.h"
+@@ -498,6 +499,8 @@
+ {
+ 	struct platform_device *pdev;
+ 	struct msm_smmu_client *client;
++	struct drm_device *ddev = data;
++	struct msm_drm_private *priv;
+ 
+ 	if (!dev || !master) {
+ 		DRM_ERROR("invalid param(s), dev %pK, master %pK\n", dev, master);
+@@ -514,6 +517,11 @@
+ 
+ 	client->host_dev = master;
+ 
++	if (ddev && ddev->dev_private) {
++		priv = ddev->dev_private;
++		priv->has_smmu = true;
++	}
++
+ 	return 0;
+ }
+ 
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_drv.c
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_drv.c
+@@ -630,7 +630,7 @@
+ 		 * Grab the entire CMA chunk carved out in early startup in
+ 		 * mach-msm:
+ 		 */
+-	} else if (!device_iommu_mapped(dev->dev)) {
++	} else if (!priv->has_smmu) {
+ 		u32 vram_size;
+ 
+ 		ret = of_property_read_u32(dev->dev->of_node,
+@@ -1900,6 +1900,7 @@
+ 
+ static const struct file_operations fops = {
+ 	.owner              = THIS_MODULE,
++	.fop_flags          = FOP_UNSIGNED_OFFSET,
+ 	.open               = drm_open,
+ 	.release            = msm_release,
+ 	.unlocked_ioctl     = drm_ioctl,
+@@ -2262,9 +2263,6 @@
+ 	if ((!dev) || (!dev->dev_private))
+ 		return ERR_PTR(-EINVAL);
+ 
+-	if (!device_iommu_mapped(dev->dev))
+-		return ERR_PTR(-ENODEV);
+-
+ 	priv = dev->dev_private;
+ 	kms = priv->kms;
+ 	if (!kms)
+@@ -2276,7 +2274,7 @@
+ 		return ERR_PTR(-EINVAL);
+ 
+ 	aspace = funcs->get_address_space(priv->kms, domain);
+-	return aspace ? aspace : ERR_PTR(-EINVAL);
++	return aspace ? aspace : ERR_PTR(-ENODEV);
+ }
+ 
+ int msm_get_mixer_count(struct msm_drm_private *priv,
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_gem.c
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_gem.c
+@@ -1068,7 +1068,7 @@
+ 
+ 	size = PAGE_ALIGN(size);
+ 
+-	if (!device_iommu_mapped(dev->dev))
++	if (!priv->has_smmu)
+ 		use_vram = true;
+ 	else if ((flags & (MSM_BO_STOLEN | MSM_BO_SCANOUT)) && priv->vram.size)
+ 		use_vram = true;
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_gem_prime.c
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_gem_prime.c
+@@ -225,7 +225,7 @@
+ 		if (!attach_dev)
+ 			attach_dev = kms->funcs->get_address_space_device(kms,
+ 					MSM_SMMU_DOMAIN_UNSECURE);
+-	} else if (!device_iommu_mapped(dev->dev) || vmid_flags.is_tvm
++	} else if (!priv->has_smmu || vmid_flags.is_tvm
+ 		   || vmid_flags.is_cam_preview || vmid_flags.is_sec_display) {
+ 		attach_dev = dev->dev;
+ 		lazy_unmap = false;
+--- a/vendor/qcom/opensource/display-drivers/display_driver_build.bzl
++++ b/vendor/qcom/opensource/display-drivers/display_driver_build.bzl
+@@ -91,11 +91,17 @@
+         if not module_srcs:
+             continue
+ 
++        module_deps = headers + _get_kernel_build_module_deps(module, options, formatter)
++        if module.name == "msm_drm":
++            module_deps = module_deps + [
++                "//soc-repo:{}/drivers/soc/qcom/mem_buf/mem_buf_dev".format(kernel_build),
++            ]
++
+         ddk_submodule(
+             name = rule_name,
+             srcs = module_srcs,
+             out = "{}.ko".format(module.name),
+-            deps = headers + _get_kernel_build_module_deps(module, options, formatter),
++            deps = module_deps,
+             copts = ["-Wno-error"],
+             local_defines = options.keys(),
+         )
+--- a/vendor/qcom/opensource/display-drivers/targets/sun.bzl
++++ b/vendor/qcom/opensource/display-drivers/targets/sun.bzl
+@@ -28,5 +28,6 @@
+             "CONFIG_QCOM_MDSS_PLL",
+             "CONFIG_THERMAL_OF",
+             "MI_DISPLAY_MODIFY",
++            "CONFIG_QCOM_MEM_BUF_DEV",
+         ],
+     )

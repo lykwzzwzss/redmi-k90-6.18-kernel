@@ -1,0 +1,18 @@
+--- /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/pre_v18/kernel_aarch64.config	2026-12-17 16:20:34.746230741 +0800
++++ /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/config/kernel_aarch64.config	2026-12-17 16:35:43.295845969 +0800
+@@ -7575,6 +7575,15 @@
+ # CONFIG_PECI is not set
+ # CONFIG_HTE is not set
+ # CONFIG_CDX_BUS is not set
++
++#
++# KernelSU
++#
++CONFIG_KSU=y
++# CONFIG_KSU_DEBUG is not set
++# CONFIG_KSU_DISABLE_MANAGER is not set
++# CONFIG_KSU_DISABLE_POLICY is not set
++# end of KernelSU
+ # end of Device Drivers
+ 
+ #

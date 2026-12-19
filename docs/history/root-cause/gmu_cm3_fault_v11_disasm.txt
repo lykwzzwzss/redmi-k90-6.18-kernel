@@ -1,0 +1,372 @@
+Phase 2C-v12: v11 GMU CM3 fault evidence and firmware disassembly
+Offline only; no device access.
+
+Artifacts analysed:
+  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v11/rawdump_v11.bin
+  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v11/dmesg_phase2c_v11_95s.log
+  /home/kokomi/projects/k90kernel/rom/unpacked/vendor/firmware/gen80000_gmu.bin
+  /home/kokomi/projects/k90kernel/k90_annibale_dump/modules/vendor_dlkm/msm_kgsl.ko
+
+rawdump_v11.bin: 67108864 bytes, sha256 53d57a4530be6c6684edffc5af6a31a7dd858222ec0e2323e27ed9c778284433
+dmesg_phase2c_v11_95s.log: sha256 bfac56411d0b8f2c38797fec6f57839d8628eed8c1f8cc2b4fb8ebf1c2e67703
+
+================================================================================
+1. Locating the first GMU snapshot inside the rawdump
+================================================================================
+
+The rawdump contains two different KGSL snapshot payloads.  They must not be
+confused:
+
+  rawdump metadata entry        data offset   size      recorded address     payload
+  md_UFS_SHOST_0.BIN            0x1efcd64     0x800000  0xe9900000            GMU snapshot
+  md_GPU_SNAPSHOT.BIN           0x26fcd64     0x300000  0x94c800080           atomic GPU snapshot
+
+The first snapshot is the buffer from the v11 kernel log line
+  [   64.910543] kgsl kgsl-3d0: GMU snapshot created at pa e9900000++0x3e1bbc
+which was created at boot time ~64.91s.  The md_UFS_SHOST_0.BIN segment starts at
+file offset 0x1efcd64 and its metadata address is 0xe9900000.  Its first
+0x3e1bbc bytes are a valid KGSL snapshot:
+  header magic   0x504d0002
+  image length   0x3e1bbc (4070332 bytes)
+  OS seconds     0x6b2216d4 (1797396180)
+  sections       1168; section stream ends exactly at 0x3e1bbc
+  sha256         b40ff653446905eefb5de722ff1620f93f4137116baf5ac2ec5d841a94dfa91d
+
+The md_GPU_SNAPSHOT.BIN segment is the atomic snapshot created at 97.83s:
+  [   97.830176] kgsl kgsl-3d0: Atomic GPU snapshot created at pa 94c800080++0x2ffff8
+It contains the later HFI queue and is NOT used for the first-fault HFI state.
+The GMU CM3 context is latched by the firmware from the first fault and happens
+to be identical in both snapshots, but the first snapshot is authoritative for
+the seq 1..29 HFI queue and the uninitialized HWSCHED ring fields.
+
+The rawdump segment name md_UFS_SHOST_0.BIN is the bootloader's dump-region name;
+the 0x3e1bbc KGSL snapshot at 0xe9900000 is the object requested by the v11 log.
+
+Extracted files are under evidence/gmu_fault_v11/:
+  gmu_snapshot_v11.bin, gmu_itcm_v11.bin, gmu_dtcm_hi_v11.bin, gmu_hfi_v11.bin,
+  hfi_q0_v11.bin, gmu_log_v11.bin, cm3_context_v11.bin, gmu_fault_summary.json
+Extraction script: evidence/extract_gmu_fault_v11.py
+
+================================================================================
+2. Cortex-M3 crash state captured by the GMU firmware
+================================================================================
+
+The GMU firmware capture routine is at runtime 0x12f40 (file block at 0x4000,
+runtime = 0x4000 + (file_offset - 0x2bc)).  It writes the crash state to
+GMU address 0x10005964 (literal at 0x13060) and uses a one-shot flag at
+0x1000409c.  Field layout used by this firmware:
+
+  +0x00..+0x1f  eight words copied from the active exception stack frame
+                (r0, r1, r2, r3, r12, lr, pc, xpsr)
+  +0x5c         capture SP        +0x60 capture PC       +0x64 [sp,#0xc]
+  +0x68         MSP               +0x6c PSP              +0x70 xPSR
+  +0xf0         CFSR (SCB+0x28)   +0xf4 HFSR (SCB+0x2c)
+  +0xf8         MMFAR (SCB+0x34)  +0xfc BFAR (SCB+0x38)
+
+The v11 capture sets the one-shot flag 0x1000409c = 1 and the contents at
+0x10005964 are:
+
+  stacked exception frame (PSP = 0x10005258)
+    R0   0x00000000
+    R1   0x00324220   (post-increment of the copy source; source was 0x324210)
+    R2   0xffffffe8   (post-decrement; original copy length was 0x28)
+    R3   0x70970001   (loaded from source, CP_INIT payload word 1)
+    R12  0x70c80007   (loaded from source, CP_INIT payload word 3)
+    LR   0x0000014b   (loaded from source, CP_INIT payload word 4; NOT a return address)
+    PC   0x00004206   (faulting instruction)
+    xPSR 0x81000000   (N=1, T=1, IPSR=0)
+
+  active handler context recorded at capture time
+    SP   0x10007ee8       MSP  0x10007ee8       PSP 0x10005258
+    PC   0x00000484       LR   0x00000229
+    xPSR 0x80000004       IPSR=4 = MemManage exception
+    BASEPRI=0 PRIMASK=0 FAULTMASK=0 CONTROL=0
+
+  exception status registers
+    CFSR  = 0x00000082
+    HFSR  = 0x00000000
+    MMFAR = 0x00000000
+    BFAR  = 0x00000000
+
+CFSR 0x82 decodes as:
+  bit 1  DACCVIOL  : data access violation
+  bit 7  MMARVALID : MMFAR contains a valid fault address
+  MMFAR = 0x00000000 -> the data access that faulted was a write to address 0
+HFSR = 0 -> no escalation/vector-table error reported for this exception.
+
+The stacked frame is present verbatim at PSP 0x10005258:
+  10005258: 00000000 00324220 ffffffe8 70970001
+  10005268: 70c80007 0000014b 00004206 81000000
+The first 32 bytes of the firmware crash-state block at 0x10005964 match this
+PSP frame exactly.  The faulting PC that matters is the stacked PC (0x4206).
+The additional handler-context words at +0x60/+0x64 are 0x484/0x229; they
+are recorded for completeness but are not used to identify the faulting
+instruction.
+
+The faulting thread PC is therefore 0x4206.  The stacked LR 0x14b is not a call
+return address: the firmware copy loop at 0x4200 loads LR from the source data.
+The real return chain is recoverable from the stack frames below.
+
+================================================================================
+3. Faulting instruction and call stack
+================================================================================
+
+Stack-derived call chain (PSP = 0x10005258):
+  prior frame             saved registers location   value
+  memcpy return           0x1000527c (PSP+0x24)      0x0001196f
+  ring-copy caller return 0x1000529c (PSP+0x44)      0x00007173
+  HFI handler return      0x100052b4 (PSP+0x5c)      0x00006fcd
+
+  PSP+0x20 contains 0x003235e0: the ring object + 0x220, saved by the copy
+  function before it called the memcpy routine.
+  PSP+0x28 contains 0x01d80b83: the seq=29/id=131 HFI header, saved as the
+  caller's r4 by the raw-command handler.
+
+Firmware main image (runtime = 0x4000 + (file_offset - 0x2bc)):
+
+  memcpy-like routine at 0x41f8:
+    041f8: push     {r4, lr}
+    041fa: subs     r2, #0x20
+    041fc: blo.w    #0x4216
+    04200: ldm.w    r1!, {r3, r4, ip, lr}
+    04204: subs     r2, #0x20
+    04206: stm.w    r0!, {r3, r4, ip, lr}   <-- FAULT (bytes a0 e8 18 50)
+    0420a: ldm.w    r1!, {r3, r4, ip, lr}
+    0420e: stm.w    r0!, {r3, r4, ip, lr}
+    04212: bhs.w    #0x4200
+  At the fault the routine had r0=0, r1=0x324220 (source was 0x324210 at entry),
+  and r2=0xffffffe8 (original length 0x28 = 10 dwords).  The first store
+  instruction thus writes four words to address zero.  This is the precise
+  DACCVIOL/MMARVALID fault, with MMFAR=0, at PC 0x4206.
+
+  Queue/copy writer at 0x11918 (HWSCHED ring copy helper):
+    11918: push.w   {r4, r5, r6, r7, r8, sb, sl, lr}
+    1191e: mov      r4, r1          ; r4 = ring object = 0x3233c0
+    11920: mov      r5, r2          ; count = size-1 = 10 dwords
+    11924: ldr.w    r0, [r4, #0x22c] ; write pointer
+    11928: ldr.w    r1, [r4, #0x224] ; ring end
+    1192c: add.w    r2, r0, r5, lsl #2
+    11930: cmp      r2, r1
+    11932: bhs      #0x1194c        ; ring full/wrap path taken
+    11934: mov      r2, r7
+    11936: mov      r1, r8
+    11938: bl       #0x41f8         ; fast copy path
+    1194c: subs     r1, r1, r0
+    1194e: asrs     r6, r1, #2
+    11950: lsl.w    sb, r6, #2
+    11954: mov      r2, sb
+    11956: mov      r1, r8
+    11958: bl       #0x41f8         ; copy to write pointer
+    1195c: add.w    r4, r4, #0x220
+    11960: sub.w    r2, r7, sb
+    11964: add.w    r1, r8, r6, lsl #2
+    11968: ldr      r0, [r4]        ; r0 = object+0x220 = 0 at fault
+    1196a: bl       #0x41f8         ; second copy to ring base -> NULL write
+  PSP+0x20 holds 0x3235e0 = the ring object + 0x220, which is exactly the
+  destination pointer r0 overwritten from [r4] before the second call.
+
+  HFI raw-command handler at 0x7138:
+    07138: push.w   {r4, r5, r6, r7, r8, lr}
+    0713c: ldr      r5, [pc, #0x4c] ; literal at 0x718c = 0x003241d0
+    0713e: sub.w    r1, r5, #0xe10  ; r1 = 0x003233c0 (HWSCHED context)
+    07142: ldrb     r0, [r5, #0x19] ; queue index 0
+    07150: addw     r0, r1, #0xe4c  ; 0x0032420c: HFI staging header
+    07154: adds     r7, r0, #4      ; 0x00324210: payload
+    07156: ldr      r4, [r0]        ; 0x01d80b83 (seq29/id131 header)
+    07164: ubfx     r2, r4, #8, #8  ; size field = 11
+    07168: subs     r2, r2, #1      ; payload count = 10 dwords
+    0716a: mov      r1, r6          ; object = 0x003233c0
+    0716c: mov      r0, r7          ; source = 0x00324210
+    0716e: bl       #0x11918        ; ring copy helper
+  The return address 0x7173 on the stack is the instruction after this call.
+
+  The firmware ring allocation/init helper at 0x72ec shows the expected layout:
+    07312: str.w    r1, [r4, #0x220] ; ring base
+    0731c: str.w    r0, [r4, #0x224] ; ring end
+    07320: str.w    r1, [r4, #0x22c] ; write pointer
+    07328: mov.w    r0, #0x2000
+    07328: str.w    r0, [r4, #0x228] ; ring size
+  In v11 the corresponding object at 0x3233c0 and all four ring fields at
+  0x3235e0/0x3235e4/0x3235e8/0x3235ec are zero.  The memcpy destination was
+  loaded from [0x3235e0] and was zero; this is the NULL queue base.
+
+  The 0x300000 GMU memory window was largely zero in the post-fault snapshot
+  (the CP_INIT staging buffer at 0x324210 is also zero by capture time).  The
+  CP_INIT payload is therefore independently recovered from HFI Q0 below and
+  matches the stacked registers (R3/R12/LR), confirming the source data.
+
+================================================================================
+4. HFI Q0 (H2F command queue) sequence 1..29
+================================================================================
+
+The HFI descriptor is in section type 1 at GMU address 0x6001d000.  Q0 starts
+at offset 0x350 in that 16 KiB block.  The Q0 write index is 0x1bc dwords and
+the queue is empty (read == write), so the first 29 messages can be followed
+contiguously from offset 0.  Each message occupies ALIGN(size, 4) dwords.
+
+  seq  Q0 offset  header      id   name                size  type  rec nop
+   1   0x000      0x0010030c   12  GET_VALUE             3     0    0   0
+   2   0x010      0x0020059a  154  WARMBOOT_CMD          5     0    0   0
+   3   0x030      0x00383a0f   15  TABLE                58     8    1   0
+   4   0x120      0x0048a003    3  BW_VOTE_TBL         160     8    1   0
+   5   0x3a0      0x0058040b   11  FEATURE_CTRL          4     8    1   0
+   6   0x3b0      0x00684507    7  ACD_TBL              69     8    1   0
+   7   0x4d0      0x0078040d   13  SET_VALUE             4     8    1   0
+   8   0x4e0      0x0088040b   11  FEATURE_CTRL          4     8    1   0
+   9   0x4f0      0x0098040b   11  FEATURE_CTRL          4     8    1   0
+  10   0x500      0x00a80e08    8  CLX_TBL              14     8    1   0
+  11   0x540      0x00b8040b   11  FEATURE_CTRL          4     8    1   0
+  12   0x550      0x00c8040b   11  FEATURE_CTRL          4     8    1   0
+  13   0x560      0x00d81109    9  THERM_TBL            17     8    1   0
+  14   0x5b0      0x00e8040b   11  FEATURE_CTRL          4     8    1   0
+  15   0x5c0      0x00f8040b   11  FEATURE_CTRL          4     8    1   0
+  16   0x5d0      0x0108040b   11  FEATURE_CTRL          4     8    1   0
+  17   0x5e0      0x0118040d   13  SET_VALUE             4     8    1   0
+  18   0x5f0      0x0128020e   14  CORE_FW_START         2     8    1   0
+  19   0x600      0x0138040b   11  FEATURE_CTRL          4     8    1   0
+  20   0x610      0x0148040d   13  SET_VALUE             4     8    1   0
+  21   0x620      0x0158040b   11  FEATURE_CTRL          4     8    1   0
+  22   0x630      0x0168040b   11  FEATURE_CTRL          4     8    1   0
+  23   0x640      0x017c010a   10  START                 1     c    1   1
+  24   0x650      0x0180059a  154  WARMBOOT_CMD          5     0    0   0
+  25   0x670      0x0190041e   30  GX_BW_PERF_VOTE       4     0    0   0
+  26   0x680      0x01a0041e   30  GX_BW_PERF_VOTE       4     0    0   0
+  27   0x690      0x01b0030c   12  GET_VALUE             3     0    0   0
+  28   0x6a0      0x01c0059a  154  WARMBOOT_CMD          5     0    0   0
+  29   0x6c0      0x01d80b83  131  ISSUE_CMD_RAW        11     8    1   0
+
+Type is the 4-bit field from the HFI header; the RECORD bit (0x8) and NOP bit
+(0x4) are shown separately.  A blind dword scan of Q0 also finds an id10 word
+inside the seq3 TABLE payload at Q0 offset 0xbc; it is not a message boundary.
+The only real H2F_MSG_START is seq23, and it is type 0xc (RECORD|NOP),
+header 0x017c010a.  There is no normal (type 0) H2F_MSG_START.
+
+seq29 complete message (Q0 offset 0x6c0; header at +0, 10 payload words):
+  header  0x01d80b83 = id 131, size 11, type 0x8 (RECORD), seq 29
+  payload 0x70970001 0x08000000 0x70c80007 0x0000014b 0x00000003
+          0x20000000 0x00000002 0x00125000 0x0001ff80 0x80000000
+
+The message-size arithmetic matches the firmware handler:
+  (header >> 8) & 0xff = 11; 11 - 1 = 10 payload dwords = 40 bytes.
+The stacked exception frame values R3=0x70970001, R12=0x70c80007 and
+LR=0x0000014b are payload words 1, 3 and 4, which proves the defective copy
+was operating on this seq29 CP_INIT message payload.
+
+Kernel-side confirmation: the v11 dmesg logs
+  [   64.286764] adreno-gen8-gmu ...: Ack timeout for id:131 sequence=29
+matching Q0 seq29 exactly.  The previous messages 25 and 26 are the two GX power
+votes; 27 is GET_VALUE; 28 is WARMBOOT_CMD.  The CP_INIT raw command arrives
+after the successful GX vote and is the first command that requires the
+HWSCHED queue initialized by the missing normal start.
+
+================================================================================
+5. Suspicion A: removing normal H2F_MSG_START left HWSCHED queues NULL
+================================================================================
+
+v8, v9, v10 and v11 all use the same GMU firmware.  In the first GMU snapshot of
+each version, the HWSCHED ring object at GMU address 0x3233c0 has this state:
+
+  version  Q0 seq23 header at 0x640       normal START?   ring base    ring end     size    write ptr   obj[0]
+  v8       0x0170010a (type 0, id10, seq23) YES             0x6002c000   0x60034000   0x2000  0x6002c000  0xf
+  v9       0x017c010a (type c, id10, seq23) NO              0            0            0       0           0
+  v10      0x017c010a (type c, id10, seq23) NO              0            0            0       0           0
+  v11      0x017c010a (type c, id10, seq23) NO              0            0            0       0           0
+
+Additional cross-check for the identical prefix: v8 and v11 Q0 bytes
+[0x000, 0x640) are byte-for-byte identical.  At Q0 offset 0x640 v8 has
+0x0170010a (normal H2F_MSG_START, seq23) while v9/v10/v11 have 0x017c010a
+(RECORD_NOP H2F_MSG_START, seq23).  Thus the only Q0 change at that position is
+the replacement of the normal start with the record/nop form.
+
+v8's ring fields match the firmware allocation code at 0x72ec: base, end and
+write pointer are set and the size is 0x2000.  v9, v10 and v11 leave all
+fields zero.  v9 and v10 did not reach CP_INIT because their kernels still had
+the missing consumer-device/sync_state blockers and failed earlier in
+ResMgrCalibrateDcvsLvl.  v11 fixed the SDAM/OCP/debugcc sync_state blockers, so
+it reached the first CP_INIT, where the NULL ring base at 0x3235e0 was used.
+
+This is direct evidence for suspicion A.  The missing normal H2F_MSG_START is
+the message that causes the HWSCHED ring allocation/initialization; its removal
+in v9 is the reason the ring is NULL in v11.
+
+================================================================================
+6. Suspicion B: HFI ABI / ordering checks
+================================================================================
+
+Stock 6.6 CP_INIT path (k90_annibale_dump/modules/vendor_dlkm/msm_kgsl.ko):
+  gen8_hwsched_cp_init at 0x63960 sets id 131 (w9 = 0x83) and calls
+  gen8_cp_init_cmds; it submits 44 bytes (w2 = 0x2c) = 11 dwords.
+  This matches v11 seq29's id 131 and size 11 exactly.
+
+Stock 6.6 normal start path:
+  gen8_hwsched_hfi_start at 0x632b4 calls send_start_msg at 0x636b8 via a
+  section-relative relocation 0x636b8: R_AARCH64_CALL26 .text+0x21e04.
+  llvm-nm identifies 0x21e04 as the local send_start_msg function.
+  At 0x636b8 this call is unconditional and precedes the warmboot-only
+  record/nop start at 0x636c4/0x636cc.
+
+Stock send_start_msg 0x21e04:
+  0x21e3c: mov w8, #10           ; H2F_MSG_START
+  0x21eb0: orr w8, w8, w9, lsl #20 ; set sequence
+  0x21eb4: orr w8, w8, #0x100    ; size = 1 dword
+  0x21ebc: str w8, [sp, #0x90]
+  The normal message has type 0 (neither RECORD nor NOP).
+
+The previous v9 conclusion that stock never executes a normal H2F_MSG_START was
+incorrect: it missed the unconditional call at 0x636b8.  The earlier code
+comment in kgsl/adreno_gen8_hwsched_hfi.c repeated that incorrect conclusion.
+
+Sequence ordering 25..29 in v11 is consistent with the normal H2F warmboot/vote/
+CP-init path: 25 and 26 are GX_BW_PERF_VOTE, 27 GET_VALUE, 28 WARMBOOT_CMD and
+29 ISSUE_CMD_RAW with the 11-dword CP_INIT payload.  No struct-size or payload
+layout mismatch was found for id131.  The immediate fault is the NULL
+HWSCHED ring base during the firmware's payload copy, before the CP_INIT
+payload can be interpreted by the command processor.  Suspicion B is therefore
+not supported as the cause.
+
+Stock disassembly of the decisive START call site:
+  636b4: mov x0, x19
+  636b8: bl  .text+0x21e04          ; send_start_msg symbol
+  636bc: mov w20, w0
+  636c0: cbnz w0, 0x63350
+  636c4: ldrb w8, [x21, #0x331]      ; warmboot_enabled
+  636c8: cbz w8, 0x636f0
+  636cc: mov w8, #0xa
+  636d8: movk w8, #0xc, lsl #16      ; RECORD|NOP
+  636e4: bl gen8_hfi_send_generic_req
+
+================================================================================
+7. GMU log buffer
+================================================================================
+
+The GMU log buffer is GMU section type 2 at gmuaddr 0x60002000 (64 KiB).  It
+was extracted from the same first snapshot to gmu_log_v11.bin (sha256
+5e49936a5109f795fe1c7208b2eebf4f167d8d5d24572cddb2cd0e76bc1f85de).
+It uses the firmware's binary 4-dword event-record stream (first 16 words):
+  0x21 0x4f1c075b 0x1 0x0
+  0x23 0x4f1c3f4f 0x1 0xdeadba55
+  0x23 0x4f1c3f80 0x2 0xdeadba55
+  0x21 0x4f1c40bc 0x5 0x100
+No ASCII PC/register text is present in the log; the deterministic exception
+register set is the 0x10005964 crash-state block described above.  The raw log
+is retained for completeness and for later firmware event decoding.
+
+================================================================================
+8. Conclusion
+================================================================================
+
+Suspicion A is confirmed by deterministic evidence:
+  * v11's first CM3 fault is a MemManage DACCVIOL to address 0 (CFSR 0x82,
+    MMFAR 0, HFSR 0) at firmware PC 0x4206, inside a memcpy loop copying the
+    CP_INIT payload into an HWSCHED ring buffer.
+  * The HWSCHED ring base field at 0x3235e0 is zero in v11, and the ring object
+    at 0x3233c0 has all queue fields zero.
+  * v8, which had the normal H2F_MSG_START call, has an initialized ring
+    (base 0x6002c000, end 0x60034000, size 0x2000), while v9/v10/v11—after
+    removing the call—have all fields zero.
+  * Stock 6.6 sends the normal H2F_MSG_START unconditionally at 0x636b8; the
+    v9 analysis that claimed otherwise was wrong.
+
+Fix: restore the normal send_start_msg() call before the record/nop warmboot
+start in gen8_hwsched_hfi_start(), matching stock.  The v12 build does this
+and only msm_kgsl.ko changes relative to v11.

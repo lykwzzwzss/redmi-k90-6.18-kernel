@@ -1,0 +1,6 @@
+# K90-Opt 游戏包名配置模板（纯自建占位，按需自行添加或由用户从设备应用列表导入）
+# 每行一个包名，以 # 开头的行为注释
+# 示例：
+# com.miHoYo.Yuanshen
+# com.tencent.tmgp.sgame
+# com.tencent.tmgp.pubgmhd

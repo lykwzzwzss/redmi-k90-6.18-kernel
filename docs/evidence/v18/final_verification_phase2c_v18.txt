@@ -1,0 +1,133 @@
+Phase 2C-v18 final offline verification
+Time: 2026-12-17T17:02:51+08:00
+Scope: offline only; no adb/fastboot/flash/device access.
+NO_DEVICE_ACCESS=yes
+REAL_DEVICE_VALIDATION=PENDING
+
+## 1. KernelSU v3.3.1 source, integration, kernel config and built-in symbols
+KernelSU copy (only Kbuild version pin differs):
+Files /home/kokomi/kernel_work/KernelSU-v3.3.1-src/kernel/Kbuild and /home/kokomi/kernel_work/android17-6.18/common/drivers/kernelsu/Kbuild differ
+KSU config delta:
+--- out_phase2_boot/phase2c_v18/evidence/pre_v18/kernel_aarch64.config	2026-12-17 16:20:34.746230741 +0800
++++ /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/common/kernel_aarch64_config/out_dir/.config	2026-12-17 16:22:23.767089844 +0800
+@@ -7575,6 +7575,15 @@
+ # CONFIG_PECI is not set
+ # CONFIG_HTE is not set
+ # CONFIG_CDX_BUS is not set
++
++#
++# KernelSU
++#
++CONFIG_KSU=y
++# CONFIG_KSU_DEBUG is not set
++# CONFIG_KSU_DISABLE_MANAGER is not set
++# CONFIG_KSU_DISABLE_POLICY is not set
++# end of KernelSU
+ # end of Device Drivers
+ 
+ #
+KSU symbols matched (global/local): 199; required symbols present; welcome=32680
+KSU source/config/build evidence=PASS
+
+## 2. Boot KSU image (96 MiB, header v4, empty cmdline/ramdisk, AVB NONE/sha256)
+old_boot=/home/kokomi/projects/k90kernel/out_phase1_boot/boot_618.img
+old_size=43945984 old_kernel_size=43940352 new_size=44081152 new_kernel_size=44075520
+new_kernel_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+kernel_payload_matches_image=PASS
+header_fields_cmdline_ramdisk_only_kernel_size_diff=PASS
+header_page_diff_offsets=9,10
+kernel_offset=4096
+post_kernel_zero_padding=1536
+post_kernel_padding_unchanged=PASS
+BOOT_HEADER_ONLY_KERNEL_CHANGED=PASS
+old_boot=/home/kokomi/projects/k90kernel/out_phase1_boot/boot_618.img
+old_size=43945984 old_kernel_size=43940352 new_size=44081152 new_kernel_size=44075520
+new_kernel_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+kernel_payload_matches_image=PASS
+header_fields_cmdline_ramdisk_only_kernel_size_diff=PASS
+header_page_diff_offsets=9,10
+kernel_offset=4096
+post_kernel_zero_padding=1536
+post_kernel_padding_unchanged=PASS
+BOOT_HEADER_ONLY_KERNEL_CHANGED=PASS
+BOOT_IMAGE_V18=PASS; AVB props preserved; only kernel payload changed vs v17 boot; v17 boot untouched
+
+## 3. v18 vendor_boot baseline (190) and battery candidate (191)
+v17_files=195 v17_modules=188
+baseline_files=197 baseline_modules=190 added=qcom-pon.ko,reboot-mode.ko
+candidate_files=198 candidate_modules=191 added=qcom-pon.ko,reboot-mode.ko,qti_battery_charger.ko
+original_188_ko_byte_identical_to_v17=PASS
+only_expected_files_added_and_only_metadata_changed=PASS
+load_order_reboot-mode_lt_qcom-pon_lt_pm8941-pwrkey=PASS
+qti_battery_charger appended after its direct deps=PASS
+qti_has_no_module_alias=PASS
+qcom-pon_has_10_of_aliases=PASS
+metadata_softdep_blocklist_unchanged=PASS
+v17_files=195 v17_modules=188
+baseline_files=197 baseline_modules=190 added=qcom-pon.ko,reboot-mode.ko
+candidate_files=198 candidate_modules=191 added=qcom-pon.ko,reboot-mode.ko,qti_battery_charger.ko
+original_188_ko_byte_identical_to_v17=PASS
+only_expected_files_added_and_only_metadata_changed=PASS
+load_order_reboot-mode_lt_qcom-pon_lt_pm8941-pwrkey=PASS
+qti_battery_charger appended after its direct deps=PASS
+qti_has_no_module_alias=PASS
+qcom-pon_has_10_of_aliases=PASS
+metadata_softdep_blocklist_unchanged=PASS
+V18_VENDOR_IMAGE_PAYLOADS_AND_MODULE_METADATA=PASS
+
+## 4. standalone and merged module closures (190/193/191/194)
+phase1_tsv_source=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v14/evidence/phase1_v14_normal.tsv
+phase1_tsv_image_backed=/tmp/phase2c_v18_final_verify/phase1_v18_image_backed.tsv
+replaced_with_shipped_v17_bytes=zram.ko,zsmalloc.ko
+reason=zram.ko and zsmalloc.ko were rebuilt by the KSU kernel build; the images retain the v17 bytes per the 188-unchanged rule
+baseline_standalone total 190 unresolved=0 crc=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0 final_set_equals_image_payload=PASS
+baseline_merged total 193 unresolved=0 crc=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0 final_set_equals_image_payload=PASS
+candidate_standalone total 191 unresolved=0 crc=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0 final_set_equals_image_payload=PASS
+candidate_merged total 194 unresolved=0 crc=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0 final_set_equals_image_payload=PASS
+baseline_standalone=190 baseline_merged=193
+candidate_standalone=191 candidate_merged=194
+unresolved=0 crc_mismatch=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0
+baseline_final_set_equals_image_payload=PASS
+candidate_final_set_equals_image_payload=PASS
+merged_final_sets_include_vendor_dlkm_3_modules=PASS
+vendor_dlkm_extra_modules=goodix_core.ko,k90_dlkm_ready.ko,qcom_q6v5_pas.ko
+qcom-pon/reboot-mode order and qti dependency order=PASS
+CLOSURE_190_193_191_194=PASS
+
+## 5. QEMU 6.18 smoke (190 baseline, 191 battery candidate)
+baseline initramfs_modules 190 payload_hashes_and_load_order=PASS
+candidate initramfs_modules 191 payload_hashes_and_load_order=PASS
+baseline=190 PASS/0 FAIL; candidate=191 PASS/0 FAIL
+both_logs_have_KSU_builtin_version_32680=PASS
+baseline_and_candidate_qcom_pon_reboot_mode_loaded=PASS
+candidate_qti_battery_charger_loaded=PASS
+initramfs_module_hashes_equal_image_payloads=PASS
+initramfs_load_order_equals_image_modules.load=PASS
+QEMU only validates module load and KSU init; it does not exercise pmic/ADSP/charger hardware
+QEMU_190_191_SMOKE=PASS
+
+## 6. static audit reports, gating and report integrity
+QTI_BATTERY_COMPILE_API_FIX_PRESENT=PASS
+Static audits: KSU=PASS GOODIX=PASS BATTERY=PASS (candidate remains gated by REQUIRES_USER_APPROVAL_FOR_DTB_STATUS)
+
+## 7. historical images and protected artifacts
+PRE_V18_IMAGES_84=PASS; v17 boot/vendor_boot/vendor_dlkm/stock_dtb untouched
+
+## 8. final artifact hashes and report integrity
+Final v18 artifact SHA256 (sha256sum):
+5eddba5313c774cb2110f15e31b8f3d5c625659033ff04143c725057ea0291e0  out_phase2_boot/boot_618_v18_ksu_avb.img
+b6187b934eacf48c979f698eca0fb8db528084e83d700520736b7bbd56b6925d  out_phase2_boot/phase2c_v18/boot_618_v18_ksu.img
+c3dbc92bf6c65b659b55ced622521e940c9a81fb0565cac274ba95abc0522ec8  out_phase2_boot/vendor_boot_618_phase2c_v18_avb.img
+04ee1eebcada2ea79d6d3c00bbb2ed6ffb927d5bc34a83e5320edcdc8894ae70  out_phase2_boot/phase2c_v18/vendor_boot_618_phase2c_v18.img
+5bf70cccaa406e00fbaedab6b3b082b07e7ef2a31e4b35727351d72dbf8383ec  out_phase2_boot/vendor_boot_618_phase2c_v18_battery_candidate_avb.img
+7501f3d880be5e9a7e1e02c3976182cde9c7b0164a2e662cd07d1d352ae9896a  out_phase2_boot/phase2c_v18/vendor_boot_618_phase2c_v18_battery_candidate.img
+dad271eb3b6c39e878d860a04985fe68b651b71a24802c42a0b535d6b4db695f  out_phase2_boot/phase2c_v18/phase2c_v18_ksu_integration.patch
+a7e4f7f690c10e3e7d4773386f381be21b8d08a6594109f2fb65a0a0ebfaedab  out_phase2_boot/phase2c_v18/evidence/ksu/kernelsu_v3.3.1_version_pin.diff
+0bd9678b8a8e5a3ff1ed703cf5ae2987f2fc06ed154f821cdacd4b58a8815b53  out_phase2_boot/phase2c_v18/evidence/battery/qti_battery_charger_6.18_fwnode_api_fix.diff
+51a6aabc256c3eca553552785a817e537e6638088c411b6435337af8135a3770  out_phase2_boot/phase2c_v18/evidence/dtb/dtb_battery_status.diff
+b82d29d09aa32f04a853f7dad3b6b1024fcf091bd31592c7cb6c1097db07ee27  out_phase2_boot/phase2c_v18/PHASE2C_V18_REPORT.md
+bca24ee8844106b1fa11ae13fd80fca73a0ae52531b4c5c154ad3839d700ca03  out_phase2_boot/phase2c_v18/evidence/goodix/goodix_static_audit.md
+1c7dee7e644797008d49aa664e7d9291ae38a98545bd9eee83369cfe5d2e3e18  out_phase2_boot/phase2c_v18/evidence/battery/qti_battery_charger_audit.md
+9bb9815e767199d6311e729278248a0fc7f1e198ccf87014c766f184f75f627c  out_phase2_boot/phase2c_v18/evidence/ksu/kernelsu_v3.3.1_static_audit.md
+REPORT_SHA256=b82d29d09aa32f04a853f7dad3b6b1024fcf091bd31592c7cb6c1097db07ee27
+FINAL_VERIFICATION_V18=PASS

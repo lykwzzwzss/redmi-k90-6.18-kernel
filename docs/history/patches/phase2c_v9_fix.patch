@@ -1,0 +1,105 @@
+--- a/kgsl/adreno_gen8_gmu.c
++++ b/kgsl/adreno_gen8_gmu.c
+@@ -1693,6 +1693,10 @@
+ 	if (ret)
+ 		goto err;
+ 
++	/* Enable AB only after the initial table has been built and HFI started */
++	if (ADRENO_FEATURE(adreno_dev, ADRENO_GMU_AB))
++		adreno_dev->gmu_ab = true;
++
+ 	if (adreno_dev->gmu_ab &&
+ 		gen8_hfi_send_get_value(adreno_dev, HFI_VALUE_GMU_AB_VOTE, 0) == 1 &&
+ 		!WARN_ONCE(!adreno_dev->gpucore->num_ddr_channels,
+@@ -2152,8 +2156,12 @@
+ 	if (ret)
+ 		goto error;
+ 
+-	if (ADRENO_FEATURE(adreno_dev, ADRENO_GMU_AB))
+-		adreno_dev->gmu_ab = true;
++	/*
++	 * Do not enable GMU_AB before gen8_build_rpmh_tables().  The initial BW
++	 * table must be built with gmu_ab cleared to match the stock 6.6
++	 * initialization order.  gmu_ab is enabled only after the first HFI
++	 * start, immediately before the firmware AB capability query.
++	 */
+ 
+ 	/* Populates RPMh configurations */
+ 	ret = gen8_build_rpmh_tables(adreno_dev);
+--- a/kgsl/adreno_gen8_hwsched.c
++++ b/kgsl/adreno_gen8_hwsched.c
+@@ -344,6 +344,10 @@
+ 	if (ret)
+ 		goto err;
+ 
++	/* Enable AB only after the initial table has been built and HFI started */
++	if (ADRENO_FEATURE(adreno_dev, ADRENO_GMU_AB))
++		adreno_dev->gmu_ab = true;
++
+ 	if (adreno_dev->gmu_ab &&
+ 		gen8_hwsched_hfi_get_value(adreno_dev, HFI_VALUE_GMU_AB_VOTE, 0) == 1 &&
+ 		!WARN_ONCE(!adreno_dev->gpucore->num_ddr_channels,
+--- a/kgsl/adreno_gen8_hwsched_hfi.c
++++ b/kgsl/adreno_gen8_hwsched_hfi.c
+@@ -1431,7 +1431,7 @@
+ 	return gen8_hfi_send_generic_req(adreno_dev, &cmd, sizeof(cmd));
+ }
+ 
+-static int send_start_msg(struct adreno_device *adreno_dev)
++static int __maybe_unused send_start_msg(struct adreno_device *adreno_dev)
+ {
+ 	struct gen8_gmu_device *gmu = to_gen8_gmu(adreno_dev);
+ 	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
+@@ -2686,6 +2686,33 @@
+ 	if (ret)
+ 		goto err;
+ 
++	/* Lightweight first-boot diagnostics requested for the 830v2 bring-up. */
++	if (!test_bit(GMU_PRIV_FIRST_BOOT_DONE, &gmu->flags)) {
++		dev_info(device->dev,
++			"GMU version core=%u.%u.%u pwr=%u.%u.%u hfi=%u.%u.%u\n",
++			GMU_VER_MAJOR(gmu_core->ver.core),
++			GMU_VER_MINOR(gmu_core->ver.core),
++			GMU_VER_STEP(gmu_core->ver.core),
++			GMU_VER_MAJOR(gmu_core->ver.pwr),
++			GMU_VER_MINOR(gmu_core->ver.pwr),
++			GMU_VER_STEP(gmu_core->ver.pwr),
++			GMU_VER_MAJOR(gmu_core->ver.hfi),
++			GMU_VER_MINOR(gmu_core->ver.hfi),
++			GMU_VER_STEP(gmu_core->ver.hfi));
++		dev_info(device->dev,
++			"DCVS table gpu_level_num=%u gmu_level_num=%u ddr_table_count=%d gmu_ab=%d gx1[vote=%#x dep=%#x freq=%u] gx2[vote=%#x dep=%#x freq=%u]\n",
++			gmu->dcvs_table.gpu_level_num,
++			gmu->dcvs_table.gmu_level_num,
++			device->pwrctrl.ddr_table_count,
++			adreno_dev->gmu_ab,
++			gmu->dcvs_table.gx_votes[1].vote,
++			gmu->dcvs_table.gx_votes[1].dep_vote,
++			gmu->dcvs_table.gx_votes[1].freq,
++			gmu->dcvs_table.gx_votes[2].vote,
++			gmu->dcvs_table.gx_votes[2].dep_vote,
++			gmu->dcvs_table.gx_votes[2].freq);
++	}
++
+ 	if (gen8_hwsched_warmboot_possible(adreno_dev))
+ 		return gen8_hwsched_warmboot_init_gmu(adreno_dev);
+ 
+@@ -2722,9 +2749,15 @@
+ 	if (ret)
+ 		goto err;
+ 
+-	ret = send_start_msg(adreno_dev);
+-	if (ret)
+-		goto err;
++	/*
++	 * Stock 6.6 never executes a normal H2F_MSG_START on cold boot: its only
++	 * H2F_MSG_START is the RECORD_NOP message sent below for warmboot replay
++	 * (record + nop bits set, matching 0x000c000a in the stock binary).  The
++	 * firmware's normal H2F_MSG_START path re-enters GX power-on immediately
++	 * before the default perf vote; that leaves RSCC GX frequency at 0 and
++	 * makes ResMgrCalibrateDcvsLvl fail with error 115/1232.  Keep the
++	 * recorded NOP start, but do not execute the normal start message.
++	 */
+ 
+ 	/*
+ 	 * Send this additional start message on cold boot if warmboot is enabled.

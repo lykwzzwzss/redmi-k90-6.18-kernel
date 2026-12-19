@@ -1,0 +1,45 @@
+Phase 2C-v20: f_fs CVE review (offline, 2026-12-18)
+
+1) CVE-2026-90044 - usb: gadget: f_fs: Fix Use-After-Free in AIO error path
+   - Description (CVE): in ffs_epfile_write_iter()/read_iter(), when ffs_epfile_io() fails with an
+     error other than -EIOCBQUEUED, p is freed while kiocb->private still points to it and the
+     cancel fn is still armed; a concurrent sys_io_cancel() can then use the freed p.
+   - Fix: call kiocb->ki_complete() to un-arm the cancellation before freeing, then return
+     -EIOCBQUEUED. Refs: https://git.kernel.org/stable/c/922a29e1f8573fd405eea1a73a52112c4e7fcfc4
+     (and stable backports; published 2026-09-16).
+   - Our 6.18.39 tree: ffs_epfile_write_iter()/read_iter() at lines ~1233/1268 still do
+     'if (res == -EIOCBQUEUED) return res; if (p->aio) kfree(p); return res;' with no
+     ki_complete() and no cancel un-arm. => The fix is ABSENT.
+   - Available 6.6.57 source tree (k90kernel/kernel/.../f_fs.c lines ~1184/1219): identical
+     kfree(p) pattern with no ki_complete(). The device's running stock kernel is 6.6.118
+     (GKI); its f_fs binary was not disassembled. This tree comparison shows no
+     6.18-specific regression in the available source, but does not prove the stock
+     6.6.118 binary is unpatched.
+   - Symptoms if hit: kernel UAF, likely oops/crash or memory corruption. No oops/UAF in the
+     captured dmesg. Not evidence for the observed silent ADB drop. Recommend a separate
+     hardening batch (requires full boot rebuild + KSU/AVB/closure regression).
+
+2) CVE-2026-98764 - f_fs: Fix NULL pointer dereference in FUNCTIONFS_ENDPOINT_DESC
+   - Needs FunctionFS set up with only FS descriptors while gadget runs at HS/SS; adbd provides
+     the full FS/HS/SS descriptor set. Our tree selects descs[desc_idx] without NULL check, but
+     the trigger condition does not apply to adbd. Not related.
+
+3) CVE-2026-146001 - f_fs: let the request keep its fence
+   - DMABUF fence lifetime bug in the new FUNCTIONFS_DMABUF_TRANSFER path. adbd does not use
+     DMABUF transfer. Not related.
+
+4) CVE-2026-63895 - f_fs: copy only received bytes on short ep0 read
+   - Our tree already has 'copy_to_user(buf, data, ret)' (the fix). Not affected.
+
+5) CVE-2026-64594 - f_fs: initialize reset_work at allocation time
+   - The referenced cancel_work_sync(&ffs->reset_work) is not in our tree's ffs_fs_kill_sb();
+     not applicable to this snapshot.
+
+6) CVE-2024-36894 - f_fs: Fix race between aio_cancel() and AIO request complete
+   - The 6.12-6.16 eps_lock fix was intentionally removed by upstream 6.17 commit
+     'usb: gadget: f_fs: Remove unnecessary spinlocks.' (ki_complete() removes the kiocb from
+     ctx->active_reqs; ctx_lock guards it). Our 6.18 matches 6.17+. This is upstream design,
+     not a local regression. See ffs_6_18_vs_6_6_review.md section 2.
+
+Bottom line: no known CVE in this set explains a silent ADB transport loss without a kernel
+oops. Do not patch the boot kernel for the ADB issue in this round.

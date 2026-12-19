@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += mitee_dlkm.o
+mitee_dlkm-y := mitee_core.o mitee_supp.o mitee_ipc.o mitee_tui.o \
+                mitee_memlog.o mitee_smc.o mitee_shm_rm.o
+
+ccflags-y += -I$(src)

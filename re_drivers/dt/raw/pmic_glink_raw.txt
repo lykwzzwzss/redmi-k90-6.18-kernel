@@ -1,0 +1,653 @@
+===== /soc/qcom,glinkpkt 与 /soc/qcom,glink (fdt.dts 行 1101-1213) =====
+		qcom,glinkpkt {
+			compatible = "qcom,glinkpkt";
+
+			qcom,glinkpkt-at-mdm0 {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "DS";
+				qcom,glinkpkt-dev-name = "at_mdm0";
+			};
+
+			qcom,glinkpkt-ctrl-cdsp {
+				qcom,glinkpkt-edge = "cdsp";
+				qcom,glinkpkt-ch-name = "LOOPBACK_CTL_CDSP";
+				qcom,glinkpkt-dev-name = "glink_pkt_ctrl_cdsp";
+			};
+
+			qcom,glinkpkt-data-cdsp {
+				qcom,glinkpkt-edge = "cdsp";
+				qcom,glinkpkt-ch-name = "LOOPBACK_DATA_CDSP";
+				qcom,glinkpkt-dev-name = "glink_pkt_data_cdsp";
+			};
+
+			qcom,glinkpkt-ctrl-lpass {
+				qcom,glinkpkt-edge = "lpass";
+				qcom,glinkpkt-ch-name = "LOOPBACK_CTL_LPASS";
+				qcom,glinkpkt-dev-name = "glink_pkt_ctrl_lpass";
+			};
+
+			qcom,glinkpkt-data-lpass {
+				qcom,glinkpkt-edge = "lpass";
+				qcom,glinkpkt-ch-name = "LOOPBACK_DATA_LPASS";
+				qcom,glinkpkt-dev-name = "glink_pkt_data_lpass";
+			};
+
+			qcom,glinkpkt-ctrl-mpss {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "LOOPBACK_CTL_MPSS";
+				qcom,glinkpkt-dev-name = "glink_pkt_ctrl_mpss";
+			};
+
+			qcom,glinkpkt-data-mpss {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "LOOPBACK_DATA_MPSS";
+				qcom,glinkpkt-dev-name = "glink_pkt_data_mpss";
+			};
+
+			qcom,glinkpkt-apr-apps2 {
+				qcom,glinkpkt-edge = "adsp";
+				qcom,glinkpkt-ch-name = "apr_apps2";
+				qcom,glinkpkt-dev-name = "apr_apps2";
+			};
+
+			qcom,glinkpkt-data40-cntl {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "DATA40_CNTL";
+				qcom,glinkpkt-dev-name = "smdcntl8";
+			};
+
+			qcom,glinkpkt-data1 {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "DATA1";
+				qcom,glinkpkt-dev-name = "smd7";
+			};
+
+			qcom,glinkpkt-data4 {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "DATA4";
+				qcom,glinkpkt-dev-name = "smd8";
+			};
+
+			qcom,glinkpkt-data11 {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "DATA11";
+				qcom,glinkpkt-dev-name = "smd11";
+			};
+
+			qcom,glinkpkt-qmc-dma {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "QMC_DMA_LINE";
+				qcom,glinkpkt-dev-name = "qmc_dma";
+				qcom,glinkpkt-enable-ch-close;
+			};
+
+			qcom,glinkpkt-qmc-cma {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "QMC_CMA_LINE";
+				qcom,glinkpkt-dev-name = "qmc_cma";
+				qcom,glinkpkt-enable-ch-close;
+			};
+
+			qcom,glinkpkt-ims-sub-1 {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "Ims_dc_sub1";
+				qcom,glinkpkt-dev-name = "ims_dc_sub1";
+				qcom,glinkpkt-enable-ch-close;
+			};
+
+			qcom,glinkpkt-ims-sub-2 {
+				qcom,glinkpkt-edge = "mpss";
+				qcom,glinkpkt-ch-name = "Ims_dc_sub2";
+				qcom,glinkpkt-dev-name = "ims_dc_sub2";
+				qcom,glinkpkt-enable-ch-close;
+			};
+
+			qcom,glinkpkt-xpan_control {
+				qcom,glinkpkt-edge = "adsp";
+				qcom,glinkpkt-ch-name = "bt_cp_ctrl";
+				qcom,glinkpkt-dev-name = "bt_cp_ctrl";
+			};
+		};
+
+		qcom,glink {
+			compatible = "qcom,glink";
+		};
+
+===== /soc/tlmm-vm-mem-access (fdt.dts 行 7640-7649) =====
+		tlmm-vm-mem-access {
+			compatible = "qcom,tlmm-vm-mem-access";
+			qcom,master;
+
+			tuivm {
+				qcom,label = <0x08>;
+				qcom,vmid = <0x2d>;
+				tlmm-vm-gpio-list = <0x27 0x20 0x00 0x27 0x21 0x00 0x27 0x22 0x00 0x27 0x23 0x00 0x27 0x28 0x00 0x27 0x29 0x00 0x27 0x2a 0x00 0x27 0x2b 0x00 0x27 0x56 0x00 0x27 0x57 0x00 0x27 0x62 0x00 0x27 0x64 0x00 0x27 0xa1 0x00 0x27 0xa2 0x00>;
+			};
+		};
+
+===== /soc/qcom,mem-buf 与 qcom,mem-buf-msgq (fdt.dts 行 7832-7845) =====
+		qcom,mem-buf {
+			compatible = "qcom,mem-buf";
+			qcom,mem-buf-capabilities = "supplier";
+			qcom,vmid = <0x03>;
+		};
+
+		qcom,dmof {
+			compatible = "qcom,dmof";
+		};
+
+		qcom,mem-buf-msgq {
+			compatible = "qcom,mem-buf-msgq";
+			qcom,msgq-names = "trusted_vm", "oem_vm";
+		};
+
+===== /soc/remoteproc-spss@1880000/glink-edge (fdt.dts 行 9814-9824) =====
+			glink-edge {
+				qcom,remote-pid = <0x08>;
+				mboxes = <0x22 0x10 0x00>;
+				mbox-names = "spss_spss";
+				interrupt-parent = <0x22>;
+				interrupts = <0x10 0x00 0x01>;
+				reg = <0x1885008 0x08 0x1885010 0x04>;
+				reg-names = "qcom,spss-addr", "qcom,spss-size";
+				label = "spss";
+				qcom,glink-label = "spss";
+			};
+
+===== /soc/remoteproc-adsp@03000000/glink-edge 顶部 (fdt.dts 行 13371-13400) =====
+			glink-edge {
+				qcom,remote-pid = <0x02>;
+				transport = "smem";
+				mboxes = <0x22 0x03 0x00>;
+				mbox-names = "adsp_smem";
+				interrupt-parent = <0x22>;
+				interrupts = <0x03 0x00 0x01>;
+				label = "adsp";
+				qcom,glink-label = "lpass";
+				phandle = <0x44e>;
+
+				qcom,adsp_qrtr {
+					qcom,glink-channels = "IPCRTR";
+					qcom,net-id = <0x02>;
+					qcom,intents = <0x800 0x05 0x2000 0x03 0x4400 0x02>;
+					qcom,no-wake-svc = <0x190>;
+				};
+
+				qcom,pmic_glink_rpmsg {
+					qcom,glink-channels = "PMIC_RTR_ADSP_APPS";
+				};
+
+				qcom,pmic_glink_log_rpmsg {
+					qcom,glink-channels = "PMIC_LOGS_ADSP_APPS";
+					qcom,intents = <0x800 0x05 0xc00 0x03 0x2000 0x01>;
+				};
+
+				qcom,fastrpc {
+					qcom,vmids = <0x16 0x25>;
+					memory-region = <0x89>;
+
+===== /soc/remoteproc-mss@04080000/glink-edge (fdt.dts 行 13521-13541) =====
+			glink-edge {
+				qcom,remote-pid = <0x01>;
+				transport = "smem";
+				mboxes = <0x22 0x02 0x00>;
+				mbox-names = "mpss_smem";
+				interrupt-parent = <0x22>;
+				interrupts = <0x02 0x00 0x01>;
+				label = "modem";
+				qcom,glink-label = "mpss";
+
+				qcom,modem_qrtr {
+					qcom,glink-channels = "IPCRTR";
+					qcom,low-latency;
+					qcom,intents = <0x800 0x05 0x2000 0x03 0x4400 0x02>;
+				};
+
+				qcom,modem_ds {
+					qcom,glink-channels = "DS";
+					qcom,intents = <0x4000 0x02>;
+				};
+			};
+
+===== /soc/remoteproc-cdsp@32300000/glink-edge 顶部 (fdt.dts 行 13568-13592) =====
+			glink-edge {
+				qcom,remote-pid = <0x05>;
+				transport = "smem";
+				mboxes = <0x22 0x06 0x00>;
+				mbox-names = "cdsp_smem";
+				interrupt-parent = <0x22>;
+				interrupts = <0x06 0x00 0x01>;
+				label = "cdsp";
+				qcom,glink-label = "cdsp";
+				phandle = <0x451>;
+
+				qcom,cdsp_qrtr {
+					qcom,glink-channels = "IPCRTR";
+					qcom,intents = <0x800 0x05 0x2000 0x03 0x4400 0x02>;
+				};
+
+				qcom,msm_cdsprm_rpmsg {
+					compatible = "qcom,msm-cdsprm-rpmsg";
+					qcom,glink-channels = "cdsprmglink-apps-dsp";
+					qcom,intents = <0x20 0x0c 0xf00 0x0c>;
+
+					qcom,msm_cdsp_rm {
+						compatible = "qcom,msm-cdsp-rm";
+						qcom,qos-cores = <0x00 0x01>;
+						qcom,qos-latency-us = <0x46>;
+
+===== /soc/qcom,pmic_glink (fdt.dts 行 13750-13794) =====
+		qcom,pmic_glink {
+			compatible = "qcom,qti-pmic-glink";
+			qcom,pmic-glink-channel = "PMIC_RTR_ADSP_APPS";
+			qcom,subsys-name = "lpass";
+			qcom,protection-domain = "tms/servreg", "msm/adsp/charger_pd";
+			depends-on-supply = <0x22>;
+
+			qcom,battery_charger {
+				compatible = "qcom,battery-charger";
+				status = "disabled";
+				phandle = <0x453>;
+				qcom,thermal-mitigation-step = <0x7a120>;
+				#cooling-cells = <0x02>;
+				qcom,wireless-fw-name = "idt9418.bin";
+				qcom,ship-mode-immediate;
+			};
+
+			mca,adsp_glink {
+				compatible = "mca,adsp_glink";
+				status = "ok";
+				phandle = <0x454>;
+			};
+
+			qcom,ucsi {
+				compatible = "qcom,ucsi-glink";
+				phandle = <0x455>;
+
+				connector {
+
+					port {
+
+						endpoint {
+							remote-endpoint = <0x692>;
+							phandle = <0x691>;
+						};
+					};
+				};
+			};
+
+			qcom,altmode {
+				compatible = "qcom,altmode-glink";
+				#altmode-cells = <0x01>;
+				phandle = <0x456>;
+			};
+		};
+
+===== /soc/qcom,pmic_glink_log (fdt.dts 行 13796-13892) =====
+		qcom,pmic_glink_log {
+			compatible = "qcom,qti-pmic-glink";
+			qcom,pmic-glink-channel = "PMIC_LOGS_ADSP_APPS";
+
+			qcom,battery_debug {
+				compatible = "qcom,battery-debug";
+			};
+
+			qcom,charger_ulog_glink {
+				compatible = "qcom,charger-ulog-glink";
+			};
+
+			qcom,pmic_glink_debug {
+				compatible = "qcom,pmic-glink-debug";
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				depends-on-supply = <0x87>;
+				phandle = <0x457>;
+
+				spmi@0 {
+					reg = <0x00>;
+					#address-cells = <0x02>;
+					#size-cells = <0x00>;
+
+					qcom,pmih010x-debug@7 {
+						compatible = "qcom,spmi-pmic";
+						reg = <0x07 0x00>;
+						qcom,can-sleep;
+						phandle = <0x88>;
+					};
+				};
+
+				i2c@106 {
+					reg = <0x106>;
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+					qcom,bus-type = "i2c";
+
+					qcom,smb1501@68 {
+						compatible = "qcom,i2c-pmic";
+						reg = <0x68>;
+						qcom,can-sleep;
+					};
+
+					qcom,smb1501@69 {
+						compatible = "qcom,i2c-pmic";
+						reg = <0x69>;
+						qcom,can-sleep;
+					};
+
+					qcom,idt9418@3b {
+						compatible = "qcom,i2c-pmic";
+						reg = <0x3b>;
+						qcom,can-sleep;
+					};
+				};
+			};
+
+			qcom,glink-adc {
+				compatible = "qcom,glink-adc";
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+				#io-channel-cells = <0x01>;
+				status = "ok";
+				phandle = <0x458>;
+
+				smb1501_1_iin {
+					reg = <0x1066801>;
+					label = "smb1501_1_iin";
+				};
+
+				smb1501_1_ichg {
+					reg = <0x1066802>;
+					label = "smb1501_1_ichg";
+				};
+
+				smb1501_1_die_temp {
+					reg = <0x1066803>;
+					label = "smb1501_1_die_temp";
+				};
+
+				smb1501_2_iin {
+					reg = <0x1066901>;
+					label = "smb1501_2_iin";
+				};
+
+				smb1501_2_ichg {
+					reg = <0x1066902>;
+					label = "smb1501_2_ichg";
+				};
+
+				smb1501_2_die_temp {
+					reg = <0x1066903>;
+					label = "smb1501_2_die_temp";
+				};
+			};
+		};
+
+===== gunyah test/qrtr/panic/dmesg 节点 (fdt.dts 行 17212-17278) =====
+		qcom,test-dbl-tuivm {
+			compatible = "qcom,gh-dbl";
+			qcom,label = <0x04>;
+		};
+
+		qcom,test-dbl-oemvm {
+			compatible = "qcom,gh-dbl";
+			qcom,label = <0x05>;
+		};
+
+		qcom,test-msgq-tuivm {
+			compatible = "qcom,gh-msgq-test";
+			gunyah-label = <0x04>;
+			qcom,primary;
+		};
+
+		qcom,test-msgq-oemvm {
+			compatible = "qcom,gh-msgq-test";
+			gunyah-label = <0x05>;
+			qcom,primary;
+		};
+
+		qcom,test-large-dmabuf-tuivm {
+			compatible = "qcom,gh-large-dmabuf-test";
+			gunyah-label = <0x0d>;
+			qcom,primary;
+		};
+
+		qcom,test-large-dmabuf-oemvm {
+			compatible = "qcom,gh-large-dmabuf-test";
+			gunyah-label = <0x0e>;
+			qcom,primary;
+		};
+
+		qcom,gh-qtimer@1680b000 {
+			compatible = "qcom,gh-qtmr";
+			reg = <0x1680b000 0x1000>;
+			reg-names = "qtmr-base";
+			interrupts = <0x00 0x0d 0x04>;
+			interrupt-names = "qcom,qtmr-intr";
+			qcom,primary;
+		};
+
+		qcom,gunyah-panic-notifier {
+			compatible = "qcom,gh-panic-notifier";
+			qcom,primary-vm;
+			gunyah-label = <0x09>;
+			peer-name = <0x02>;
+			memory-region = <0x72>;
+			shared-buffer-size = <0x1000>;
+		};
+
+		dmesg-dump {
+			compatible = "qcom,dmesg-dump";
+			qcom,primary-vm;
+			gunyah-label = <0x07>;
+			peer-name = <0x02>;
+			memory-region = <0x72>;
+			shared-buffer-size = <0x1000>;
+		};
+
+		qcom,qrtr-gunyah-tuivm {
+			compatible = "qcom,qrtr-gunyah";
+			qcom,master;
+			gunyah-label = <0x03>;
+			peer-name = <0x02>;
+		};
+
+===== /soc/qcom,qrtr-gunyah-oemvm (fdt.dts 行 17722-17727) =====
+		qcom,qrtr-gunyah-oemvm {
+			compatible = "qcom,qrtr-gunyah";
+			qcom,master;
+			gunyah-label = <0x08>;
+			peer-name = <0x04>;
+		};
+
+===== /hypervisor 与 /hypervisor/qcom,gunyah-vm (fdt.dts 行 42035-42064) =====
+	hypervisor {
+		phandle = <0x567>;
+		#address-cells = <0x02>;
+		#size-cells = <0x00>;
+		compatible = "qcom,gunyah-hypervisor-1.0", "qcom,gunyah-hypervisor", "simple-bus";
+
+		qcom,gh-watchdog {
+			phandle = <0x568>;
+			compatible = "qcom,gh-watchdog";
+			interrupts = <0x00 0x00 0x04>;
+		};
+
+		qcom,gunyah-vm {
+			compatible = "qcom,gunyah-vm-id-1.0", "qcom,gunyah-vm-id";
+			qcom,vmid = <0x03>;
+			qcom,vendor = "Qualcomm";
+		};
+
+		qcom,resource-manager-rpc@d5cde549d31c87c8 {
+			compatible = "gunyah-resource-manager", "qcom,resource-manager-1-0", "qcom,resource-manager";
+			reg = <0xd5cde549 0xd31c87c8 0xd5cde549 0xd31c7c2c>;
+			interrupts = <0x00 0x3c0 0x01 0x00 0x3c1 0x01>;
+			qcom,free-irq-start = <0x3c0>;
+			qcom,is-full-duplex;
+			qcom,tx-message-size = <0xf0>;
+			qcom,rx-message-size = <0xf0>;
+			qcom,tx-queue-depth = <0x08>;
+			qcom,rx-queue-depth = <0x08>;
+		};
+	};
+
+===== /soc/mitee 与 /soc/mitee-oemvm (fdt.dts 行 34382-34395) =====
+		mitee {
+			compatible = "xiaomi,mitee";
+			binding-core = <0x04 0x05 0x06>;
+			tui-supported;
+			phandle = <0x74c>;
+		};
+
+		mitee-oemvm {
+			compatible = "xiaomi,mitee-hlos-ipc";
+			xiaomi,master;
+			gunyah-shm-label = <0x03>;
+			peer-name = <0x04>;
+			shared-buffer = <0x6a3>;
+		};
+
+===== /reserved-memory trust_ui_vm/oem_vm/vm_comm 区域 (fdt.dts 行 605-627) =====
+		trust_ui_vm_region@f3800000 {
+			compatible = "shared-dma-pool";
+			reg = <0x00 0xf3800000 0x00 0x5000000>;
+			reusable;
+			alignment = <0x00 0x400000>;
+			phandle = <0x71>;
+		};
+
+		oem_vm_region@f8800000 {
+			no-map;
+			alignment = <0x00 0x400000>;
+			phandle = <0x6a2>;
+			reg = <0x00 0xf8800000 0x00 0x3800000>;
+		};
+
+		vm_comm_mem_region {
+			compatible = "shared-dma-pool";
+			alloc-ranges = <0x00 0x00 0x00 0xffffffff>;
+			reusable;
+			alignment = <0x00 0x400000>;
+			size = <0x00 0x800000>;
+			phandle = <0x72>;
+		};
+
+===== /reserved-memory/shm@fc000000 (fdt.dts 行 719-724) =====
+		shm@fc000000 {
+			no-map;
+			reg = <0x00 0xfc000000 0x00 0x400000>;
+			gunyah-label = <0x03>;
+			phandle = <0x6a3>;
+		};
+
+===== trust_ui_vm/oem_vm rings、virt_be、loader (fdt.dts 行 10395-10504) =====
+		trust_ui_vm_vblk0_ring {
+			size = <0x4000>;
+			gunyah-label = <0x11>;
+			phandle = <0x6c>;
+		};
+
+		trust_ui_vm_vblk1_ring {
+			size = <0x4000>;
+			gunyah-label = <0x10>;
+			phandle = <0x6d>;
+		};
+
+		trust_ui_vm_vsock_ring {
+			size = <0xc000>;
+			gunyah-label = <0x15>;
+			phandle = <0x6e>;
+		};
+
+		trust_ui_vm_swiotlb {
+			size = <0x400000>;
+			gunyah-label = <0x12>;
+			phandle = <0x6f>;
+		};
+
+		qcom,trust_ui_vm {
+			vm_name = "trustedvm";
+			shared-buffers-size = "", "A@";
+			shared-buffers = <0x6c 0x6d 0x6e 0x6f>;
+			phandle = <0x70>;
+		};
+
+		trust_ui_vm_virt_be0@11 {
+			qcom,vm = <0x70>;
+			qcom,label = <0x11>;
+			phandle = <0x73>;
+		};
+
+		trust_ui_vm_virt_be1@10 {
+			qcom,vm = <0x70>;
+			qcom,label = <0x10>;
+			phandle = <0x74>;
+		};
+
+		trust_ui_vm_virt_be2@15 {
+			qcom,vm = <0x70>;
+			qcom,label = <0x15>;
+			phandle = <0x75>;
+		};
+
+		gh-rm-booster {
+			compatible = "qcom,gh-rm-booster";
+			qcom,rm-vmid = <0xff>;
+			qcom,rm-affinity-default = <0x00>;
+		};
+
+		gh-secure-vm-loader@0 {
+			compatible = "qcom,gh-secure-vm-loader";
+			qcom,pas-id = <0x1c>;
+			qcom,vmid = <0x2d>;
+			qcom,firmware-name = "trustedvm";
+			qcom,keep-running;
+			memory-region = <0x71 0x72>;
+			virtio-backends = <0x73 0x74 0x75>;
+		};
+
+		oem_vm_vblk0_ring {
+			size = <0x4000>;
+			gunyah-label = <0x16>;
+			phandle = <0x76>;
+		};
+
+		oem_vm_vblk1_ring {
+			size = <0x4000>;
+			gunyah-label = <0x13>;
+			phandle = <0x77>;
+		};
+
+		oem_vm_swiotlb {
+			size = <0x100000>;
+			gunyah-label = <0x14>;
+			phandle = <0x78>;
+		};
+
+		qcom,oem_vm {
+			vm_name = "oemvm";
+			shared-buffers-size = <0x108000>;
+			shared-buffers = <0x76 0x77 0x78>;
+			phandle = <0x79>;
+		};
+
+		oem_vm_virt_be0@16 {
+			qcom,vm = <0x79>;
+			qcom,label = <0x16>;
+			phandle = <0x447>;
+		};
+
+		oem_vm_virt_be1@13 {
+			qcom,vm = <0x79>;
+			qcom,label = <0x13>;
+			phandle = <0x448>;
+		};
+
+		gh-secure-vm-loader@1 {
+			compatible = "qcom,gh-secure-vm-loader";
+			qcom,pas-id = <0x22>;
+			qcom,vmid = <0x31>;
+			qcom,firmware-name = "oemvm";
+			qcom,keep-running;
+			memory-region = <0x6a2 0x72>;
+		};

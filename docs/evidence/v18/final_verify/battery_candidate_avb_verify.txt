@@ -1,0 +1,3 @@
+Verifying image /tmp/phase2c_v18_final_verify/avb_battery_candidate/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v18_final_verify/avb_battery_candidate/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v18_final_verify/avb_battery_candidate/vendor_boot.img for image of 11489280 bytes

@@ -1,0 +1,30 @@
+SOURCE: System.map =/home/kokomi/kernel_work/android17-6.18/bazel-bin/common/kernel_aarch64/System.map
+kernel: 6.18.39-android17-6-maybe-dirty-4k (LTO build)
+
+symbol presence in System.map:
+ffs_epfile_io                ABSENT
+ffs_data_opened              ABSENT
+functionfs_bind              ABSENT
+ffs_closed                   ABSENT
+ffs_ep0_read                 PRESENT
+ffs_ep0_write                PRESENT
+ffs_epfile_open              PRESENT
+ffs_aio_cancel               PRESENT
+ffs_user_copy_worker         PRESENT
+ffs_epfile_read_iter         PRESENT
+ffs_epfile_write_iter        PRESENT
+ffs_func_bind                PRESENT
+ffs_func_set_alt             PRESENT
+
+dmesg (v18 boot 22:24):
+[    0.514409] register_kretprobe failed at ffs_epfile_io, returned -2
+[    0.515859] register_kretprobe failed at ffs_data_opened, returned -2
+[    0.516144] register_kretprobe failed at functionfs_bind, returned -2
+[    0.517344] register_kretprobe failed at ffs_closed, returned -2
+
+source: soc-repo/drivers/usb/gadget/function/f_fs_ipc_log.c kretprobe_init():
+  for (i = 0; i < ARRAY_SIZE(ffsprobes); i++) {
+      ret = register_kretprobe(&ffsprobes[i]);
+      if (ret) pr_err("register_kretprobe failed at %s, returned %d\n", ffsprobes[i].kp.symbol_name, ret);
+  }
+  (module is read-only ipc_log_string() logging via kretprobes; no f_fs data path modification)

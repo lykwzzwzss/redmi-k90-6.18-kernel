@@ -1,0 +1,2 @@
+v17_modules=188 v18_baseline_modules=190 added=qcom-pon.ko,reboot-mode.ko removed=0 changed=0
+original_188_ko_byte_identical=PASS

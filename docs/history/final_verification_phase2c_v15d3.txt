@@ -1,0 +1,257 @@
+Phase 2C-v15d3 Cesta-failure-snapshot diagnostic final verification
+offline only: no device connection, no adb, no fastboot, no flashing
+
+## 0. display-only build and v15D2 source delta
+Phase 2C-v15d3 display target incremental build record
+
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required flags):
+
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 \
+  --//build/kernel/kleaf:allow_ddk_unsafe_headers \
+  --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group \
+  //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+
+Target: //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+Output: bazel-bin/vendor/qcom/opensource/display-drivers/sun_perf_display_drivers/msm_drm.ko
+
+Result: BUILD_RC=0; Build completed successfully; elapsed 79.038s; 3 total actions (1299 action cache hit, 1 internal, 2 linux-sandbox).
+Build log: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v15d3_build.log
+New msm_drm.ko: sha256 904a2cfe5958c9dfd85ca50565effde85ad26eff2a3ca23caa4b506e082a5c43; size 4182848 bytes; Build ID 0bfe3f90ebb0c0549f3e7ad19b93be0f3b0fed62.
+qcom_va_minidump.ko (unchanged): sha256 a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f.
+patching file vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
+PATCH_APPLY_TO_V15D2=PASS
+SOURCE_CHANGE_SCOPE=only vendor/qcom/opensource/display-drivers/msm/sde_cesta.c; 1 file, 3 hunks
+SNAPSHOT_ADDED_NO_WRITE_CALLS=yes; helper uses dss_reg_r only
+CONTROL_FLOW_TIMEOUT_PANIC_POLICY=UNCHANGED; existing 10x50us trial and return paths preserved
+PATCH_SHA256=3a8f93e9c010e26df0e6134ecd4c1ec76ebd62349c3b5f8c9ad9f4ebcf4e5bc6
+
+## 1. v15D3 snapshot code, exact output string and register reads
+    36	/* v15d3 diagnostic: read-only Cesta failure-snapshot register offsets. */
+    37	#define SDE_CESTA_SNAP_RSCC_SEQ_PWR_CTRL_STATUS	0x2d0
+    38	#define SDE_CESTA_SNAP_RSCC_PWR_CTRL		0x24
+    39	#define SDE_CESTA_SNAP_SCC_CTRL			0x0
+    40	#define SDE_CESTA_SNAP_SCC_OVERRIDE_CTRL	0x4
+    41	#define SDE_CESTA_SNAP_SCC_CLK_GATE_SEL		0x8
+    42	#define SDE_CESTA_SNAP_SCC_HW_STATE_READBACK	0x10
+    43	#define SDE_CESTA_SNAP_SCC_DEBUG_FLUSH_MISSED	0x20
+    44	#define SDE_CESTA_SNAP_DISP_CC_MISC_CMD		0x0
+    45	
+    46	struct sde_cesta_fail_snapshot {
+    47		u32 rscc_status;
+    48		u32 pwr_event;
+    49		u32 scc_ctrl;
+    50		u32 scc_override;
+    51		u32 scc_clk_gate;
+    52		u32 scc_hw_state;
+    53		u32 scc_flush_missed;
+    54		u32 disp_cc_misc;
+    55	};
+   923	/* v15d3 diagnostic: read-only snapshot; no register writes, no control flow. */
+   924	static void _sde_cesta_read_fail_snapshot(struct sde_cesta *cesta,
+   925			struct sde_cesta_fail_snapshot *snap)
+   926	{
+   927		snap->rscc_status = dss_reg_r(&cesta->rscc_io,
+   928				SDE_CESTA_SNAP_RSCC_SEQ_PWR_CTRL_STATUS, cesta->debug_mode);
+   929		snap->pwr_event = dss_reg_r(&cesta->wrapper_io,
+   930				SDE_CESTA_SNAP_RSCC_PWR_CTRL, cesta->debug_mode);
+   931		if (cesta->scc_count) {
+   932			snap->scc_ctrl = dss_reg_r(&cesta->scc_io[0],
+   933					SDE_CESTA_SNAP_SCC_CTRL, cesta->debug_mode);
+   934			snap->scc_override = dss_reg_r(&cesta->scc_io[0],
+   935					SDE_CESTA_SNAP_SCC_OVERRIDE_CTRL, cesta->debug_mode);
+   936			snap->scc_clk_gate = dss_reg_r(&cesta->scc_io[0],
+   937					SDE_CESTA_SNAP_SCC_CLK_GATE_SEL, cesta->debug_mode);
+   938			snap->scc_hw_state = dss_reg_r(&cesta->scc_io[0],
+   939					SDE_CESTA_SNAP_SCC_HW_STATE_READBACK, cesta->debug_mode);
+   940			snap->scc_flush_missed = dss_reg_r(&cesta->scc_io[0],
+   941					SDE_CESTA_SNAP_SCC_DEBUG_FLUSH_MISSED, cesta->debug_mode);
+   942		}
+   943		snap->disp_cc_misc = dss_reg_r(&cesta->disp_cc_io,
+   944				SDE_CESTA_SNAP_DISP_CC_MISC_CMD, cesta->debug_mode);
+   945	}
+   994		sde_power_mmrm_reserve(phandle);
+   995		_sde_cesta_read_fail_snapshot(cesta, &snap_pre);
+   996		clk_ret = msm_dss_enable_clk(mp->clk_config, mp->num_clk, false);
+   997		_sde_cesta_read_fail_snapshot(cesta, &snap_post);
+   998	
+   999		ret = _sde_cesta_check_mode2_entry_status(cesta_index);
+  1000		if (ret) {
+  1001			SDE_ERROR_CESTA("mode2 entry failed ret:%d\n", ret);
+  1002			_sde_cesta_read_fail_snapshot(cesta, &snap_fail);
+  1003			SDE_ERROR_CESTA("SDE_DIAG cesta_fail_snapshot: checkpoint=pre_clk rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x checkpoint=post_clk rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x checkpoint=post_check rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x clk_ret=%d\n",
+  1004				snap_pre.rscc_status, snap_pre.pwr_event, snap_pre.scc_ctrl,
+  1005				snap_pre.scc_override, snap_pre.scc_clk_gate, snap_pre.scc_hw_state,
+  1006				snap_pre.scc_flush_missed, snap_pre.disp_cc_misc,
+  1007				snap_post.rscc_status, snap_post.pwr_event, snap_post.scc_ctrl,
+  1008				snap_post.scc_override, snap_post.scc_clk_gate, snap_post.scc_hw_state,
+  1009				snap_post.scc_flush_missed, snap_post.disp_cc_misc,
+  1010				snap_fail.rscc_status, snap_fail.pwr_event, snap_fail.scc_ctrl,
+  1011				snap_fail.scc_override, snap_fail.scc_clk_gate, snap_fail.scc_hw_state,
+  1012				snap_fail.scc_flush_missed, snap_fail.disp_cc_misc, clk_ret);
+  1013			SDE_EVT32(snap_pre.rscc_status, snap_post.rscc_status,
+  1014				snap_fail.rscc_status, snap_pre.pwr_event, snap_post.pwr_event,
+  1015				snap_fail.pwr_event, snap_pre.scc_ctrl, snap_post.scc_ctrl,
+  1016				snap_fail.scc_ctrl, snap_fail.scc_hw_state,
+  1017				snap_fail.scc_flush_missed, clk_ret);
+  1018			return ret;
+REGISTERS_READ (base from Cesta DT, offsets from sde_cesta_hw.c:15-29):
+  sde_rsc_rscc base 0xaf20000 + 0x2d0 RSCC_SEQ_PWR_CTRL_STATUS
+  sde_rsc_wrapper base 0xaf30000 + 0x24 RSCC_PWR_CTRL (pwr_event)
+  scc_0 base 0xaf31000 + 0x0 SCC_CTRL, +0x4 SCC_OVERRIDE_CTRL, +0x8 SCC_CLK_GATE_SEL,
+       +0x10 SCC_HW_STATE_READBACK, +0x20 SCC_DEBUG_FLUSH_MISSED
+  disp_cc base 0xaf0f000 + 0x0 DISP_CC_MISC_CMD (not the GDSC register)
+READ_FUNCTION=dss_reg_r; CALL_SITE=_sde_cesta_read_fail_snapshot (sde_cesta.c:924)
+SNAPSHOT_PRINT_PREFIX= SDE_DIAG cesta_fail_snapshot:
+SNAPSHOT_CHECKPOINTS=pre_clk, post_clk, post_check; clk_ret recorded from msm_dss_enable_clk(false)
+SNAPSHOT_OUTPUT_ONLY_ON_MODE2_FAILURE=yes; one SDE_EVT32 with 12 values also emitted only on failure
+CLOCK_ENABLE_COUNT=unavailable; no clock framework/export changes; SCC_CLK_GATE_SEL/DISP_CC_MISC are recorded but are not Cesta branch/core/xo enable counts
+GDSC_HARDWARE_STATUS=not_read; Cesta disp_cc mapping is 0xaf0f000 length 0x10; dispcc GDSC 0x9000 is outside it and no safe existing accessor was used
+SNAPSHOT_TIMING=pre_clk before the clock call; post_clk after it; post_check after the existing mode2 check failure path and before return
+
+## 2. new msm_drm module strings, symbols and qcom_va preservation
+3[sde_cesta:%s:%d]: [sde error cesta]SDE_DIAG cesta_fail_snapshot: checkpoint=pre_clk rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x checkpoint=post_clk rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x checkpoint=post_check rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x clk_ret=%d
+QCOM_VA_UNCHANGED=PASS (a0d8ec35...; display enable print present)
+
+## 3. deliverable image, size, hash and AVB verification
+V15D3_AVB_PREFIX_EQUALS_PURE=PASS
+Footer version:           1.0
+Image size:               100663296 bytes
+Original image size:      11399168 bytes
+VBMeta offset:            11399168
+VBMeta size:              640 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          384 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            11399168 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  56cfafda2dd84004fb2118ae116736ad3e2aa816b4ee72de045be2bd237df0fc
+      Digest:                2ecf86e866572f09343465525065f43b698cc442f6f4d21581727fff2ebfcf60
+      Flags:                 0
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+Verifying image /tmp/phase2c_v15d3_final_verify/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v15d3_final_verify/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v15d3_final_verify/avb_verify/vendor_boot.img for image of 11399168 bytes
+V15D3_AVB_VERIFY=PASS
+
+## 4. historical images and v15D2 evidence preservation
+vendor_boot_618_allinone_avb.img: OK
+vendor_boot_618_allinone_capture_avb.img: OK
+vendor_boot_618_phase2b_avb.img: OK
+vendor_boot_618_phase2b_capture_avb.img: OK
+vendor_boot_618_phase2c_avb.img: OK
+vendor_boot_618_phase2c_capture_avb.img: OK
+vendor_boot_618_phase2c_v10_avb.img: OK
+vendor_boot_618_phase2c_v10_capture_avb.img: OK
+vendor_boot_618_phase2c_v11_avb.img: OK
+vendor_boot_618_phase2c_v11_capture_avb.img: OK
+vendor_boot_618_phase2c_v12_avb.img: OK
+vendor_boot_618_phase2c_v12_capture_avb.img: OK
+vendor_boot_618_phase2c_v12_live_avb.img: OK
+vendor_boot_618_phase2c_v13_avb.img: OK
+vendor_boot_618_phase2c_v14_avb.img: OK
+vendor_boot_618_phase2c_v15d2_avb.img: OK
+vendor_boot_618_phase2c_v15d_avb.img: OK
+vendor_boot_618_phase2c_v2_avb.img: OK
+vendor_boot_618_phase2c_v2_capture_avb.img: OK
+vendor_boot_618_phase2c_v3_avb.img: OK
+vendor_boot_618_phase2c_v3_capture_avb.img: OK
+vendor_boot_618_phase2c_v4_avb.img: OK
+vendor_boot_618_phase2c_v4_capture_avb.img: OK
+vendor_boot_618_phase2c_v5_avb.img: OK
+vendor_boot_618_phase2c_v5_capture_avb.img: OK
+vendor_boot_618_phase2c_v6_avb.img: OK
+vendor_boot_618_phase2c_v6_capture_avb.img: OK
+vendor_boot_618_phase2c_v7_avb.img: OK
+vendor_boot_618_phase2c_v7_capture_avb.img: OK
+vendor_boot_618_phase2c_v8_avb.img: OK
+vendor_boot_618_phase2c_v8_capture_avb.img: OK
+vendor_boot_618_phase2c_v9_avb.img: OK
+vendor_boot_618_phase2c_v9_capture_avb.img: OK
+vendor_boot_618_usb_only_avb.img: OK
+vendor_dlkm_618_v7.img: OK
+phase2c_v13/vendor_boot_618_phase2c_v13.img: OK
+phase2c_v14/vendor_boot_618_phase2c_v14.img: OK
+phase2c_v15d/vendor_boot_618_phase2c_v15d.img: OK
+phase2c_v15d2/vendor_boot_618_phase2c_v15d2.img: OK
+HISTORICAL_IMAGES_39_AND_V15D2_EVIDENCE_PRESERVED=PASS
+
+## 5. DTB / fstab / bootconfig and image contents
+DTB_FSTAB_BOOTCONFIG=PASS
+
+## 6. module delta v15D2 -> v15D3 and preservation checks
+ramdisk_files=194
+changed_files=1
+changed=lib/modules/msm_drm.ko
+old_msm_drm_sha256=82df64389c3d05831e98110f36ffc432193de0ed0454d9d0f50fb76e44906ee6
+new_msm_drm_sha256=904a2cfe5958c9dfd85ca50565effde85ad26eff2a3ca23caa4b506e082a5c43
+qcom_va_sha256=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+qcom_va_unchanged=PASS
+module_count=187
+modules_load_lines=187
+modules_metadata_unchanged=PASS
+modules_load_order_minidump_before_qcom_va_before_msm_drm=PASS
+MODULE_DELTA_V15D2_TO_V15D3=PASS
+new_fops_offset=0x59c48 new_fop_flags=0x20 new_bit5=1
+old_fops_offset=0x59a70 old_fop_flags=0x20 old_bit5=1
+MSM_DRM_FOP_UNSIGNED_OFFSET=PASS
+V13_FOP_V14_HAS_SMMU_MEM_BUF_PRESERVED=PASS; B_DIAGNOSTICS_PRESERVED=PASS
+SNAPSHOT_CODE_READONLY_AND_NO_CONTROL_FLOW_CHANGE=PASS
+
+## 7. module closure: standalone 187 and merged 190
+modules=187 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+modules=190 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 187 final_set_equals_payload=PASS msm=904a2cfe5958c9dfd85ca50565effde85ad26eff2a3ca23caa4b506e082a5c43
+merged total 190 final_set_equals_payload=PASS msm=904a2cfe5958c9dfd85ca50565effde85ad26eff2a3ca23caa4b506e082a5c43
+closure_187_190=PASS
+v15d2_total=187 v15d3_total=187 added=0 removed=0
+changed_module=msm_drm.ko
+v15d2_msm_drm_sha256=82df64389c3d05831e98110f36ffc432193de0ed0454d9d0f50fb76e44906ee6
+v15d3_msm_drm_sha256=904a2cfe5958c9dfd85ca50565effde85ad26eff2a3ca23caa4b506e082a5c43
+all_other_186_modules_identical=PASS
+CLOSURE_DELTA=PASS
+note: closure missing_meta_deps remains the known sched-walt entries as in v15D; unresolved/crc/vermagic/undef/duplicate are zero
+
+## 8. QEMU 6.18 smoke: v15D3 187-module image payload and modules.load
+[initramfs] Packed 187 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4891562 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v15d3/evidence/qemu_phase2c_v15d3_187.log
+Smoke completed : True
+Modules PASS    : 187
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+QEMU_MODULES_LOAD_EQUALS_V15D3_IMAGE_MODULES_LOAD=PASS
+QEMU_187_SMOKE=PASS (187 PASS / 0 FAIL / 0 Kernel findings; new msm_drm and qcom_va loaded)
+QEMU_SCOPE=offline synthetic module load smoke; no device display/Cesta execution
+
+## 9. v15D3 declaration and final artifacts
+V15D3_CHANGE=only sde_cesta.c read-only failure snapshot (macros/struct/helper + pre/post/post-check reads); msm_drm.ko rebuilt
+CONTROL_FLOW=unchanged; no timeout/panic/retry changes; 10x50us preserved; caller -EBUSY handling unchanged
+SNAPSHOT_OUTPUT=one SDE_DIAG line on mode2 failure plus one 12-value SDE_EVT32; no normal-path print
+GDSC_HARDWARE_STATUS=not_read; CLOCK_ENABLE_COUNT=unavailable; no new mappings or exported clock APIs
+QCOM_VA_UNCHANGED=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+NO_DEVICE_ACCESS=yes; no adb/fastboot/flashing; no device rawdump/kva capture
+KVA_CAPTURE=not_claimed; this image is for a future reviewed device run
+HISTORICAL_IMAGES=39 OK; v15D2 images/evidence/analysis preserved
+11c90f4261f1224828276472a94ada00f23782e28e196bc04afa0a3e01bd4786  out_phase2_boot/vendor_boot_618_phase2c_v15d3_avb.img
+7c71645a8cfc657a31de0a3f74d18df963ffbb779cc76713560009b491f66c42  out_phase2_boot/phase2c_v15d3/vendor_boot_618_phase2c_v15d3.img
+904a2cfe5958c9dfd85ca50565effde85ad26eff2a3ca23caa4b506e082a5c43  out_phase2_boot/phase2c_v15d3/evidence/msm_drm.ko
+a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f  out_phase2_boot/phase2c_v15d3/evidence/qcom_va_minidump.ko
+3a8f93e9c010e26df0e6134ecd4c1ec76ebd62349c3b5f8c9ad9f4ebcf4e5bc6  phase2c_v15d3_delta_from_v15d2.patch
+01f2a2be1959bc613ad8a627a53485c1293e5d77fdd75de7a72dd7975368bdea  out_phase2_boot/phase2c_v15d3/evidence/build_command_v15d3.txt
+9f1ff7fa204752f39fb87603831e6ae59e5a88f06fc6073bd0007c4306a238ef  out_phase2_boot/phase2c_v15d3/evidence/phase2c_v15d3_validation.txt
+
+FINAL_VERIFICATION_V15D3=PASS

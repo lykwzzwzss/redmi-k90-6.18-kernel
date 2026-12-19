@@ -1,0 +1,98 @@
+--- a/vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
+@@ -10,6 +10,7 @@
+ #include <linux/pm_domain.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/delay.h>
++#include <linux/io.h>
+ #include <soc/qcom/crm.h>
+ 
+ #include "sde_cesta.h"
+@@ -43,6 +44,12 @@
+ #define SDE_CESTA_SNAP_SCC_DEBUG_FLUSH_MISSED	0x20
+ #define SDE_CESTA_SNAP_DISP_CC_MISC_CMD		0x0
+ 
++/* v15d4 diagnostic: read-only dispcc GDSC page mapping and offsets. */
++#define SDE_CESTA_DISP_CC_GDSC_BASE	0xAF09000
++#define SDE_CESTA_DISP_CC_GDSC_LEN	0x1000
++#define SDE_CESTA_SNAP_DISP_CC_GDSCR		0x0
++#define SDE_CESTA_SNAP_DISP_CC_CFG_GDSCR	0x4
++
+ struct sde_cesta_fail_snapshot {
+ 	u32 rscc_status;
+ 	u32 pwr_event;
+@@ -52,6 +59,9 @@
+ 	u32 scc_hw_state;
+ 	u32 scc_flush_missed;
+ 	u32 disp_cc_misc;
++	u32 gdscr;
++	u32 gdsc_cfg;
++	bool gdsc_valid;
+ };
+ 
+ static struct sde_cesta *cesta_list[MAX_CESTA_COUNT] = {NULL, };
+@@ -942,6 +952,14 @@
+ 	}
+ 	snap->disp_cc_misc = dss_reg_r(&cesta->disp_cc_io,
+ 			SDE_CESTA_SNAP_DISP_CC_MISC_CMD, cesta->debug_mode);
++	if (cesta->gdsc_io.base) {
++		snap->gdscr = dss_reg_r(&cesta->gdsc_io,
++				SDE_CESTA_SNAP_DISP_CC_GDSCR, cesta->debug_mode);
++		snap->gdsc_cfg = dss_reg_r(&cesta->gdsc_io,
++				SDE_CESTA_SNAP_DISP_CC_CFG_GDSCR,
++				cesta->debug_mode);
++		snap->gdsc_valid = true;
++	}
+ }
+ 
+ int sde_cesta_resource_disable(u32 cesta_index)
+@@ -1010,6 +1028,10 @@
+ 			snap_fail.rscc_status, snap_fail.pwr_event, snap_fail.scc_ctrl,
+ 			snap_fail.scc_override, snap_fail.scc_clk_gate, snap_fail.scc_hw_state,
+ 			snap_fail.scc_flush_missed, snap_fail.disp_cc_misc, clk_ret);
++		SDE_ERROR_CESTA("SDE_DIAG cesta_gdsc_snapshot: checkpoint=pre_clk gdscr=0x%x gdsc_cfg=0x%x gdsc_ok=%d checkpoint=post_clk gdscr=0x%x gdsc_cfg=0x%x gdsc_ok=%d checkpoint=post_check gdscr=0x%x gdsc_cfg=0x%x gdsc_ok=%d\n",
++			snap_pre.gdscr, snap_pre.gdsc_cfg, snap_pre.gdsc_valid,
++			snap_post.gdscr, snap_post.gdsc_cfg, snap_post.gdsc_valid,
++			snap_fail.gdscr, snap_fail.gdsc_cfg, snap_fail.gdsc_valid);
+ 		SDE_EVT32(snap_pre.rscc_status, snap_post.rscc_status,
+ 			snap_fail.rscc_status, snap_pre.pwr_event, snap_post.pwr_event,
+ 			snap_fail.pwr_event, snap_pre.scc_ctrl, snap_post.scc_ctrl,
+@@ -1338,6 +1360,20 @@
+ 		goto fail;
+ 	}
+ 
++	/*
++	 * v15d4 diagnostic: read-only GDSC page for the failure snapshot.
++	 * devm_ioremap is devres-managed and is released automatically on
++	 * remove and probe failure. Mapping failure is non-fatal so the
++	 * existing Cesta power/clk path is unaffected.
++	 */
++	cesta->gdsc_io.base = devm_ioremap(dev, SDE_CESTA_DISP_CC_GDSC_BASE,
++			SDE_CESTA_DISP_CC_GDSC_LEN);
++	if (cesta->gdsc_io.base) {
++		cesta->gdsc_io.len = SDE_CESTA_DISP_CC_GDSC_LEN;
++	} else {
++		SDE_ERROR_CESTA("dispcc gdsc io mapping failed; diagnostic disabled\n");
++	}
++
+ 	cesta->scc_count = 0;
+ 	for (i = 0; i < MAX_SCC_BLOCK; i++) {
+ 		char blk_name[32];
+--- a/vendor/qcom/opensource/display-drivers/msm/sde_cesta.h
++++ b/vendor/qcom/opensource/display-drivers/msm/sde_cesta.h
+@@ -207,6 +207,7 @@
+  * @rscc_io: sde rscc io data mapping
+  * @wrapper_io: wrapper io data mapping
+  * @disp_cc_io: dispcc io data mapping
++ * @gdsc_io: dispcc GDSC io data mapping (v15d4 diagnostic)
+  * @client_list: link list maintaing all the clients
+  * @hw_ops: sde ceseta hardware operations
+  * @sw_fs_enabled: track MDSS GDSC sw vote during probe
+@@ -235,6 +236,7 @@
+ 	struct dss_io_data wrapper_io;
+ 	struct dss_io_data sde_crm_io;
+ 	struct dss_io_data disp_cc_io;
++	struct dss_io_data gdsc_io;
+ 
+ 	struct list_head client_list;
+ 	struct mutex client_lock;

@@ -1,0 +1,11 @@
+label=baseline
+expected_kos=190
+qemu_rc=0
+parse_rc=0
+image_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+initrd_sha256=2d5c4e852506933cc5df3bfd8fde591135faf628d5dcca78a98d5906abc119c7
+log_sha256=120f2bbcb62d4b557143983a1464451f4618ec434134255bfaf666240d304c22
+ksu_builtin_boot_log=PASS
+proc_modules_qcom_pon=present
+proc_modules_reboot_mode=present
+QEMU_V18_SMOKE=PASS

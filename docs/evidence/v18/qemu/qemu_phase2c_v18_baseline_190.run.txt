@@ -1,0 +1,14 @@
+[v18] label=baseline expected_kos=190
+[v18] image=/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/common/kernel_aarch64/Image
+[v18] image_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+[v18] ramdisk=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/ramdisk_baseline
+[v18] load=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/ramdisk_baseline/lib/modules/modules.load
+[initramfs] Packed 190 .ko files -> /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/qemu/initramfs_phase2c_v18_baseline_190.cpio.gz (4933376 bytes)
+[v18] initrd=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/qemu/initramfs_phase2c_v18_baseline_190.cpio.gz initrd_sha256=2d5c4e852506933cc5df3bfd8fde591135faf628d5dcca78a98d5906abc119c7
+[v18] Launching QEMU, timeout=120s
+[v18] qemu_rc=0
+Smoke completed : True
+Modules PASS    : 190
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS

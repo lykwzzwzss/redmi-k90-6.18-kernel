@@ -1,0 +1,123 @@
+GMU 18080050 / ResMgrCalibrateDcvsLvl 根因说明
+Phase 2C-v10，2026-12-16
+项目目录：/home/kokomi/projects/k90kernel
+6.18 构建树：/home/kokomi/kernel_work/android17-6.18
+
+范围声明：本阶段全程离线。没有连接设备，没有运行 adb/fastboot，没有刷机。v10 只完成离线构建、打包、闭包、AVB 和 QEMU smoke，尚未实机验证。
+
+结论
+----
+v9 缺少原厂 vendor_dlkm 正常提供的 debugcc-sun.ko 和 qti-ocp-notifier.ko。DT 中两个 consumer 节点 soc:qcom,cc-debug 和 soc:regulator-ocp-notifier 因此没有 driver 绑定，导致 gpucc、gx_clkctl 以及全部相关 rpmh regulator 的 sync_state 一直 pending。sync_state 不完成，pre-sync_state 的 regulator proxy consumer 和 clock VDD 最高档代理票就不会释放，GFX/GMXC 等电源轨被固定在高档位。GMU 随后在不会下降的 rail 上执行 CLX DCVS 校准，报 ResMgrCalibrateDcvsLvl，第一次 HFI_H2F_MSG_GX_BW_PERF_VOTE 超时。
+
+CLX 是触发条件，缺驱动导致的 sync_state 阻塞才是根因。v9 的 dmesg 已经直接记录了 pending 行；此前只把它当作背景信息，是 v9 分析的遗漏。
+
+一、v9 的失败签名与首次时间
+----------------------------
+日志：out_phase2_boot/phase2c_v9/dmesg_phase2c_v9_95s.log
+
+首次失败时间：
+[   62.669208] adreno-gen8-gmu 3d37000.qcom,gmu: HFI Error Received: 115 1232 ResMgrCalibrateD
+[   63.678210] adreno-gen8-gmu 3d37000.qcom,gmu: Ack timeout for id:30 sequence=25 ticks=0x4e70d53e/0x4f98b01d
+[   63.690618] adreno-gen8-gmu 3d37000.qcom,gmu: Failed to set GPU perf idx 2, bw idx 4294902015
+[   63.691276] adreno-gen8-gmu 3d37000.qcom,gmu: Suspended GMU
+
+说明：
+- 62.669208s 是第一条 HFI Error；80.165788s 是后续重复失败中的一条，不是首次。
+- 驱动日志里的 ResMgrCalibrateD 是定长消息被截断后的文本；完整名称为 ResMgrCalibrateDcvsLvl，错误码 115，固件行号 1232。
+- 4294902015 = 0xFFFF00FF = INVALID_BW_VOTE；它是无效总线投票标记，不是实际 bus level。
+- id:30 的 Ack timeout 是第一条 GX_BW_PERF_VOTE 之后的超时；sequence=25 是 v9 的首个超时序列。
+
+二、v9 缺失的模块及 stock 对照
+-------------------------------
+v9 normal 模块目录：out_phase2_boot/phase2c_v9/normal/work/ramdisk/lib/modules/
+v9 capture 模块目录：out_phase2_boot/phase2c_v9/capture/work/ramdisk/lib/modules/
+- 两个目录中都没有 debugcc-sun.ko 和 qti-ocp-notifier.ko；v9 modules.load 中也没有这两个名字。
+
+stock 6.6：
+- k90_annibale_dump/modules/vendor_dlkm/debugcc-sun.ko，文件存在。
+- k90_annibale_dump/modules/vendor_dlkm/qti-ocp-notifier.ko，文件存在。
+- k90_annibale_dump/modules/vendor_dlkm/modules.load：第 14 行 debugcc-sun.ko，第 76 行 qti-ocp-notifier.ko。
+- k90_annibale_dump/modules/vendor_boot/lib/modules/modules.dep：第 30 行 qti-ocp-notifier，第 127 行 debugcc-sun。
+- stock dmesg：
+  [    1.884321] sun-debugcc soc:qcom,cc-debug: Registered debug measure clocks
+  [    2.017876] BOOTTIME: 2017.876360:initcall: init_module [qti_ocp_notifier] 84.953437ms
+  [    2.911317] gpu_cc-sun 3d90000.clock-controller: sync_state
+- stock dmesg 中 sync_state() pending 的出现次数为 0。
+
+stock DT 同时存在两个节点：
+- k90_annibale_dump/info/fdt.dts: 10093 qcom,cc-debug，compatible = qcom,sun-debugcc；其 clocks 列表使用 gcc、gpucc、gxclkctl 等。
+- k90_annibale_dump/info/fdt.dts: 33506 regulator-ocp-notifier，compatible = qcom,regulator-ocp-notifier；其 periph-*-supply 指向大量 regulator。
+v9 和 v10 都使用 stock DTB，因此节点存在；缺的是 driver。
+
+三、本地同步链证据
+-------------------
+v9 dmesg 在 12.766s 记录：
+[   12.766362] gx_clkctl-sun 3d68024.clock-controller: sync_state() pending due to soc:qcom,cc-debug
+[   12.766363] gpu_cc-sun 3d90000.clock-controller: sync_state() pending due to soc:qcom,cc-debug
+[   12.766517] qcom,rpmh-regulator 16500000.rsc:drv@2:rpmh-regulator-gfxlvl: sync_state() pending due to soc:regulator-ocp-notifier
+[   12.766519] qcom,rpmh-regulator 16500000.rsc:drv@2:rpmh-regulator-gmxclvl: sync_state() pending due to soc:regulator-ocp-notifier
+- 整个 v9 日志有 7 条 pending due to soc:qcom,cc-debug，45 条 pending due to soc:regulator-ocp-notifier。
+- 整个 v9 日志没有 gpu_cc-sun ...: sync_state 的完成行。
+
+本地代码路径：
+- soc-repo/drivers/regulator/rpmh-regulator.c:2111 在 probe 中调用 devm_regulator_proxy_consumer_register()；2294 行把 .sync_state 设为 regulator_proxy_consumer_sync_state。
+- soc-repo/drivers/regulator/proxy-consumer.c: 注册时按 qcom,proxy-consumer-enable 执行 regulator_enable()，按 qcom,proxy-consumer-voltage 执行 regulator_set_voltage()；sync_state() 才调用 regulator_proxy_consumer_unregister() 撤销。
+- stock DT 的 rpmh-regulator-gfxlvl 有 proxy-supply，且子节点带 qcom,proxy-consumer-enable 和 qcom,proxy-consumer-voltage = <0x40 0xffff>。
+- soc-repo/drivers/clk/qcom/vdd-class.c:310 clk_vdd_proxy_vote() 对 num_levels - 1 即最高档投票；328 行 clk_vdd_proxy_unvote() 撤销。
+- soc-repo/drivers/clk/qcom/common.c:556 qcom_cc_sync_state() 才调用 clk_vdd_proxy_unvote()。
+- soc-repo/drivers/clk/qcom/gpucc-sun.c:591 gpu_cc_sun_sync_state() 调用 qcom_cc_sync_state()。
+- common/drivers/pmdomain/qcom/rpmhpd.c:853 在 state_synced 之前把所有 vote clamp 到最高档；1087 行 sync_state 才置 state_synced。
+- gx_clkctl_sun_driver 源码中没有显式 .sync_state 回调；v9 日志里它的 pending 行仍说明其 provider 同步被 consumer 阻塞。
+
+因此，缺 driver 的直接后果是：
+1. qti-ocp-notifier 缺失 -> rpmh-regulator 的 sync_state 在 v9 观察窗口内一直未完成 -> gfxlvl/gmxclvl 等 proxy consumer 一直 enable/设压。
+2. debugcc-sun 缺失 -> gpucc/gx_clkctl 等 clock provider 的 sync_state 在 v9 观察窗口内一直未完成 -> gpucc 的 highest-level clock VDD 代理票不 unvote。
+3. 只要 rail 被固定在高档位，GMU 的 CLX DCVS 校准就不能按预期调整电压，最终以 ResMgrCalibrateDcvsLvl 退出。
+
+四、外部证据
+-------------
+- GitHub issue #1551：https://github.com/qualcomm-linux/kernel/issues/1551
+  标题：[Kaanapali] GPU hw init fails at boot on 7.4-rc3: GMU firmware rejects the first perf vote when CLX is enabled (ResMgrCalibrateDcvsLvl)
+  现象：启用 CLX 后，首次 HFI_H2F_MSG_GX_BW_PERF_VOTE 超时，GMU debug queue 报 ResMgrCalibrateDcvsLvl；稍后或重试可能成功。
+- Oleg Keri 的修复：pmdomain: qcom: rpmhpd: don't clamp gfx and gmxc before sync_state
+  https://lore.kernel.org/lkml/20261021080517.2161-1-okerixx@gmail.com/
+  镜像：https://lore-kernel.gnuweeb.org/lkml/20261021080517.2161-1-okerixx@gmail.com/
+- Oleg 的分析：gxclkctl probe 在 0.18s runtime resume/suspend GFX/GMXC，rpmhpd 到 2.8s 才 sync；期间 rail 停在最高档，GMU CLX 校准到第九级停止并报 ResMgrCalibrateDcvsLvl。把 gfx/gmxc 排除出 clamp 后，首次 GPU 初始化（含 CLX 表）成功。
+  https://lore-kernel.gnuweeb.org/lkml/179248663855.32151.9955864156939592299@gmail.com/
+- issue 评论指出该补丁在启用 CLX 时必须，并已在 qcom-next 7.4-rc4 合入。
+
+外证说明的是上游 RPMHPD 的 clamp 机制；本地 6.18 vendor 树的代理票/regulator proxy consumer 机制不同，但失败条件相同：sync_state 不完成时 rail 不会被释放。v10 没有移植 Oleg 补丁，也没有改 CLX 表；v10 是补回两个缺失 consumer driver，使本地同步链可以完成。
+
+五、v8/v9 旧结论的纠正
+---------------------
+- v8 的“AB vote 时序是根因”已被 v8 实机实验推翻：强制 gmu_ab=0 仍出现相同 ResMgrCalibrateDcvsLvl error 115 / line 1232。
+- v9 的“normal H2F_MSG_START 是根因”已被 v9 实机日志推翻：移除 normal start 后，首次 id:30 / sequence=25 仍出现相同错误，Ack timeout 和 Failed to set GPU perf 仍在。
+- v9 报告把 gpu_cc-sun sync_state 列为排除项，这是错误的；v9 dmesg 明确有 gpucc/gx_clkctl 的 sync_state() pending due to soc:qcom,cc-debug。sync_state 阻塞是本轮真正的线索。
+- v9 报告、补丁、镜像和日志未改动，作为历史记录保留；本说明和 PHASE2C_V10_REPORT.md 对上述结论负责。
+
+六、v10 修复和边界
+-------------------
+- 用 6.18 树构建 debugcc-sun.ko 和 qti-ocp-notifier.ko，参数：--host_jvm_args=-Xmx2g --lto=none --jobs=2。
+- 将两个模块加入 v10 vendor_boot ramdisk；放在 governor_msm_adreno_tz.ko 之前，保证在 msm_kgsl.ko 之前；补齐 modules.dep 和 modules.alias。
+- normal 187 模块、capture 188 模块；v9 是 185/186。
+- 没有修改 KGSL、CLX 表、AB、normal start；没有修改 v7 vendor_dlkm 三模块镜像。
+- v10 只完成离线验证；必须实机确认 debugcc-sun/qti-ocp-notifier 绑定后，sync_state 完成、HFI 错误消失。
+
+七、数据解码口径纠正
+---------------------
+- GMU 固件在 ResMgrCalibrateDcvsLvl 中通过 0xe580 读取 [0x18080040]/[0x18080044]/[0x18080050] 的 GX 状态字段；0x18080050 取低 12 位。
+- 这些字段的硬件归属是 RSCC RSC 调试块和 GMU AO 状态块；在 dump section 中 RSCC 的 +0x40/44/50 对应索引 0x14010/0x14011/0x14014，GMU AO 对应 0x20010/0x20011/0x20014。
+- GFX_PWR_CLK_STATUS=0 不能解读为 GX 未上电；按驱动语义，0 表示 GX ON。
+- 驱动依据：kgsl/adreno_gen8_gmu.c 定义 GX_GDSC_POWER_OFF=BIT(0)、GX_CLK_OFF=BIT(1)，is_on(val)=!(val & (GX_GDSC_POWER_OFF|GX_CLK_OFF))；值为 0 时两个 OFF 位都为 0，即 GX ON。
+- section size 包含 8 字节 header；有效数据区是 [off+8, off+size)，不是 [off, off+size)。
+- 4294902015 是 0xFFFF00FF，即 INVALID_BW_VOTE，不是实际总线档位。
+- 因此“0x18080040/44/50 恒读 0”不是 GX OFF 或硬件损坏的判据；真正确定的失败是 CLX 校准阶段的 ResMgrCalibrateDcvsLvl，驱动侧根因是缺模块造成 sync_state 阻塞。
+
+八、实机确认清单（后续人工执行，不在本阶段执行）
+------------------------------------------------
+1. 确认模块加载：/proc/modules 或 lsmod 中有 debugcc_sun、qti_ocp_notifier。
+2. 确认 debugcc probe：dmesg 中有 sun-debugcc soc:qcom,cc-debug: Registered debug measure clocks。
+3. 确认 qti-ocp-notifier probe：dmesg 中有 qti_ocp_notifier 的 init/probe 信息。
+4. 确认 sync_state 完成：gpu_cc-sun 3d90000.clock-controller: sync_state；gx_clkctl-sun 和 rpmh-regulator-gfxlvl/gmxclvl 不再 pending。
+5. 确认 GMU：不再出现 HFI Error Received ... ResMgrCalibrateD，Ack timeout for id:30，Failed to set GPU perf。
+6. 若仍失败，保存完整 dmesg、HFI Q0/rawdump 和 GMU 日志，优先检查 debugcc/qti 是否 probe/sync，再考虑 CLX 表版本或更底层电源时序；不要在没有新证据时回到 AB 或 normal-start 结论。

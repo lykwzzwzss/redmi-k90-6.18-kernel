@@ -1,0 +1,24 @@
+load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+ddk_headers(
+    name = "mm_drivers_headers",
+    hdrs = glob([
+        "config/*.h",
+        "hw_fence/include/*.h",
+        "msm_ext_display/include/*.h",
+        "sync_fence/include/*.h",
+        "sync_fence/include/uapi/sync_fence/*.h",
+    ]),
+    includes = [
+        "config",
+        "hw_fence/include",
+        "msm_ext_display/include",
+        "sync_fence/include",
+    ],
+)

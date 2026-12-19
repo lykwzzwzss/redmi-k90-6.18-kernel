@@ -1,0 +1,8 @@
+Phase 2C-v18 KernelSU built-in kernel build record
+
+Started: 2026-12-17T16:21:21+08:00
+Host: Linux localhost 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required low-memory flags):
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 --//build/kernel/kleaf:allow_ddk_unsafe_headers --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group //common:kernel_aarch64_dist 
+

@@ -1,0 +1,911 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 2 packages loaded
+Loading: 2 packages loaded
+    currently loading: common
+Analyzing: target //common:kernel_aarch64_dist (3 packages loaded)
+Analyzing: target //common:kernel_aarch64_dist (3 packages loaded, 0 targets configured)
+Analyzing: target //common:kernel_aarch64_dist (3 packages loaded, 0 targets configured)
+
+Analyzing: target //common:kernel_aarch64_dist (76 packages loaded, 12975 targets configured)
+
+Analyzing: target //common:kernel_aarch64_dist (84 packages loaded, 35705 targets configured)
+
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "kernel_aarch64_consolidate_dist_files",
+    srcs = ["kernel_aarch64_consolidate", "kernel_aarch64_consolidate_uapi_headers", "kernel_aarch64_consolidate_additional_artifacts", "kernel_aarch64_consolidate_ddk_artifacts", "kernel_aarch64_consolidate_modules", "kernel_aarch64_consolidate_modules_install", Label("//build/kernel:gki_certification_tools"), "build.config.constants", Label("//build/kernel:init_ddk_zip")],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "kernel_aarch64_consolidate_dist",
+    srcs = [":kernel_aarch64_consolidate_dist_files"],
+    destdir = "out/kernel_aarch64_consolidate/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_host_dist",
+    srcs = [":sun-tuivm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_dist_files",
+    srcs = [":sun-tuivm_debug-defconfig_modules_install", ":sun-tuivm_debug-defconfig_signed_modules", ":sun-tuivm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":sun-tuivm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_dist",
+    srcs = [":sun-tuivm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_um_dist",
+    srcs = [":sun-tuivm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_debug-defconfig_vm_dist_files",
+    srcs = ["sun-tuivm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_debug-defconfig_vm_dist",
+    srcs = [":sun-tuivm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_host_dist",
+    srcs = [":sun-tuivm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_dist_files",
+    srcs = [":sun-tuivm_defconfig_modules_install", ":sun-tuivm_defconfig_signed_modules", ":sun-tuivm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":sun-tuivm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_dist",
+    srcs = [":sun-tuivm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_um_dist",
+    srcs = [":sun-tuivm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-tuivm_defconfig_vm_dist_files",
+    srcs = ["sun-tuivm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-tuivm_defconfig_vm_dist",
+    srcs = [":sun-tuivm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_host_dist",
+    srcs = [":sun-oemvm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_dist_files",
+    srcs = [":sun-oemvm_debug-defconfig_modules_install", ":sun-oemvm_debug-defconfig_signed_modules", ":sun-oemvm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":sun-oemvm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_dist",
+    srcs = [":sun-oemvm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_um_dist",
+    srcs = [":sun-oemvm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_debug-defconfig_vm_dist_files",
+    srcs = ["sun-oemvm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_debug-defconfig_vm_dist",
+    srcs = [":sun-oemvm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_host_dist",
+    srcs = [":sun-oemvm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_dist_files",
+    srcs = [":sun-oemvm_defconfig_modules_install", ":sun-oemvm_defconfig_signed_modules", ":sun-oemvm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":sun-oemvm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_dist",
+    srcs = [":sun-oemvm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_um_dist",
+    srcs = [":sun-oemvm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-oemvm_defconfig_vm_dist_files",
+    srcs = ["sun-oemvm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-oemvm_defconfig_vm_dist",
+    srcs = [":sun-oemvm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-sun-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_debug-defconfig_dist_files",
+    srcs = ["sun-tuivm_debug-defconfig_vm_dist", "sun-oemvm_debug-defconfig_vm_dist", "sun-tuivm_debug-defconfig_dist", "sun-oemvm_debug-defconfig_dist", ":sun-tuivm_debug-defconfig_modules_install", ":sun-oemvm_debug-defconfig_modules_install", ":sun-tuivm_debug-defconfig_signed_modules", ":sun-oemvm_debug-defconfig_signed_modules", "sun-tuivm_debug-defconfig_merge_msm_uapi_headers", "sun-oemvm_debug-defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm_debug", ":signing_key", ":verity_key", ":sun-tuivm_debug-defconfig_dtb_build", ":sun-oemvm_debug-defconfig_dtb_build", ":sun-tuivm_debug-defconfig_vm_dtb_img", ":sun-oemvm_debug-defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_debug-defconfig_dist",
+    srcs = [":sun-vms_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_debug_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_debug-defconfig_host_dist",
+    srcs = [":sun-vms_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_debug_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_defconfig_dist_files",
+    srcs = ["sun-tuivm_defconfig_vm_dist", "sun-oemvm_defconfig_vm_dist", "sun-tuivm_defconfig_dist", "sun-oemvm_defconfig_dist", ":sun-tuivm_defconfig_modules_install", ":sun-oemvm_defconfig_modules_install", ":sun-tuivm_defconfig_signed_modules", ":sun-oemvm_defconfig_signed_modules", "sun-tuivm_defconfig_merge_msm_uapi_headers", "sun-oemvm_defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm", ":signing_key", ":verity_key", ":sun-tuivm_defconfig_dtb_build", ":sun-oemvm_defconfig_dtb_build", ":sun-tuivm_defconfig_vm_dtb_img", ":sun-oemvm_defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_defconfig_dist",
+    srcs = [":sun-vms_defconfig_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "sun-vms_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "sun-vms_defconfig_host_dist",
+    srcs = [":sun-vms_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-sun_vms_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_host_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_dist_files",
+    srcs = [":canoe-tuivm_debug-defconfig_modules_install", ":canoe-tuivm_debug-defconfig_signed_modules", ":canoe-tuivm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":canoe-tuivm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_um_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_debug-defconfig_vm_dist_files",
+    srcs = ["canoe-tuivm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_debug-defconfig_vm_dist",
+    srcs = [":canoe-tuivm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_host_dist",
+    srcs = [":canoe-tuivm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_dist_files",
+    srcs = [":canoe-tuivm_defconfig_modules_install", ":canoe-tuivm_defconfig_signed_modules", ":canoe-tuivm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":canoe-tuivm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_dist",
+    srcs = [":canoe-tuivm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_um_dist",
+    srcs = [":canoe-tuivm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-tuivm_defconfig_vm_dist_files",
+    srcs = ["canoe-tuivm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-tuivm_defconfig_vm_dist",
+    srcs = [":canoe-tuivm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-tuivm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_host_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_dist_files",
+    srcs = [":canoe-oemvm_debug-defconfig_modules_install", ":canoe-oemvm_debug-defconfig_signed_modules", ":canoe-oemvm_debug-defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm_debug", ":canoe-oemvm_debug-defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_um_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_debug-defconfig_vm_dist_files",
+    srcs = ["canoe-oemvm_debug-defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_debug-defconfig_vm_dist",
+    srcs = [":canoe-oemvm_debug-defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_debug-defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_host_dist",
+    srcs = [":canoe-oemvm_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_dist_files",
+    srcs = [":canoe-oemvm_defconfig_modules_install", ":canoe-oemvm_defconfig_signed_modules", ":canoe-oemvm_defconfig_merge_msm_uapi_headers", ":signing_key", ":verity_key", "//soc-repo:kernel_aarch64_qtvm", ":canoe-oemvm_defconfig_dtb_build/.config"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_dist",
+    srcs = [":canoe-oemvm_defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_um_dist",
+    srcs = [":canoe-oemvm_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-oemvm_defconfig_vm_dist_files",
+    srcs = ["canoe-oemvm_defconfig-dtb.img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-oemvm_defconfig_vm_dist",
+    srcs = [":canoe-oemvm_defconfig_vm_dist_files"],
+    destdir = "out/msm-kernel-canoe-oemvm_defconfig/dist",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_dist_files",
+    srcs = ["canoe-tuivm_debug-defconfig_vm_dist", "canoe-oemvm_debug-defconfig_vm_dist", "canoe-tuivm_debug-defconfig_dist", "canoe-oemvm_debug-defconfig_dist", ":canoe-tuivm_debug-defconfig_modules_install", ":canoe-oemvm_debug-defconfig_modules_install", ":canoe-tuivm_debug-defconfig_signed_modules", ":canoe-oemvm_debug-defconfig_signed_modules", "canoe-tuivm_debug-defconfig_merge_msm_uapi_headers", "canoe-oemvm_debug-defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm_debug", ":signing_key", ":verity_key", ":canoe-tuivm_debug-defconfig_dtb_build", ":canoe-oemvm_debug-defconfig_dtb_build", ":canoe-tuivm_debug-defconfig_vm_dtb_img", ":canoe-oemvm_debug-defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_dist",
+    srcs = [":canoe-vms_debug-defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_host_dist",
+    srcs = [":canoe-vms_debug-defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_um_dist",
+    srcs = [":canoe-vms_debug-defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_debug-defconfig_dtc_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_debug-defconfig_dtc_dist",
+    srcs = [":canoe-vms_debug-defconfig_dtc_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_debug_defconfig/host",
+)
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_dist_files",
+    srcs = ["canoe-tuivm_defconfig_vm_dist", "canoe-oemvm_defconfig_vm_dist", "canoe-tuivm_defconfig_dist", "canoe-oemvm_defconfig_dist", ":canoe-tuivm_defconfig_modules_install", ":canoe-oemvm_defconfig_modules_install", ":canoe-tuivm_defconfig_signed_modules", ":canoe-oemvm_defconfig_signed_modules", "canoe-tuivm_defconfig_merge_msm_uapi_headers", "canoe-oemvm_defconfig_merge_msm_uapi_headers", "kernel_aarch64_qtvm", ":signing_key", ":verity_key", ":canoe-tuivm_defconfig_dtb_build", ":canoe-oemvm_defconfig_dtb_build", ":canoe-tuivm_defconfig_vm_dtb_img", ":canoe-oemvm_defconfig_vm_dtb_img"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_dist",
+    srcs = [":canoe-vms_defconfig_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/dist",
+)
+The following attributes are not converted; read the API reference of rules_pkg for an alternative: ["mode_overrides"]
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir", "allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_host_dist_files",
+    srcs = [":gen-headers_install.sh", ":unifdef"],
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_host_dist",
+    srcs = [":canoe-vms_defconfig_host_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/host",
+)
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_um_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_um_dist",
+    srcs = [":canoe-vms_defconfig_um_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/dist",
+)
+The following attributes may not be supported by rules_pkg: ["allow_duplicate_filenames"]
+DEBUG: /home/kokomi/kernel_work/android17-6.18/build/bazel_common_rules/dist/dist.bzl:229:10: 
+WARNING: copy_to_dist_dir() is deprecated. Use pkg_install() instead.
+
+Suggested edit:
+
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+pkg_files(
+    name = "canoe-vms_defconfig_dtc_dist_files",
+    srcs = None,
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:private"],
+)
+pkg_install(
+    name = "canoe-vms_defconfig_dtc_dist",
+    srcs = [":canoe-vms_defconfig_dtc_dist_files"],
+    destdir = "out/msm-kernel-canoe_vms_defconfig/host",
+)
+The following attributes may not be supported by rules_pkg: ["wipe_dist_dir"]
+INFO: Analyzed target //common:kernel_aarch64_dist (84 packages loaded, 115867 targets configured).
+[1 / 1] no actions running
+[89 / 1,272] checking cached actions
+[656 / 1,386] [Prepa] Generating BUILD.bazel for all_headers_aarch64 //common:kernel_aarch64_ddk_headers_archive
+[887 / 1,386] checking cached actions
+[1,294 / 1,386] [Prepa] Archiving scripts/kconfig for ext module (trim) //common:kernel_aarch64
+[1,306 / 1,386] Archiving scripts/kconfig for ext module (trim) //common:kernel_aarch64; 1s linux-sandbox
+[1,365 / 1,386] Archiving scripts/kconfig for ext module (trim) //common:kernel_aarch64; 2s linux-sandbox ... (2 actions running)
+[1,366 / 1,386] Creating kernel config (trim) //common:kernel_aarch64_config; 5s linux-sandbox ... (2 actions, 1 running)
+[1,370 / 1,386] Creating kernel config (trim) //common:kernel_aarch64_config; 7s linux-sandbox
+[1,370 / 1,386] Creating kernel config (trim) //common:kernel_aarch64_config; 9s linux-sandbox ... (2 actions, 1 running)
+[1,370 / 1,386] Creating kernel config (trim) //common:kernel_aarch64_config; 10s linux-sandbox ... (2 actions running)
+[1,371 / 1,386] Creating kernel config (trim) //common:kernel_aarch64_config; 14s linux-sandbox
+[1,372 / 1,386] [Prepa] Copying .config //common:kernel_aarch64
+[1,373 / 1,386] Building UAPI kernel headers //common:kernel_aarch64_uapi_headers; 1s linux-sandbox
+[1,373 / 1,386] Building UAPI kernel headers //common:kernel_aarch64_uapi_headers; 2s linux-sandbox ... (2 actions running)
+[1,373 / 1,386] Building UAPI kernel headers //common:kernel_aarch64_uapi_headers; 12s linux-sandbox ... (2 actions running)
+[1,373 / 1,386] Building UAPI kernel headers //common:kernel_aarch64_uapi_headers; 42s linux-sandbox ... (2 actions running)
+[1,374 / 1,386] Building kernel (trim) //common:kernel_aarch64; 47s linux-sandbox ... (2 actions, 1 running)
+[1,374 / 1,386] Building kernel (trim) //common:kernel_aarch64; 48s linux-sandbox ... (2 actions running)
+[1,374 / 1,386] Building kernel (trim) //common:kernel_aarch64; 58s linux-sandbox ... (2 actions running)
+[1,374 / 1,386] Building kernel (trim) //common:kernel_aarch64; 88s linux-sandbox ... (2 actions running)
+[1,374 / 1,386] Building kernel (trim) //common:kernel_aarch64; 148s linux-sandbox ... (2 actions running)
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 206s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 217s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 247s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 307s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 367s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 427s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 487s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 547s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 608s linux-sandbox
+[1,375 / 1,386] Building kernel (trim) //common:kernel_aarch64; 668s linux-sandbox
+INFO: From Building kernel (trim) //common:kernel_aarch64:
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/8/execroot/_main/common/drivers/kernelsu/Kbuild:129: "KSU_GIT_VERSION not defined; using pinned v3.3.1 KSU_VERSION=32680"
+-- KSU_NEW_DCACHE_FLUSH: 1
+-- KernelSU Manager package name: me.weishu.kernelsu
+-- KernelSU Manager signature size: 0x033b
+-- KernelSU Manager signature hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
+-- KernelSU is PR Build: 0
+[1,376 / 1,386] checking cached actions
+[1,377 / 1,386] Checking for kmi_symbol_list_strict_mode (trim) //common:kernel_aarch64; 0s linux-sandbox ... (2 actions running)
+[1,378 / 1,386] Checking for kmi_symbol_list_strict_mode (trim) //common:kernel_aarch64; 1s linux-sandbox ... (2 actions, 1 running)
+[1,378 / 1,386] Checking for kmi_symbol_list_strict_mode (trim) //common:kernel_aarch64; 3s linux-sandbox ... (2 actions running)
+[1,379 / 1,386] Checking for kmi_symbol_list_strict_mode (trim) //common:kernel_aarch64; 5s linux-sandbox ... (2 actions, 1 running)
+[1,379 / 1,386] Checking for kmi_symbol_list_strict_mode (trim) //common:kernel_aarch64; 6s linux-sandbox ... (2 actions running)
+[1,380 / 1,386] Building GKI artifacts //common:kernel_aarch64_gki_artifacts; 3s linux-sandbox
+[1,380 / 1,386] Building GKI artifacts //common:kernel_aarch64_gki_artifacts; 4s linux-sandbox ... (2 actions running)
+[1,382 / 1,386] [Prepa] Running depmod //common:kernel_aarch64_modules_install
+[1,382 / 1,386] Running depmod //common:kernel_aarch64_modules_install; 1s linux-sandbox ... (2 actions running)
+[1,382 / 1,386] Running depmod //common:kernel_aarch64_modules_install; 11s linux-sandbox ... (2 actions running)
+[1,383 / 1,386] Building kernel headers //common:kernel_aarch64_headers; 16s linux-sandbox ... (2 actions, 1 running)
+[1,383 / 1,386] Building kernel headers //common:kernel_aarch64_headers; 17s linux-sandbox ... (2 actions running)
+[1,383 / 1,386] Building kernel headers //common:kernel_aarch64_headers; 27s linux-sandbox ... (2 actions running)
+[1,384 / 1,386] Building kernel headers //common:kernel_aarch64_headers; 30s linux-sandbox
+[1,384 / 1,386] Building kernel headers //common:kernel_aarch64_headers; 41s linux-sandbox
+[1,385 / 1,386] [Prepa] Generating Kernel SBOM //common:kernel_aarch64_sbom
+[1,385 / 1,386] Generating Kernel SBOM //common:kernel_aarch64_sbom; 1s linux-sandbox
+INFO: Found 1 target...
+Target //common:kernel_aarch64_dist up-to-date:
+  bazel-bin/common/kernel_aarch64_dist
+  bazel-bin/common/kernel_aarch64_dist_install_script.py
+[1,386 / 1,386] no actions running
+INFO: Elapsed time: 845.400s, Critical Path: 784.95s
+INFO: 21 processes: 1384 action cache hit, 2 internal, 19 linux-sandbox.
+INFO: Build completed successfully, 21 total actions
+BUILD_RC=0
+Finished: 2026-12-17T16:35:29+08:00

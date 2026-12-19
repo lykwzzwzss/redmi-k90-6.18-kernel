@@ -1,0 +1,197 @@
+Phase 2C-v2 final verification
+offline only: no device connection, no fastboot, no flashing
+
+## source fix
+patch=out_phase2_boot/phase2c_v2/evidence/phase2c_v2_kgsl_ubwc_err_ptr.patch
+69a3e63f6f7065772ca318f56ff6d10a8c31fafe0db29f72ccd96f33b4e79f44  out_phase2_boot/phase2c_v2/evidence/phase2c_v2_kgsl_ubwc_err_ptr.patch
+
+## module hashes (v2 vs v1)
+5e2ef92b1be19ea44b3555a64690e9d13760689fd2edf667bbe4d41f26f5955f  out_phase2_boot/phase2c_v2/normal/work/modules/msm_kgsl.ko
+1dd78ec99062b57ce834a355d64900b5b2f49ca7b9bfcd5e29e94401b72cd7f2  out_phase2_boot/phase2c/normal/work/modules/msm_kgsl.ko
+
+## module set vs v1
+variant=normal v1_modules=184 v2_modules=184 changed=1 added=0 removed=0
+  CHANGED msm_kgsl.ko old=1dd78ec99062b57ce834a355d64900b5b2f49ca7b9bfcd5e29e94401b72cd7f2 new=5e2ef92b1be19ea44b3555a64690e9d13760689fd2edf667bbe4d41f26f5955f
+variant=capture v1_modules=185 v2_modules=185 changed=1 added=0 removed=0
+  CHANGED msm_kgsl.ko old=1dd78ec99062b57ce834a355d64900b5b2f49ca7b9bfcd5e29e94401b72cd7f2 new=5e2ef92b1be19ea44b3555a64690e9d13760689fd2edf667bbe4d41f26f5955f
+
+## closure
+-- normal --
+counts={'extra': 25, 'phase1': 109, 'phase1_gki': 2, 'phase2': 50, 'total': 184}
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+-- capture --
+counts={'extra': 26, 'phase1': 109, 'phase1_gki': 2, 'phase2': 50, 'total': 185}
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+## v2 images (AVB + raw)
+3364524f54212c7e53315d1c267ec4deac29cb956f8a5fa7f7b0a3ea41711c7d  out_phase2_boot/vendor_boot_618_phase2c_v2_avb.img
+515fd553bb5a2ddba3b30b853d0a6dbf2ceb0efa9789d79b6c36dbaa5b98be52  out_phase2_boot/vendor_boot_618_phase2c_v2_capture_avb.img
+6d28e9a3cb86a31c40b1a9525758196aa89dff3624f3d99df9066103e6329a07  out_phase2_boot/vendor_boot_618_phase2c_v2.img
+e0f077893acc1e16168d08012613bfb90341c490a68f40f15ac953aeaff0bd57  out_phase2_boot/vendor_boot_618_phase2c_v2_capture.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v2_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v2_capture_avb.img
+
+## v1 images preserved
+466638d43acd1ecff1660fe6d50a44efc22b0877aa4c76366bd15fa256202af0  out_phase2_boot/vendor_boot_618_phase2c_avb.img
+7f282badc5b7ed0b67ff912c71d64dd46f44bf024019c1152ffdee1abb16f94d  out_phase2_boot/vendor_boot_618_phase2c_capture_avb.img
+
+## AVB verify
+out_phase2_boot/phase2c_v2/normal/evidence/avb.verify.txt:vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v2/normal/work/avb_verify/vendor_boot.img
+out_phase2_boot/phase2c_v2/normal/evidence/avb.verify.txt:vendor_boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v2/normal/work/avb_verify/vendor_boot.img for image of 11563008 bytes
+out_phase2_boot/phase2c_v2/capture/evidence/avb.verify.txt:vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v2/capture/work/avb_verify/vendor_boot.img
+out_phase2_boot/phase2c_v2/capture/evidence/avb.verify.txt:vendor_boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v2/capture/work/avb_verify/vendor_boot.img for image of 11567104 bytes
+
+## AVB info
+-- normal --
+Image size:               100663296 bytes
+Algorithm:                NONE
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+-- capture --
+Image size:               100663296 bytes
+Algorithm:                NONE
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+
+## bootconfig / dumper / module count
+-- normal --
+bootconfig_cmp=PASS
+module_count=184
+expected_module_count=184
+modules_load_first_line=boottime.ko
+modules_load_dumper_count=0
+cmdline_dumper_param_present=0
+bootconfig_lines=7
+bootconfig_last_line=androidboot.selinux=permissive
+-- capture --
+bootconfig_cmp=PASS
+module_count=185
+expected_module_count=185
+modules_load_first_line=k90_boot_dumper.ko
+modules_load_dumper_count=1
+cmdline_dumper_delay=k90_boot_dumper.delay_sec=35
+bootconfig_lines=7
+bootconfig_last_line=androidboot.selinux=permissive
+
+## QEMU smoke (normal, 184 modules)
+[initramfs] Packed 184 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4989516 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=90s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v2/normal/evidence/qemu_phase2c_v2_184.log
+Smoke completed : True
+Modules PASS    : 184
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+[SMOKE_DONE] pass=184 fail=0
+
+## build result
+  bazel-bin/kgsl/sun_perf_msm_kgsl/msm_kgsl.ko
+  bazel-bin/kgsl/sun_perf_msm_kgsl/sun_perf_msm_kgsl.check_no_remaining
+  bazel-bin/kgsl/sun_perf_msm_kgsl/sun_perf_msm_kgsl_Module.symvers
+INFO: Elapsed time: 31.816s, Critical Path: 29.54s
+INFO: 4 processes: 61 action cache hit, 1 internal, 3 linux-sandbox.
+INFO: Build completed successfully, 4 total actions
+
+## device rawdump evidence excerpt
+=== smcinvoke handshake (rawdump) ===
+<14>[    0.699063][  T124] init: Loading module /lib/modules/smcinvoke_dlkm.ko with args ''
+<14>[    0.699066][  T123] init: Loading module /lib/modules/qcom_dma_heaps.ko with args ''
+<14>[    0.699366][  T120] init: Loaded kernel module /lib/modules/wcd_usbss_i2c.ko
+<14>[    0.703172][  T124] init: Loaded kernel module /lib/modules/smcinvoke_dlkm.ko
+<14>[    0.703221][  T121] init: Loaded kernel module /lib/modules/rproc_qcom_common.ko
+<6>[    0.713604][  T125] smcinvoke_kernel: do_invoke: root object invocation with 2 arguments (1100) and op 5.
+<14>[    0.714006][  T127] init: Loaded kernel module /lib/modules/sdhci-msm.ko
+<14>[    0.714030][  T120] init: Loaded kernel module /lib/modules/icc-bcm-voter.ko
+<14>[    0.714032][  T127] init: Loading module /lib/modules/qcom-spmi-adc5-gen3.ko with args ''
+<14>[    0.714034][  T120] init: Loading module /lib/modules/icc-rpmh.ko with args ''
+<6>[    0.714729][  T125] smcinvoke_kernel: do_invoke: root object invocation returned with 0.
+<6>[    0.714730][  T125] smcinvoke_kernel: do_invoke: qtee-2 object invocation with 2 arguments (1001) and op 0.
+<6>[    0.714781][  T125] smcinvoke_kernel: do_invoke: qtee-2 object invocation returned with 0.
+<6>[    0.714782][  T125] smcinvoke_kernel: do_invoke: qtee-3 object invocation with 1 arguments (0010) and op 1.
+<6>[    0.714824][  T125] smcinvoke_kernel: do_invoke: qtee-3 object invocation returned with 0.
+
+=== msm_kgsl Oops ===
+[    1.160197][  T128] qcom_q6v5_pas 3000000.remoteproc-adsp: Failed to create device link (0x180) with supplier 15000000.apps-smmu for /soc/remoteproc-adsp@03000000/glink-edge/qcom,fastrpc/compute-cb@1
+[    1.161211][  T128] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+[    1.171888][  T122] Unable to handle kernel paging request at virtual address ffffffffffffffa1
+[    1.171892][  T122] Mem abort info:
+[    1.171894][  T122]   ESR = 0x0000000096000006
+[    1.171896][  T122]   EC = 0x25: DABT (current EL), IL = 32 bits
+[    1.171898][  T122]   SET = 0, FnV = 0
+[    1.171900][  T122]   EA = 0, S1PTW = 0
+[    1.171901][  T122]   FSC = 0x06: level 2 translation fault
+[    1.171903][  T122] Data abort info:
+[    1.171905][  T122]   ISV = 0, ISS = 0x00000006, ISS2 = 0x00000000
+[    1.171906][  T122]   CM = 0, WnR = 0, TnD = 0, TagAccess = 0
+[    1.171908][  T122]   GCS = 0, Overlay = 0, DirtyBit = 0, Xs = 0
+[    1.171910][  T122] swapper pgtable: 4k pages, 39-bit VAs, pgdp=00000000aa29d000
+[    1.171912][  T122] [ffffffffffffffa1] pgd=00000000aa9f6403, p4d=00000000aa9f6403, pud=00000000aa9f6403, pmd=0000000000000000
+[    1.171916][  T122] Internal error: Oops: 0000000096000006 [#1]  SMP
+[    1.171920][  T122] Dumping ftrace buffer:
+[    1.171922][  T122]    (ftrace buffer empty)
+[    1.171938][  T122] Modules linked in: msm_kgsl(O+) qcom_q6v5_pas(O) i2c_msm_geni(O) msm_performance(O) glink_probe(O) mem_buf(O) msm_qmp(O) qnoc_sun(O) qcom_q6v5(O) usb_f_gsi(O) spi_msm_geni(O) qcom_spss(O) qrtr_gunyah(O) usb_f_qdss(O) arm_smmu(O) altmode_glink(O) bcl_pmic5(O) cambistmclkcc_sun(O) camcc_sun(O) clk_dummy(O) clk_rpmh(O) cpucp_fast(O) dcc_v2(O) dispcc_sun(O) dwc3_msm(O) evacc_sun(O) f_fs_ipc_log(O) gcc_sun(O) gh_virt_wdt(O) gic_intr_routing(O) glink_pkt(O) goodix_core(O) qcom_glink_spss(O) hdcp_qseecom_dlkm(O) gpucc_sun(O) msm_gpi(O) msm_drm(O) gunyah_loader(O) mdt_loader(O) memory_dump_v2(O) qcom_va_minidump(O) qcom_pmu_lib(O) qcom_aoss(O) msm_sysstats(O) nb7vpq904m(O) phy_msm_m31_eusb2(O) phy_msm_snps_eusb2(O) phy_qcom_ufs_qmp_v4_sun(O) phy_qcom_ufs_qrbtc_sdm845(O) pinctrl_sun(O) pmic_glink_debug(O) pmic_pon_log(O) qcedev_mod_dlkm(O) qcom_cpu_vendor_hooks(O) qcom_dcvs(O) qcom_dload_mode(O) qcom_llcc_pmu(O) qcom_logbuf_boot_log(O) qcom_logbuf_vendor_hooks(O) qcom_pd_mapper(O) qcom_sysmon(O)
+[    1.171963][  T122]  qcom_spmi_adc5_gen3(O) icc_rpmh(O) qcom_spmi_pmic(O) qcom_tsens(O) rpmh_regulator(O) qcrypto_msm_dlkm(O) icc_bcm_voter(O) sdhci_msm(O) smmu_proxy_dlkm(O) repeater_qti_pmic_eusb2(O) smp2p(O) smp2p_sleepstate(O) ufs_qcom(O) ucsi_qti_glink(O) zram stub_regulator(O) videocc_sun(O) tcsrcc_sun(O) thermal_pause(O) tz_log_dlkm(O) qti_pmic_glink(O) pdr_interface(O) qcom_pdr_msg(O) clk_qcom(O) rproc_qcom_common(O) qcom_iommu_util(O) gdsc_regulator(O) boottime(O) qcom_glink_smem(O) cpu_phys_log_map(O) coresight(O) icc_clk(O) smcinvoke_dlkm(O) qcom_dma_heaps(O) cpu_hotplug(O) qcom_glink(O) debug_regulator(O) cqhci(O) sched_walt_stub(O) mem_object(O) wcd_usbss_i2c(O) proxy_consumer(O) qcom_wdt_core(O) qcom_smd(O) xiaomi_touch(O) deferred_free_helper(O) mem_buf_msgq(O) hwid(O) dcvs_fp(O) synx_driver(O) icc_debug(O) socinfo(O) mem_buf_dev(O) iommu_logger(O) llcc_qcom(O) gh_mem_notifier(O) si_core_module(O) mi_ubt(O) miev(O) msm_dma_iommu_mapping(O) ipclite(O) secure_buffer(O) redriver(O) pinctrl_msm(O)
+[    1.171990][  T122]  nvmem_qcom_spmi_sdam(O) nvmem_qfprom(O) panel_event_notifier(O) perf_actuator(O) phy_generic(O) ufshcd_crypto_qti(O) phy_msm_ssusb_qmp(O) repeater(O) phy_qcom_emu(O) qcom_pdc(O) qcom_ice(O) qce50_dlkm(O) phy_qcom_ufs(O) qcom_rpmh(O) pinctrl_spmi_gpio(O) pinctrl_spmi_mpp(O) cmd_db(O) plat_common(O) sps_drv(O) qrtr(O) crm_v2(O) pm8941_pwrkey(O) qcom_scm(O) printk_enhance(O) qcom_ipc_logging(O) minidump(O) qcom_cpufreq_hw(O) qcom_scmi_client(O) qcom_cpufreq_thermal(O) debug_symbol(O) gh_rm_drv(O) qmi_helpers(O) qcom_scmi_vendor(O) qcom_ipcc(O) smem(O) gh_arm_drv(O) qcom_pil_info(O) qcom_ramdump(O) qcom_reboot_reason(O) gh_dbl(O) qcom_cpucp(O) qti_regmap_debugfs(O) qcom_spmi_temp_alarm(O) qcom_vadc_common(O) qnoc_qos(O) gh_msgq(O) qcom_hwspinlock(O) qrng_dlkm(O) qseecom_proxy(O) qti_thermal_vendor_hooks(O) rtc_pm8xxx(O) rtg(O) qcom_tzmem(O) sg(O) spmi_pmic_arb(O) tmecom_intf_dlkm(O) usb_f_ccid(O) zsmalloc usb_f_cdev(O)
+[    1.172018][  T122] CPU: 6 UID: 0 PID: 122 Comm: init Tainted: G        W  O        6.18.39-android17-6-maybe-dirty-4k #1 PREEMPT  03e039c9cf6c8499578f49b05807dd37b0241f99
+[    1.172022][  T122] Tainted: [W]=WARN, [O]=OOT_MODULE
+[    1.172023][  T122] Hardware name: Qualcomm Technologies, Inc. Annibale based on SM8750 (DT)
+[    1.172025][  T122] pstate: 81400005 (Nzcv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[    1.172028][  T122] pc : adreno_init_ubwc+0x20/0x22c [msm_kgsl]
+[    1.172135][  T122] lr : adreno_device_probe+0x1088/0x13c8 [msm_kgsl]
+[    1.172216][  T122] sp : ffffffc080fb33f0
+[    1.172218][  T122] x29: ffffffc080fb33f0 x28: ffffff800afe8400 x27: 00000000000000e8
+[    1.172220][  T122] x26: 0000000000002bf0 x25: ffffffdf9d655706 x24: ffffffdf9d64a9be
+[    1.172223][  T122] x23: ffffff8a7e39e000 x22: 0000000000003450 x21: ffffff8a7e7f57a0
+[    1.172225][  T122] x20: ffffff8a7e7f5510 x19: ffffff8a7e7f07a0 x18: ffffffdfa07ae340
+[    1.172227][  T122] x17: 00000000c006287d x16: 00000000c006287d x15: ffffffdfa094cfb0
+[    1.172230][  T122] x14: 0000000000000000 x13: 0000000000000001 x12: ffffffffffffffff
+[    1.172232][  T122] x11: ffffffaacc852000 x10: 0000000000000000 x9 : ffffff8027c22900
+[    1.172234][  T122] x8 : ffffffffffffffa1 x7 : ffffff8a7e3b0000 x6 : 0000000000000003
+[    1.172237][  T122] x5 : 0060000000000e00 x4 : ffffff8a6cfc5090 x3 : 0000000000008000
+[    1.172239][  T122] x2 : ffffff8a7e39f300 x1 : 0000000000004906 x0 : ffffff8a7e7f07a0
+[    1.172241][  T122] Call trace:
+[    1.172243][  T122]  adreno_init_ubwc+0x20/0x22c [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f] (P)
+[    1.172322][  T122]  adreno_device_probe+0x1088/0x13c8 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172400][  T122]  gen8_probe_common+0x134/0x3a8 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172478][  T122]  gen8_hwsched_probe+0x6c/0x26c [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172556][  T122]  adreno_bind+0x274/0x360 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172634][  T122]  try_to_bring_up_aggregate_device+0x194/0x1f0
+[    1.172639][  T122]  component_master_add_with_match+0xd0/0x200
+[    1.172641][  T122]  adreno_probe+0x114/0x154 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172719][  T122]  platform_probe+0x74/0xb8
+[    1.172721][  T122]  really_probe+0x190/0x3f0
+[    1.172724][  T122]  __driver_probe_device+0x98/0xd4
+[    1.172726][  T122]  driver_probe_device+0x3c/0x218
+[    1.172729][  T122]  __driver_attach+0x10c/0x1e8
+[    1.172731][  T122]  bus_for_each_dev+0x104/0x160
+[    1.172733][  T122]  driver_attach+0x24/0x34
+[    1.172736][  T122]  bus_add_driver+0x140/0x2a0
+[    1.172738][  T122]  driver_register+0x68/0x104
+[    1.172022][  T122] Tainted: [W]=WARN, [O]=OOT_MODULE
+[    1.172023][  T122] Hardware name: Qualcomm Technologies, Inc. Annibale based on SM8750 (DT)
+[    1.172025][  T122] pstate: 81400005 (Nzcv daif +PAN -UAO -TCO +DIT -SSBS BTYPE=--)
+[    1.172028][  T122] pc : adreno_init_ubwc+0x20/0x22c [msm_kgsl]
+[    1.172135][  T122] lr : adreno_device_probe+0x1088/0x13c8 [msm_kgsl]
+[    1.172216][  T122] sp : ffffffc080fb33f0
+[    1.172218][  T122] x29: ffffffc080fb33f0 x28: ffffff800afe8400 x27: 00000000000000e8
+[    1.172220][  T122] x26: 0000000000002bf0 x25: ffffffdf9d655706 x24: ffffffdf9d64a9be
+[    1.172223][  T122] x23: ffffff8a7e39e000 x22: 0000000000003450 x21: ffffff8a7e7f57a0
+[    1.172225][  T122] x20: ffffff8a7e7f5510 x19: ffffff8a7e7f07a0 x18: ffffffdfa07ae340
+[    1.172227][  T122] x17: 00000000c006287d x16: 00000000c006287d x15: ffffffdfa094cfb0
+[    1.172230][  T122] x14: 0000000000000000 x13: 0000000000000001 x12: ffffffffffffffff
+[    1.172232][  T122] x11: ffffffaacc852000 x10: 0000000000000000 x9 : ffffff8027c22900
+[    1.172234][  T122] x8 : ffffffffffffffa1 x7 : ffffff8a7e3b0000 x6 : 0000000000000003
+[    1.172237][  T122] x5 : 0060000000000e00 x4 : ffffff8a6cfc5090 x3 : 0000000000008000
+[    1.172239][  T122] x2 : ffffff8a7e39f300 x1 : 0000000000004906 x0 : ffffff8a7e7f07a0
+[    1.172241][  T122] Call trace:
+[    1.172243][  T122]  adreno_init_ubwc+0x20/0x22c [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f] (P)
+[    1.172322][  T122]  adreno_device_probe+0x1088/0x13c8 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172400][  T122]  gen8_probe_common+0x134/0x3a8 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172478][  T122]  gen8_hwsched_probe+0x6c/0x26c [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172556][  T122]  adreno_bind+0x274/0x360 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172634][  T122]  try_to_bring_up_aggregate_device+0x194/0x1f0
+[    1.172639][  T122]  component_master_add_with_match+0xd0/0x200
+[    1.172641][  T122]  adreno_probe+0x114/0x154 [msm_kgsl a47d97b627d2f4fe9e26901d7ec3f19e900f4e9f]
+[    1.172719][  T122]  platform_probe+0x74/0xb8

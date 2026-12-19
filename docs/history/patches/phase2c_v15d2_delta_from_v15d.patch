@@ -1,0 +1,22 @@
+--- a/soc-repo/drivers/soc/qcom/qcom_va_minidump.c
++++ b/soc-repo/drivers/soc/qcom/qcom_va_minidump.c
+@@ -9,6 +9,7 @@
+ #include <linux/init.h>
+ #include <linux/export.h>
+ #include <linux/kernel.h>
++#include <linux/string.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+ #include <linux/platform_device.h>
+@@ -218,6 +219,11 @@
+ 	ATOMIC_INIT_NOTIFIER_HEAD(&va_md_s_data->va_md_s_notif_list);
+ 	INIT_LIST_HEAD(&va_md_s_data->va_md_s_nb_list);
+ 	va_md_s_data->enable = false;
++	/* v15d2 diagnostic: only the display group defaults enabled. */
++	if (!strcmp(name, "display")) {
++		va_md_s_data->enable = true;
++		pr_info("display group default enable=1\n");
++	}
+ 	list_add_tail(&va_md_s_data->va_md_s_list, &va_md_data.va_md_list);
+ 
+ register_notifier:

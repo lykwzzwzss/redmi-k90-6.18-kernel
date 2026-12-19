@@ -1,0 +1,408 @@
+﻿--------- beginning of main
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 4512
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 2000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 238: data hinttype is: 10
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 66: start ParsePlatformAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 206: data target is: xring
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 210
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 2000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 62: start ParseHintConfigAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseHintConfigAndSave() 148: HintConfig hintid is: 4512
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseHintConfigAndSave() 157: HintConfig hinttype is: 11
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 66: start ParsePlatformAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 206: data target is: qcom
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 4512
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 2000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 238: data hinttype is: 11
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 66: start ParsePlatformAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 206: data target is: xring
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 211
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 2000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 66: start ParsePlatformAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 206: data target is: mtk
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 912
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 2000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 62: start ParseHintConfigAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseHintConfigAndSave() 148: HintConfig hintid is: 4225
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseHintConfigAndSave() 157: HintConfig hinttype is: 1010
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 66: start ParsePlatformAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 206: data target is: mtk
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 1010
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 5000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 62: start ParseHintConfigAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseHintConfigAndSave() 148: HintConfig hintid is: 4226
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseHintConfigAndSave() 157: HintConfig hinttype is: 1012
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParseNodeAndSave() 66: start ParsePlatformAndSave
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 206: data target is: mtk
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 219: data hintid is: 1012
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: ParsePlatformAndSave() 229: data timeout is: 3000
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: BaseConfig: Parse() 41: parse: parse xml file /odm/etc/UniperfHintMapsConfig.xml success
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 40: DebugPrintConfig: start
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=1010, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=1010, timeout=5000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4226, hinttype=1012, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=1012, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4512, hinttype=10, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=210, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4512, timeout=2000, hinttype=10
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4512, hinttype=2, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=202, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=912, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4512, timeout=2000, hinttype=2
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4512, hinttype=1, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=201, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=911, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4512, timeout=2000, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4229, hinttype=2, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=910, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4229, timeout=-1, hinttype=2
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4229, hinttype=3, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=215, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4229, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4231, hinttype=1, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=45, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=43, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4231, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4229, hinttype=1, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=213, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4229, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4224, hinttype=4, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=41, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=45, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4224, timeout=-1, hinttype=4
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4224, hinttype=2, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=44, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=43, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4224, timeout=-1, hinttype=2
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4224, hinttype=1, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=43, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=43, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4224, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4226, hinttype=3, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=31, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=22, timeout=800, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4226, timeout=-1, hinttype=3
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=106, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=11, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4226, hinttype=1, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=36, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=21, timeout=800, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4226, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=2, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=21, timeout=5000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=2, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=103, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=3, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=22, timeout=600, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4225, timeout=-1, hinttype=103
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4512, hinttype=11, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=211, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=912, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4512, timeout=2000, hinttype=11
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4226, hinttype=2, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=37, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=22, timeout=400, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4226, timeout=-1, hinttype=2
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=1, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=1, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=22, timeout=3000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4225, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=10, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=5, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=23, timeout=600, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4225, timeout=-1, hinttype=10
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=105, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=21, timeout=2000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4225, timeout=-1, hinttype=105
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 43: HintConfig: hintid=4225, hinttype=4, mUniperfResourceMap size=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=xring, hintid=4, timeout=-1, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=mtk, hintid=54, timeout=5000, hinttype=0
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 49: Platformdata: target=qcom, hintid=4225, timeout=-1, hinttype=1
+12-16 13:57:24.293  2325  2325 D vendor.xiaomi.hardware.uniperf-service: UniPerfHintMapsConfig: DebugPrintConfig() 52: DebugPrintConfig: end
+12-16 13:57:24.293  2325  2325 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.xiaomi.hardware.uniperf.IUniperf/default
+12-16 13:57:24.293  2325  2325 I vendor.xiaomi.hardware.uniperf-service: uniperf hal service is ready
+12-16 13:57:24.300  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 43/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.320  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 44/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.340  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 45/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.360  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 46/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.368  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3725: Error 0x0: open_device_node failed for domain ID 3, sess ID 0 (errno 2, No such file or directory) (Either the remote processor is down, or the application does not have permission to access the remote processor
+12-16 13:57:24.368  1279  1279 E vppservice: )
+12-16 13:57:24.368  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4558: Error 0x72: apps_dev_init failed for domain 3, errno No such file or directory, ioErr 0
+12-16 13:57:24.368  1279  1279 I vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3537: domain_deinit for domain 3: dev -1
+12-16 13:57:24.368  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4832: Error 0x72: open_dev (-1) failed for domain 3 (errno No such file or directory)
+12-16 13:57:24.368  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:1822: Error 0x72: remote_handle64_open failed for file:///libvpp_svc_skel.so?vpp_svc_skel_handle_invoke&_modver=1.0&_dom=cdsp (errno No such file or directory) (user err 0x72)
+12-16 13:57:24.375  1342  1360 E PerMgrSrv: failed to set release on shutdown for: /dev/remoteproc2
+12-16 13:57:24.375  1342  1360 D PerMgrSrv: modem new state: is on-line
+12-16 13:57:24.375  1342  1362 D PerMgrSrv: modem state: is on-line, add client QCRIL
+12-16 13:57:24.375  1342  1362 D PerMgrSrv: QCRIL registered
+--------- beginning of system
+12-16 13:57:24.375  1731  1738 W BpBinder: PerfMonitor binderTransact: time=1123ms interface=vendor.qcom.IPeripheralManager code=5
+12-16 13:57:24.375  1731  1738 W pm-proxy: PerfMonitor async binderTransact :  time=1123ms interface=com.qualcomm.IPeriperalManagerCb code=1
+12-16 13:57:24.375  1813  1813 W BpBinder: PerfMonitor binderTransact: time=806ms interface=vendor.qcom.IPeripheralManager code=1
+12-16 13:57:24.375  1813  1813 W BpBinder: Linking to death on vendor.qcom.IPeripheralManager but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-16 13:57:24.375  1813  1813 D PerMgrLib: QCRIL successfully registered for modem
+12-16 13:57:24.376  1813  1813 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.system.suspend.ISystemSuspend/default
+12-16 13:57:24.377  1813  1813 D PerMgrLib: QCRIL voting for modem
+12-16 13:57:24.377  1342  1360 D PerMgrSrv: QCRIL voting for modem
+12-16 13:57:24.377  1342  1360 D PerMgrSrv: modem num voters is 2
+12-16 13:57:24.380  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 47/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.381  1849  1849 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.health.IHealth/default (is service started? Number of threads started in the threadpool: 0. Are binder threads started and available?)
+12-16 13:57:24.381   485  2351 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.health.IHealth/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-16 13:57:24.382  1813  2353 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.config.IRadioConfig/default
+12-16 13:57:24.382  1813  2358 E Diag_Lib: diag: Diag_LSM_Init: invoked for pid: 1813 with init_count: 1
+12-16 13:57:24.382  1813  2358 E Diag_Lib: diag: Diag_LSM_Init: done for pid: 1813 with init_count: 2
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:256] xiaomi_qcril_init: function entry ------------->
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:261] xiaomi_qcril_init: FACTORY_BUILD macro is not defined
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:233] xiaomi_qcril_init_manufacturer_id: function entry ------------->
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:239] xiaomi_qcril_init_manufacturer_id: manufacturer_id: 1
+12-16 13:57:24.382  1813  2354 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.uim_remote_client.IUimRemoteServiceClient/uimRemoteClient0
+12-16 13:57:24.382  1813  1813 D qcrilNrd: prop print is started
+12-16 13:57:24.382  1813  2355 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.secure_element.ISecureElement/SIM1
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:1000] xiaomi_set_property_value: ro.vendor.radio.manufacturer_id: 1, ret = 0
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:896] xiaomi_print_property_value: ro.vendor.radio.manufacturer_id: 1, ret = 1
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:246] xiaomi_qcril_init_manufacturer_id: function exit <-------------
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:156] xiaomi_qcril_init_cb_func_for_qcril: function entry ------------->
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:228] xiaomi_qcril_init_cb_func_for_qcril: function exit <-------------
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_init.h:273] xiaomi_qcril_init: xiaomi_nas_ecc_init
+12-16 13:57:24.382  1813  1813 D qcrilNrd: SUB[0][xiaomi_ecclist.cpp:98] xiaomi_nas_ecc_init: xiaomi_ecc g_get_card_status_cb not nullptr: 1,g_qcril_find_current_mcc_mnc_cb not nullptr: 1,g_qcril_qmi_nas_get_sim_mcc_mnc_cb not nullptr: 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:1000] xiaomi_set_property_value: ro.vendor.radio.hal_chip_id: 5, ret = 0
+12-16 13:57:24.383  1813  2359 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.data.iwlandata.IIWlan/slot1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:896] xiaomi_print_property_value: ro.vendor.radio.hal_chip_id: 5, ret = 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1693] xiaomi_qcril_init: function entry ------------->
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1698] xiaomi_qcril_init: FACTORY_BUILD macro is not defined
+12-16 13:57:24.383  1813  2360 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.data.connectionaidl.IDataConnection/slot1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1703] xiaomi_qcril_init: rild_init = 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: persist.radio.mi_rild_init: 1, ret = 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:812] xiaomi_get_current_pid_info: function entry ------------->
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.messaging.IRadioMessaging/slot1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:657] xiaomi_get_name_by_pid: proc_pid_path: /proc/1813/cmdline
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:672] xiaomi_get_name_by_pid: proc_pid_buf: /vendor/bin/hw/qcrilNrd
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:686] xiaomi_get_name_by_pid: str_pid_name: /qcrilNrd
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:687] xiaomi_get_name_by_pid: p_pid_info->p_name: qcrilNrd
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:693] xiaomi_get_name_by_pid: close fp
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:826] xiaomi_get_current_pid_info: p_id: 1813, p_name: qcrilNrd
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:830] xiaomi_get_current_pid_info: function exit <-------------
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:141] xiaomi_modem_check_odm_white_list: XIAOMI_MANUFACTURER_ID is XIAOMI_MANUFACTURER_ID_XIAOMI(1), p_id: 1813, p_name: qcrilNrd
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1661] xiaomi_qcril_init_pre: function entry ------------->
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: ro.vendor.radio.manufacturer_id: 1, ret = 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1667] xiaomi_qcril_init_pre: manufacturer_id = 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_ind.cpp:1115] xiaomi_qcril_ind_init_for_mult: function entry ------------->
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: persist.vendor.radio.print_bc: 1, ret = 1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_ind.cpp:1120] xiaomi_qcril_ind_init_for_mult: qcril bc ind print is started
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_ind.cpp:1127] xiaomi_qcril_ind_init_for_mult: function exit <-------------
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1478] xiaomi_qcril_init_xiaomi_qmi: function entry ------------->
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:137] xiaomi_qmi_lock_init: start, xiaomi_extend_qmi_client_crit_sect = -92177040, g_xiaomi_qmi_lock_init = 0
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:143] xiaomi_qmi_lock_init: end, xiaomi_extend_qmi_client_crit_sect = -92177280
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:703] xiaomi_extend_qmi_init_force: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_LOCK_WAIT...
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:703] xiaomi_extend_qmi_init_force: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_LOCK_DONE
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:657] xiaomi_extend_qmi_deinit_do: no init, do nothing
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:625] xiaomi_extend_qmi_init_do: start, inited = 0
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.modem.IRadioModem/slot1
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.network.IRadioNetwork/slot1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:425] xiaomi_extend_qmi_client_open: service_object is valid, proc = qcrilNrd
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.sim.IRadioSim/slot1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:442] xiaomi_extend_qmi_client_open: QMI notifier init done, proc = qcrilNrd, service_object = 0x71645de090
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:455] xiaomi_extend_qmi_client_open: select qcrilNrd QMI service probe parameters, proc = qcrilNrd, match_proc = qcrilNrd, max_count = 2, interval_ms = 5
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:469] xiaomi_extend_qmi_client_open: >>>>>>>>>> [QMI-PROBE-START][qcrilNrd] <<<<<<<<<< | max_count=2 | interval_ms=5
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.voice.IRadioVoice/slot1
+12-16 13:57:24.383  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = qcrilNrd, attempt = 1/2, err = -2, num_services = 0, wait_interval_ms = 5
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.qtiradioconfig.IQtiRadioConfig/default
+12-16 13:57:24.383  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.uim_remote_server.IUimRemoteServiceServer/uimRemoteServer0
+12-16 13:57:24.384  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.lpa.IUimLpa/UimLpa0
+12-16 13:57:24.384  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.uim.IUim/Uim0
+12-16 13:57:24.384  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.sap.ISap/slot1
+12-16 13:57:24.385  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.ims.IImsRadio/imsradio0
+12-16 13:57:24.385  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.am.IQcRilAudio/slot1
+12-16 13:57:24.385  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.qcrilhook.IQtiOemHook/oemhook0
+12-16 13:57:24.385  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.qtiradio.IQtiRadioStable/slot1
+12-16 13:57:24.385  1813  2360 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.data.connectionfactory.IFactory/slot0
+12-16 13:57:24.385  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.data.IRadioData/slot1
+12-16 13:57:24.386  1813  2361 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.internal.deviceinfo.IDeviceInfo/deviceinfo
+12-16 13:57:24.388  1813  2361 D libperipheralStateUtils: getPeripheralStateUIDObj: connected to TZ PCService...
+12-16 13:57:24.388  1099  2370 E minksocket: MinkIPC ERROR: ( 1099:2370 ) MinkSocket_recvInvocationRequest:943 Not the MinkSocket but the service[2] behind reports error = 10
+12-16 13:57:24.388  1813  2361 E libperipheralStateUtils: registerPeripheralCB::157 err=10
+12-16 13:57:24.388  1813  2361 D libperipheralStateUtils: registerPeripheralCB: Peripheral not supported [1284]
+12-16 13:57:24.388  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = qcrilNrd, attempt = 2/2, err = -2, num_services = 0, wait_interval_ms = 5
+12-16 13:57:24.393  1813  1813 E qcrilNrd: SUB[0][xiaomi_extend_api.cpp:503] xiaomi_extend_qmi_client_open: <<<<<<<<<< [QMI-PROBE-END][qcrilNrd][FAIL] >>>>>>>>>> | last_err=-2 | attempt_count=2 | max_count=2 | interval_ms=5 | num_services=0
+12-16 13:57:24.393  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:599] xiaomi_extend_qmi_client_open: release notifier after client open failed, proc = qcrilNrd, release_err = 0
+12-16 13:57:24.393  1813  1813 E qcrilNrd: SUB[0][xiaomi_extend_api.cpp:640] xiaomi_extend_qmi_init_do: xiaomi_extend_qmi_client_open failed
+12-16 13:57:24.393  1813  1813 D qcrilNrd: SUB[0][xiaomi_extend_api.cpp:706] xiaomi_extend_qmi_init_force: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_UNLOCK_DONE
+12-16 13:57:24.393  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_cmn.cpp:1483] xiaomi_qcril_init_xiaomi_qmi: function exit <-------------
+12-16 13:57:24.393  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:765] xiaomi_qcril_db_init: function entry ------------->
+12-16 13:57:24.393  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:632] xiaomi_qcril_db_check_and_wait: function entry ------------->
+12-16 13:57:24.393  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:555] xiaomi_qcril_db_current_db_valid: File size smaller than expected: 49152
+12-16 13:57:24.394  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:591] xiaomi_qcril_db_copy_prebuild_if_necessary: prebuilt DB /data/vendor/radio/MESubway_prebuilt.db access fail, 
+12-16 13:57:24.394  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:643] xiaomi_qcril_db_check_and_wait: Waiting for DB creation. Retry: 1
+12-16 13:57:24.400  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 48/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.417  1861  1861 W libbinder.ServiceManagerCppClient: Waited one second for android.hardware.audio.core.IModule/default (is service started? Number of threads started in the threadpool: 0. Are binder threads started and available?)
+12-16 13:57:24.418   485  2378 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.hardware.audio.core.IModule/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-16 13:57:24.418  1182  2233 I libusbconfigfs: event=1 on fd=6
+12-16 13:57:24.420  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 49/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.438  1966  1966 E QTI_SDM_INFO: [qti_rmnet_peripheral.c:768] qti_file_open():Could not open device file. Errno 2 error msg=No such file or directory
+12-16 13:57:24.440  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 50/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.453  2124  2124 I adbd    : adbd_auth: loading keys from /data/misc/adb/adb_keys
+12-16 13:57:24.461  2005  2005 E nv_mac  : [xiaomi_extend_api.cpp:503] xiaomi_extend_qmi_client_open: <<<<<<<<<< [QMI-PROBE-END][nv_mac][FAIL] >>>>>>>>>> | last_err=-2 | attempt_count=50 | max_count=50 | interval_ms=20 | num_services=0
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:599] xiaomi_extend_qmi_client_open: release notifier after client open failed, proc = nv_mac, release_err = 0
+12-16 13:57:24.461  2005  2005 E nv_mac  : [xiaomi_extend_api.cpp:640] xiaomi_extend_qmi_init_do: xiaomi_extend_qmi_client_open failed
+12-16 13:57:24.461  2005  2005 E nv_mac  : [xiaomi_extend_api.cpp:845] xiaomi_extend_qmi_send_sync: client_handle is NULL
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:908] xiaomi_extend_qmi_send_sync: result: -2, id: 1
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:909] xiaomi_extend_qmi_send_sync: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_UNLOCK_DONE
+12-16 13:57:24.461  2005  2005 E nv_mac  : Read nv_wlan_mac fail
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:840] xiaomi_extend_qmi_send_sync: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_LOCK_WAIT...
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:840] xiaomi_extend_qmi_send_sync: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_LOCK_DONE
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:625] xiaomi_extend_qmi_init_do: start, inited = 0
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:425] xiaomi_extend_qmi_client_open: service_object is valid, proc = nv_mac
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:442] xiaomi_extend_qmi_client_open: QMI notifier init done, proc = nv_mac, service_object = 0x71f23cf060
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:463] xiaomi_extend_qmi_client_open: select default QMI service probe parameters, proc = nv_mac, match_proc = qcrilNrd, max_count = 50, interval_ms = 20
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:469] xiaomi_extend_qmi_client_open: >>>>>>>>>> [QMI-PROBE-START][nv_mac] <<<<<<<<<< | max_count=50 | interval_ms=20
+12-16 13:57:24.461  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 1/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.468  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3725: Error 0x0: open_device_node failed for domain ID 3, sess ID 0 (errno 2, No such file or directory) (Either the remote processor is down, or the application does not have permission to access the remote processor
+12-16 13:57:24.468  1279  1279 E vppservice: )
+12-16 13:57:24.468  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4558: Error 0x72: apps_dev_init failed for domain 3, errno No such file or directory, ioErr 0
+12-16 13:57:24.468  1279  1279 I vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3537: domain_deinit for domain 3: dev -1
+12-16 13:57:24.468  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4832: Error 0x72: open_dev (-1) failed for domain 3 (errno No such file or directory)
+12-16 13:57:24.468  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:1822: Error 0x72: remote_handle64_open failed for file:///libvpp_svc_skel.so?vpp_svc_skel_handle_invoke&_modver=1.0&_dom=cdsp (errno No such file or directory) (user err 0x72)
+12-16 13:57:24.474  2078  2078 W libbinder.ServiceManagerCppClient: Waited one second for android.frameworks.sensorservice.ISensorManager/default (is service started? Number of threads started in the threadpool: 6. Are binder threads started and available?)
+12-16 13:57:24.475   485  2381 W libc    : Unable to set property "ctl.interface_start" to "aidl/android.frameworks.sensorservice.ISensorManager/default": PROP_ERROR_HANDLE_CONTROL_MESSAGE (0x20)
+12-16 13:57:24.481  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 2/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.485  1815  1815 I libmdmdetect: Using rproc root directory
+12-16 13:57:24.486  1342  1360 D PerMgrSrv: modem state: is on-line, add client QCRIL
+12-16 13:57:24.486  1342  1360 D PerMgrSrv: QCRIL registered
+12-16 13:57:24.486  1815  1815 W BpBinder: Linking to death on vendor.qcom.IPeripheralManager but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-16 13:57:24.486  1815  1815 D PerMgrLib: QCRIL successfully registered for modem
+12-16 13:57:24.486  2089  2089 E ADPL_SDM_INFO: [adpl_peripheral.c:134] adpl_file_open():Could not open device file. Errno 2 error msg=No such file or directory
+12-16 13:57:24.486  1815  1815 D PerMgrLib: QCRIL voting for modem
+12-16 13:57:24.486  1342  1360 D PerMgrSrv: QCRIL voting for modem
+12-16 13:57:24.486  1342  1360 D PerMgrSrv: modem num voters is 3
+12-16 13:57:24.492  1815  2408 E Diag_Lib: diag: Diag_LSM_Init: invoked for pid: 1815 with init_count: 1
+12-16 13:57:24.492  1815  2408 E Diag_Lib: diag: Diag_LSM_Init: done for pid: 1815 with init_count: 2
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:256] xiaomi_qcril_init: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:261] xiaomi_qcril_init: FACTORY_BUILD macro is not defined
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:233] xiaomi_qcril_init_manufacturer_id: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:239] xiaomi_qcril_init_manufacturer_id: manufacturer_id: 1
+12-16 13:57:24.492  1815  1815 W libc    : Unable to set property "ro.vendor.radio.manufacturer_id" to "1": PROP_ERROR_READ_ONLY_PROPERTY (0xb)
+12-16 13:57:24.492  1815  1815 D qcrilNrd: prop print is started
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:1000] xiaomi_set_property_value: ro.vendor.radio.manufacturer_id: 1, ret = -1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:896] xiaomi_print_property_value: ro.vendor.radio.manufacturer_id: 1, ret = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:246] xiaomi_qcril_init_manufacturer_id: function exit <-------------
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:156] xiaomi_qcril_init_cb_func_for_qcril: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:228] xiaomi_qcril_init_cb_func_for_qcril: function exit <-------------
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:273] xiaomi_qcril_init: xiaomi_nas_ecc_init
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_ecclist.cpp:98] xiaomi_nas_ecc_init: xiaomi_ecc g_get_card_status_cb not nullptr: 1,g_qcril_find_current_mcc_mnc_cb not nullptr: 1,g_qcril_qmi_nas_get_sim_mcc_mnc_cb not nullptr: 1
+12-16 13:57:24.492  1815  1815 W libc    : Unable to set property "ro.vendor.radio.hal_chip_id" to "5": PROP_ERROR_READ_ONLY_PROPERTY (0xb)
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:1000] xiaomi_set_property_value: ro.vendor.radio.hal_chip_id: 5, ret = -1
+12-16 13:57:24.492  1815  2404 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.uim_remote_client.IUimRemoteServiceClient/uimRemoteClient1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:896] xiaomi_print_property_value: ro.vendor.radio.hal_chip_id: 5, ret = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1693] xiaomi_qcril_init: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1698] xiaomi_qcril_init: FACTORY_BUILD macro is not defined
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1703] xiaomi_qcril_init: rild_init = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: persist.radio.mi_rild_init: 1, ret = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:812] xiaomi_get_current_pid_info: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:657] xiaomi_get_name_by_pid: proc_pid_path: /proc/1815/cmdline
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:672] xiaomi_get_name_by_pid: proc_pid_buf: /vendor/bin/hw/qcrilNrd
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:686] xiaomi_get_name_by_pid: str_pid_name: /qcrilNrd
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:687] xiaomi_get_name_by_pid: p_pid_info->p_name: qcrilNrd
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:693] xiaomi_get_name_by_pid: close fp
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:826] xiaomi_get_current_pid_info: p_id: 1815, p_name: qcrilNrd
+12-16 13:57:24.492  1815  2409 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.data.iwlandata.IIWlan/slot2
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:830] xiaomi_get_current_pid_info: function exit <-------------
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:141] xiaomi_modem_check_odm_white_list: XIAOMI_MANUFACTURER_ID is XIAOMI_MANUFACTURER_ID_XIAOMI(1), p_id: 1815, p_name: qcrilNrd
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1661] xiaomi_qcril_init_pre: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: ro.vendor.radio.manufacturer_id: 1, ret = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1667] xiaomi_qcril_init_pre: manufacturer_id = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_ind.cpp:1115] xiaomi_qcril_ind_init_for_mult: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: persist.vendor.radio.print_bc: 1, ret = 1
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_ind.cpp:1120] xiaomi_qcril_ind_init_for_mult: qcril bc ind print is started
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_ind.cpp:1127] xiaomi_qcril_ind_init_for_mult: function exit <-------------
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1478] xiaomi_qcril_init_xiaomi_qmi: function entry ------------->
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:137] xiaomi_qmi_lock_init: start, xiaomi_extend_qmi_client_crit_sect = -25753184, g_xiaomi_qmi_lock_init = 0
+12-16 13:57:24.492  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.messaging.IRadioMessaging/slot2
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:143] xiaomi_qmi_lock_init: end, xiaomi_extend_qmi_client_crit_sect = -25753424
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:703] xiaomi_extend_qmi_init_force: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_LOCK_WAIT...
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:703] xiaomi_extend_qmi_init_force: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_LOCK_DONE
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:657] xiaomi_extend_qmi_deinit_do: no init, do nothing
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:625] xiaomi_extend_qmi_init_do: start, inited = 0
+12-16 13:57:24.492  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:425] xiaomi_extend_qmi_client_open: service_object is valid, proc = qcrilNrd
+12-16 13:57:24.492  1815  2405 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.secure_element.ISecureElement/SIM2
+12-16 13:57:24.492  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.modem.IRadioModem/slot2
+12-16 13:57:24.492  1815  2410 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.data.connectionaidl.IDataConnection/slot2
+12-16 13:57:24.492  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.network.IRadioNetwork/slot2
+12-16 13:57:24.492  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.sim.IRadioSim/slot2
+12-16 13:57:24.492  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.voice.IRadioVoice/slot2
+12-16 13:57:24.493  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.uim_remote_server.IUimRemoteServiceServer/uimRemoteServer1
+12-16 13:57:24.493  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.lpa.IUimLpa/UimLpa1
+12-16 13:57:24.493  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:442] xiaomi_extend_qmi_client_open: QMI notifier init done, proc = qcrilNrd, service_object = 0x7825fd7090
+12-16 13:57:24.493  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:455] xiaomi_extend_qmi_client_open: select qcrilNrd QMI service probe parameters, proc = qcrilNrd, match_proc = qcrilNrd, max_count = 2, interval_ms = 5
+12-16 13:57:24.493  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:469] xiaomi_extend_qmi_client_open: >>>>>>>>>> [QMI-PROBE-START][qcrilNrd] <<<<<<<<<< | max_count=2 | interval_ms=5
+12-16 13:57:24.493  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.uim.IUim/Uim1
+12-16 13:57:24.493  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = qcrilNrd, attempt = 1/2, err = -2, num_services = 0, wait_interval_ms = 5
+12-16 13:57:24.493  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.sap.ISap/slot2
+12-16 13:57:24.493  1815  2410 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.data.connectionfactory.IFactory/slot1
+12-16 13:57:24.494  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.ims.IImsRadio/imsradio1
+12-16 13:57:24.494  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.am.IQcRilAudio/slot2
+12-16 13:57:24.494  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.qcrilhook.IQtiOemHook/oemhook1
+12-16 13:57:24.494  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vendor.qti.hardware.radio.qtiradio.IQtiRadioStable/slot2
+12-16 13:57:24.494  1815  2411 W libbinder.BackendUnifiedServiceManager: Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: android.hardware.radio.data.IRadioData/slot2
+12-16 13:57:24.498  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = qcrilNrd, attempt = 2/2, err = -2, num_services = 0, wait_interval_ms = 5
+12-16 13:57:24.501  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 3/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.503  1815  1815 E qcrilNrd: SUB[1][xiaomi_extend_api.cpp:503] xiaomi_extend_qmi_client_open: <<<<<<<<<< [QMI-PROBE-END][qcrilNrd][FAIL] >>>>>>>>>> | last_err=-2 | attempt_count=2 | max_count=2 | interval_ms=5 | num_services=0
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:599] xiaomi_extend_qmi_client_open: release notifier after client open failed, proc = qcrilNrd, release_err = 0
+12-16 13:57:24.503  1815  1815 E qcrilNrd: SUB[1][xiaomi_extend_api.cpp:640] xiaomi_extend_qmi_init_do: xiaomi_extend_qmi_client_open failed
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_extend_api.cpp:706] xiaomi_extend_qmi_init_force: XIAOMI_EXTEND_QMI_CLIENT_CRIT_SECT_UNLOCK_DONE
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1483] xiaomi_qcril_init_xiaomi_qmi: function exit <-------------
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1685] xiaomi_qcril_init_pre: function exit <-------------
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1716] xiaomi_qcril_init: Before miril_init, first make sure that xiaomi qmi interce works well, so will do qmi_check logic
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1627] xiaomi_qcril_start_qmi_check_thread: function entry ------------->
+12-16 13:57:24.503  2124  2124 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:cat /proc/k90_kmsg'
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1638] xiaomi_qcril_start_qmi_check_thread: rild_init = 1
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:1076] xiaomi_create_pthread: function entry ------------->
+12-16 13:57:24.503  2124  2124 I adbd    : in ShellService: cat /proc/k90_kmsg
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:1083] xiaomi_create_pthread: pthread[MQMI_CHECK] will be created
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:1102] xiaomi_create_pthread: result = 0
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:1106] xiaomi_create_pthread: function exit <-------------
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1652] xiaomi_qcril_start_qmi_check_thread: function exit <-------------
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1721] xiaomi_qcril_init: function exit <-------------
+12-16 13:57:24.503  1815  1815 D qcrilNrd: SUB[1][xiaomi_qcril_init.h:283] xiaomi_qcril_init: function exit <-------------
+12-16 13:57:24.503  1815  2415 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1558] xiaomi_qcril_qmi_check_thread_proc: function entry ------------->
+12-16 13:57:24.503  1815  2415 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1566] xiaomi_qcril_qmi_check_thread_proc: rild_init = 1
+12-16 13:57:24.503  1815  2415 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:1572] xiaomi_qcril_qmi_check_thread_proc: At first, will wait for rild init
+12-16 13:57:24.503  1815  2415 D qcrilNrd: SUB[1][xiaomi_utils_cmn.cpp:952] xiaomi_get_property_value: persist.radio.qril_init_wait_s: 2, ret = 1
+12-16 13:57:24.503  1815  2415 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:356] xiaomi_qcril_init_wait_s: qcril init wait_s_in = -1, wait_s = 2
+12-16 13:57:24.503  1815  2415 D qcrilNrd: SUB[1][xiaomi_qcril_cmn.cpp:360] xiaomi_qcril_init_wait_s: wait-start(2s) ...
+12-16 13:57:24.503  2416  2416 W cat     : type=1400 audit(0.0:1613): avc:  denied  { read } for  name="k90_kmsg" dev="proc" ino=4026532424 scontext=u:r:shell:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=0
+12-16 13:57:24.521  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 4/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.541  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 5/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.561  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 6/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.568  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3725: Error 0x0: open_device_node failed for domain ID 3, sess ID 0 (errno 2, No such file or directory) (Either the remote processor is down, or the application does not have permission to access the remote processor
+12-16 13:57:24.568  1279  1279 E vppservice: )
+12-16 13:57:24.568  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4558: Error 0x72: apps_dev_init failed for domain 3, errno No such file or directory, ioErr 0
+12-16 13:57:24.568  1279  1279 I vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3537: domain_deinit for domain 3: dev -1
+12-16 13:57:24.568  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4832: Error 0x72: open_dev (-1) failed for domain 3 (errno No such file or directory)
+12-16 13:57:24.568  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:1822: Error 0x72: remote_handle64_open failed for file:///libvpp_svc_skel.so?vpp_svc_skel_handle_invoke&_modver=1.0&_dom=cdsp (errno No such file or directory) (user err 0x72)
+12-16 13:57:24.573  1813  2227 I Atfwd_Daemon: qmi_client_init_instance status retry : 1
+12-16 13:57:24.573  1813  2227 I Atfwd_Daemon: 
+12-16 13:57:24.573  1813  2227 I Atfwd_Daemon:  qmi_client_init_instance....
+12-16 13:57:24.577  1813  2227 I Atfwd_Daemon: qmi_client_init_instance status: -3, num_retries: 2, retryCnt: 1
+12-16 13:57:24.577  1813  2227 I Atfwd_Daemon: result : -3 	 ,Init step :1 	 ,qmiErrorCode: 0
+12-16 13:57:24.577  1813  2227 I Atfwd_Daemon: 
+12-16 13:57:24.577  1813  2227 I Atfwd_Daemon:  Sleeping...
+12-16 13:57:24.581  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 7/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.601  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 8/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.621  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 9/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.641  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 10/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.643  2124  2124 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:uname -r; getprop init.svc.surfaceflinger; getprop sys.boot_completed; ls -l /proc/k90_kmsg'
+12-16 13:57:24.643  2124  2124 I adbd    : in ShellService: uname -r; getprop init.svc.surfaceflinger; getprop sys.boot_completed; ls -l /proc/k90_kmsg
+12-16 13:57:24.644  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:555] xiaomi_qcril_db_current_db_valid: File size smaller than expected: 49152
+12-16 13:57:24.644  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:591] xiaomi_qcril_db_copy_prebuild_if_necessary: prebuilt DB /data/vendor/radio/MESubway_prebuilt.db access fail, 
+12-16 13:57:24.644  1813  1813 D qcrilNrd: SUB[0][xiaomi_qcril_db.cpp:643] xiaomi_qcril_db_check_and_wait: Waiting for DB creation. Retry: 2
+12-16 13:57:24.651  2424  2424 W ls      : type=1400 audit(0.0:1614): avc:  denied  { getattr } for  path="/proc/k90_kmsg" dev="proc" ino=4026532424 scontext=u:r:shell:s0 tcontext=u:object_r:proc:s0 tclass=file permissive=0
+12-16 13:57:24.662  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 11/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.668  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3725: Error 0x0: open_device_node failed for domain ID 3, sess ID 0 (errno 2, No such file or directory) (Either the remote processor is down, or the application does not have permission to access the remote processor
+12-16 13:57:24.668  1279  1279 E vppservice: )
+12-16 13:57:24.668  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4558: Error 0x72: apps_dev_init failed for domain 3, errno No such file or directory, ioErr 0
+12-16 13:57:24.668  1279  1279 I vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:3537: domain_deinit for domain 3: dev -1
+12-16 13:57:24.668  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:4832: Error 0x72: open_dev (-1) failed for domain 3 (errno No such file or directory)
+12-16 13:57:24.668  1279  1279 E vppservice: vendor/qcom/proprietary/adsprpc/src/fastrpc_apps_user.c:1822: Error 0x72: remote_handle64_open failed for file:///libvpp_svc_skel.so?vpp_svc_skel_handle_invoke&_modver=1.0&_dom=cdsp (errno No such file or directory) (user err 0x72)
+12-16 13:57:24.682  2005  2005 D nv_mac  : [xiaomi_extend_api.cpp:481] xiaomi_extend_qmi_client_open: probe QMI service, proc = nv_mac, attempt = 12/50, err = -2, num_services = 0, wait_interval_ms = 20
+12-16 13:57:24.690  2124  2124 I adbd    : adbd service requested 'shell,v2,TERM=dumb,raw:logcat -d -t 400'
+12-16 13:57:24.690  2124  2124 I adbd    : in ShellService: logcat -d -t 400

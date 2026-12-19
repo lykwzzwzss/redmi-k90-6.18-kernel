@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: GPL-2.0
+# Transition stubs for REDMI K90 (annibale) first-stage closed modules.
+# Build with:
+#   tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 //k90/stubs:all
+
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module", "kernel_module_group")
+
+ddk_module(
+    name = "hwid",
+    srcs = ["hwid.c", "k90_stubs.h"],
+    out = "hwid.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "miev",
+    srcs = ["miev.c", "k90_stubs.h"],
+    out = "miev.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "perf_actuator",
+    srcs = ["perf_actuator.c", "k90_stubs.h"],
+    out = "perf_actuator.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "rtg",
+    srcs = ["rtg.c", "k90_stubs.h"],
+    out = "rtg.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "ipclite",
+    srcs = ["ipclite.c", "k90_stubs.h"],
+    out = "ipclite.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "plat_common",
+    srcs = ["plat_common.c", "k90_stubs.h"],
+    out = "plat_common.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "sched_walt_stub",
+    srcs = ["sched_walt_stub.c", "sched_walt_stub.h"],
+    out = "sched_walt_stub.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "k90_boot_dumper",
+    srcs = ["k90_boot_dumper.c"],
+    out = "k90_boot_dumper.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "k90_dlkm_ready",
+    srcs = ["k90_dlkm_ready.c"],
+    out = "k90_dlkm_ready.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+ddk_module(
+    name = "k90_kmsg_ro",
+    srcs = ["k90_kmsg_ro.c"],
+    out = "k90_kmsg_ro.ko",
+    kernel_build = "//k90:k90_aarch64",
+)
+
+kernel_module_group(
+    name = "k90_stubs",
+    srcs = [
+        ":hwid",
+        ":miev",
+        ":perf_actuator",
+        ":rtg",
+        ":ipclite",
+        ":plat_common",
+    ],
+)
+
+kernel_module_group(
+    name = "sched_walt_stub_group",
+    srcs = [
+        ":sched_walt_stub",
+    ],
+)

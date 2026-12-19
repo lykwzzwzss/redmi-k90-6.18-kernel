@@ -1,0 +1,81 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 3 targets (0 packages loaded, 0 targets configured)
+Analyzing: 3 targets (0 packages loaded, 0 targets configured)
+
+Analyzing: 3 targets (0 packages loaded, 631 targets configured)
+[45 / 60] [Prepa] Generating Makefile //soc-repo:sun_perf/drivers/power/reset/reboot-mode_makefiles
+INFO: Analyzed 3 targets (0 packages loaded, 631 targets configured).
+[176 / 207] [Prepa] Creating DDK module configuration //soc-repo:sun_perf_config
+[264 / 296] Creating DDK module configuration //soc-repo:sun_perf_config; 1s linux-sandbox
+[264 / 296] Creating DDK module configuration //soc-repo:sun_perf_config; 11s linux-sandbox
+INFO: From Creating DDK module configuration //soc-repo:sun_perf_config:
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:3376:warning: ignoring type redefinition of 'MFD_MAX77620' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:3982:warning: ignoring type redefinition of 'MFD_STMPE' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:4011:warning: ignoring type redefinition of 'STMPE_I2C' from 'tristate' to 'bool'
+../bazel-out/k8-fastbuild/bin/soc-repo/Kconfig.ext:4018:warning: ignoring type redefinition of 'STMPE_SPI' from 'tristate' to 'bool'
+[265 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/power/reset/reboot-mode
+[265 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/power/reset/reboot-mode; 1s linux-sandbox ... (2 actions running)
+[265 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/power/reset/reboot-mode; 11s linux-sandbox ... (2 actions running)
+[266 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/smem; 20s linux-sandbox ... (2 actions, 1 running)
+[267 / 296] Building DDK module (trim) //soc-repo:sun_perf/arch/arm64/gunyah/gh_arm_drv; 1s linux-sandbox ... (2 actions running)
+[268 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/power/reset/qcom-pon; 4s linux-sandbox ... (2 actions, 1 running)
+[269 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/rpmsg/qcom_smd; 1s linux-sandbox ... (2 actions running)
+[270 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/virt/gunyah/gh_dbl; 4s linux-sandbox ... (2 actions, 1 running)
+[272 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/debug_symbol; 0s linux-sandbox ... (2 actions running)
+[273 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/virt/gunyah/gh_msgq; 3s linux-sandbox ... (2 actions, 1 running)
+[275 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/dma-buf/heaps/deferred-free-helper; 1s linux-sandbox ... (2 actions running)
+INFO: From Building DDK module (trim) //soc-repo:sun_perf/drivers/dma-buf/heaps/deferred-free-helper:
+WARNING: modpost: missing MODULE_DESCRIPTION() in deferred-free-helper.o
+[277 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/virt/gunyah/gh_rm_drv
+[277 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/virt/gunyah/gh_rm_drv; 1s linux-sandbox ... (2 actions running)
+[278 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/virt/gunyah/gh_rm_drv; 4s linux-sandbox ... (2 actions, 1 running)
+[279 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/panel_event_notifier; 1s linux-sandbox ... (2 actions running)
+[280 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/qcom_pdr_msg; 3s linux-sandbox ... (2 actions, 1 running)
+[281 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/firmware/qcom/qcom-scm; 1s linux-sandbox ... (2 actions running)
+[283 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/iommu/msm_dma_iommu_mapping
+[283 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/iommu/msm_dma_iommu_mapping; 1s linux-sandbox ... (2 actions running)
+INFO: From Building DDK module (trim) //soc-repo:sun_perf/drivers/iommu/msm_dma_iommu_mapping:
+WARNING: modpost: missing MODULE_DESCRIPTION() in msm_dma_iommu_mapping.o
+INFO: From Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/secure_buffer:
+WARNING: modpost: missing MODULE_DESCRIPTION() in secure_buffer.o
+[285 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/mem_buf/mem_buf_dev
+[285 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/mem_buf/mem_buf_dev; 1s linux-sandbox
+[286 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/dma-buf/heaps/qcom_dma_heaps
+[286 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/dma-buf/heaps/qcom_dma_heaps; 1s linux-sandbox
+INFO: From Building DDK module (trim) //soc-repo:sun_perf/drivers/dma-buf/heaps/qcom_dma_heaps:
+WARNING: modpost: missing MODULE_DESCRIPTION() in qcom_dma_heaps.o
+[287 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/minidump
+[287 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/minidump; 1s linux-sandbox
+[288 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/kernel/trace/qcom_ipc_logging
+[288 / 296] Building DDK module (trim) //soc-repo:sun_perf/kernel/trace/qcom_ipc_logging; 1s linux-sandbox
+[289 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/rpmsg/qcom_glink
+[289 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/rpmsg/qcom_glink; 1s linux-sandbox
+[290 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/rpmsg/qcom_glink_smem
+[290 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/rpmsg/qcom_glink_smem; 1s linux-sandbox
+[291 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/remoteproc/rproc_qcom_common
+[291 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/remoteproc/rproc_qcom_common; 1s linux-sandbox
+[292 / 296] checking cached actions
+[292 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/pdr_interface; 1s linux-sandbox
+[293 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/qti_pmic_glink
+[293 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/soc/qcom/qti_pmic_glink; 1s linux-sandbox
+[294 / 296] [Prepa] Building DDK module (trim) //soc-repo:sun_perf/drivers/power/supply/qti_battery_charger
+[294 / 296] Building DDK module (trim) //soc-repo:sun_perf/drivers/power/supply/qti_battery_charger; 1s linux-sandbox
+ERROR: /home/kokomi/kernel_work/android17-6.18/soc-repo/BUILD.bazel:312:11: Building DDK module (trim) //soc-repo:sun_perf/drivers/power/supply/qti_battery_charger failed: (Exit 2): bash failed: error executing KernelModule command (from target //soc-repo:sun_perf/drivers/power/supply/qti_battery_charger) /bin/bash -c ... (remaining 1 argument skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/soc-repo/drivers/power/supply/qti_battery_charger.c:1452:10: error: no member named 'of_node' in 'struct power_supply_config'
+ 1452 |         psy_cfg.of_node = bcdev->dev->of_node;
+      |         ~~~~~~~ ^
+1 error generated.
+make[4]: *** [/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/common/scripts/Makefile.build:291: drivers/power/supply/qti_battery_charger.o] Error 1
+make[3]: *** [/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/common/Makefile:2118: .] Error 2
+make[2]: *** [/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/common/Makefile:266: __sub-make] Error 2
+make[1]: *** [Makefile:266: __sub-make] Error 2
+make: *** [Makefile:50: modules] Error 2
+INFO: Elapsed time: 135.925s, Critical Path: 93.57s
+INFO: 36 processes: 262 action cache hit, 3 internal, 33 linux-sandbox.
+ERROR: Build did NOT complete successfully
+BUILD_RC=1
+Finished: 2026-12-17T16:38:26+08:00

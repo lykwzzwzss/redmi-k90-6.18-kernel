@@ -1,0 +1,737 @@
+[    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    0.000000][    T0] Linux version 6.18.39-android17-6-maybe-dirty-4k (kleaf@build-host) (Android (15682573, +pgo, +bolt, +lto, +mlgo, based on r596125) clang version 22.0.2 (https://android.googlesource.com/toolchain/llvm-project de03d430485c884861198b25459851f429cbdbad), LLD 22.0.2 (/mnt/disks/build-disk/src/googleplex-android/llvm-r596125-release/out/llvm-project/llvm de03d430485c884861198b25459851f429cbdbad)) #1 SMP PREEMPT Thu Jan  1 00:00:00 UTC 1970
+[    0.000000][    T0] KASLR enabled
+[    0.000000][    T0] random: crng init done
+[    0.000000][    T0] Machine model: linux,dummy-virt
+[    0.000000][    T0] KVM is not available. Ignoring kvm-arm.mode
+[    0.000000][    T0] earlycon: pl11 at MMIO 0x0000000009000000 (options '')
+[    0.000000][    T0] printk: legacy bootconsole [pl11] enabled
+[    0.000000][    T0] Enabling dynamic shadow call stack
+[    0.000000][    T0] efi: UEFI not found.
+[    0.000000][    T0] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000][    T0] Zone ranges:
+[    0.000000][    T0]   DMA32    [mem 0x0000000040000000-0x000000005fffffff]
+[    0.000000][    T0]   Normal   empty
+[    0.000000][    T0] Movable zone start for each node
+[    0.000000][    T0] Early memory node ranges
+[    0.000000][    T0]   node   0: [mem 0x0000000040000000-0x000000005fffffff]
+[    0.000000][    T0] Initmem setup node 0 [mem 0x0000000040000000-0x000000005fffffff]
+[    0.000000][    T0] cma: Reserved 16 MiB at 0x000000005e600000
+[    0.000000][    T0] psci: probing for conduit method from DT.
+[    0.000000][    T0] psci: PSCIv1.1 detected in firmware.
+[    0.000000][    T0] psci: Using standard PSCI v0.2 function IDs
+[    0.000000][    T0] psci: Trusted OS migration not required
+[    0.000000][    T0] psci: SMC Calling Convention v1.0
+[    0.000000][    T0] 'bootconfig' found on command line, but no bootconfig found
+[    0.000000][    T0] percpu: Embedded 53 pages/cpu s176408 r8192 d32488 u217088
+[    0.000000][    T0] Detected PIPT I-cache on CPU0
+[    0.000000][    T0] CPU features: detected: Spectre-v4
+[    0.000000][    T0] CPU features: detected: Spectre-BHB
+[    0.000000][    T0] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000][    T0] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000][    T0] CPU features: detected: Broken broadcast TLBI completion
+[    0.000000][    T0] CPU features: detected: SSBS not fully self-synchronizing
+[    0.000000][    T0] alternatives: applying boot alternatives
+[    0.000000][    T0] Kernel command line: console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig console=ttyAMA0 earlycon=pl011,0x09000000 panic=-1 loglevel=7 rdinit=/init
+[    0.000000][    T0] cgroup: Disabling pressure control group feature
+[    0.000000][    T0] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000][    T0] Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000][    T0] Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.000000][    T0] software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+[    0.000000][    T0] software IO TLB: area num 2.
+[    0.000000][    T0] software IO TLB: mapped [mem 0x000000005e496000-0x000000005e516000] (0MB)
+[    0.000000][    T0] Built 1 zonelists, mobility grouping on.  Total pages: 131072
+[    0.000000][    T0] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000][    T0] stackdepot: disabled
+[    0.000000][    T0] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000][    T0] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000][    T0] rcu: 	RCU event tracing is enabled.
+[    0.000000][    T0] rcu: 	RCU restricting CPUs from NR_CPUS=32 to nr_cpu_ids=2.
+[    0.000000][    T0] rcu: 	RCU priority boosting: priority 1 delay 500 ms.
+[    0.000000][    T0] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000][    T0] 	Tracing variant of Tasks RCU enabled.
+[    0.000000][    T0] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000][    T0] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000][    T0] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000][    T0] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.000000][    T0] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000][    T0] Root IRQ handler: gic_handle_irq
+[    0.000000][    T0] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000][    T0] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000][    T0] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000][    T0] arch_timer: cp15 timer running at 62.50MHz (virt).
+[    0.000000][    T0] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000060][    T0] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.003705][    T0] kfence: initialized - using 524288 bytes for 63 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.011021][    T0] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.011467][    T0] pid_max: default: 32768 minimum: 301
+[    0.015313][    T0] LSM: initializing lsm=capability,landlock,safesetid,selinux,bpf
+[    0.016846][    T0] landlock: Up and running.
+[    0.017049][    T0] SELinux:  Initializing.
+[    0.027759][    T0] LSM support for eBPF active
+[    0.029233][    T0] Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.029481][    T0] Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    0.057904][    T1] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.072988][    T1] rcu: Hierarchical SRCU implementation.
+[    0.073218][    T1] rcu: 	Max phase no-delay instances is 1000.
+[    0.077675][    T1] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.080969][    T1] dyndbg: Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+[    0.081953][    T1] EFI services will not be available.
+[    0.084530][    T1] smp: Bringing up secondary CPUs ...
+[    0.089906][    T0] Detected PIPT I-cache on CPU1
+[    0.091771][    T0] CPU1: Booted secondary processor 0x0000000001 [0x414fd0b1]
+[    0.097289][    T1] smp: Brought up 1 node, 2 CPUs
+[    0.097746][    T1] SMP: Total of 2 processors activated.
+[    0.097934][    T1] CPU: All CPU(s) started at EL1
+[    0.098264][    T1] CPU features: detected: 32-bit EL0 Support
+[    0.098451][    T1] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.098677][    T1] CPU features: detected: Common not Private translations
+[    0.098849][    T1] CPU features: detected: CRC32 instructions
+[    0.098983][    T1] CPU features: detected: Data cache clean to Point of Persistence
+[    0.099300][    T1] CPU features: detected: RCpc load-acquire (LDAPR)
+[    0.099477][    T1] CPU features: detected: LSE atomic instructions
+[    0.099614][    T1] CPU features: detected: Privileged Access Never
+[    0.099800][    T1] CPU features: detected: PMUv3
+[    0.099916][    T1] CPU features: detected: RAS Extension Support
+[    0.100145][    T1] CPU features: detected: Speculative Store Bypassing Safe (SSBS)
+[    0.116191][    T1] alternatives: applying system-wide alternatives
+[    0.139074][    T1] CPU features: detected: Hardware dirty bit management on CPU0-1
+[    0.165846][    T1] Memory: 442712K/524288K available (20672K kernel code, 2402K rwdata, 14764K rodata, 5056K init, 608K bss, 61196K reserved, 16384K cma-reserved)
+[    0.232814][    T1] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.235812][    T1] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.239500][    T1] 21840 pages in range for non-PLT usage
+[    0.239570][    T1] 513360 pages in range for PLT usage
+[    0.246591][    T1] pinctrl core: initialized pinctrl subsystem
+[    0.282981][    T1] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.297371][    T1] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.300683][    T1] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.303581][    T1] audit: initializing netlink subsys (disabled)
+[    0.309018][   T32] audit: type=2000 audit(0.268:1): state=initialized audit_enabled=0 res=1
+[    0.378485][    T1] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.378544][    T1] thermal_sys: Registered thermal governor 'step_wise'
+[    0.378789][    T1] thermal_sys: Registered thermal governor 'user_space'
+[    0.378940][    T1] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.379527][    T1] cpuidle: using governor menu
+[    0.381162][    T1] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.383538][    T1] ASID allocator initialised with 32768 entries
+[    0.385473][    T1] Serial: AMBA PL011 UART driver
+[    0.418994][    T1] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.420998][    T1] printk: console [ttyAMA0] enabled
+[    0.420998][    T1] printk: console [ttyAMA0] enabled
+[    0.422070][    T1] printk: legacy bootconsole [pl11] disabled
+[    0.422070][    T1] printk: legacy bootconsole [pl11] disabled
+[    0.468927][    T1] iommu: Default domain type: Translated
+[    0.470676][    T1] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.477707][    T1] SCSI subsystem initialized
+[    0.479251][    T1] usbcore: registered new interface driver usbfs
+[    0.480013][    T1] usbcore: registered new interface driver hub
+[    0.480605][    T1] usbcore: registered new device driver usb
+[    0.481588][    T1] mc: Linux media interface: v0.10
+[    0.481916][    T1] videodev: Linux video capture interface: v2.00
+[    0.482636][    T1] EDAC MC: Ver: 3.0.0
+[    0.484259][    T1] scmi_core: SCMI protocol bus registered
+[    0.488490][    T1] Advanced Linux Sound Architecture Driver Initialized.
+[    0.504199][    T1] clocksource: Switched to clocksource arch_sys_counter
+[    0.536321][    T1] VFS: Disk quotas dquot_6.6.0
+[    0.536715][    T1] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.541766][    T1] NET: Registered PF_INET protocol family
+[    0.543101][    T1] IP idents hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.550722][    T1] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.550949][    T1] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.551075][    T1] TCP established hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.551345][    T1] TCP bind hash table entries: 4096 (order: 5, 131072 bytes, linear)
+[    0.551578][    T1] TCP: Hash tables configured (established 4096 bind 4096)
+[    0.553295][    T1] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    0.553581][    T1] UDP-Lite hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    0.554499][    T1] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.555110][    T1] NET: Registered PF_XDP protocol family
+[    0.555480][    T1] PCI: CLS 0 bytes, default 64
+[    0.561146][    T1] kvm [1]: HYP mode not available
+[    0.568312][    T1] Initialise system trusted keyrings
+[    0.570072][   T12] Trying to unpack rootfs image as initramfs...
+[    0.571271][    T1] workingset: timestamp_bits=46 max_order=17 bucket_order=0
+[    0.575071][    T1] fuse: init (API version 7.45)
+[    0.625454][    T1] Key type asymmetric registered
+[    0.625855][    T1] Asymmetric key parser 'x509' registered
+[    0.626544][    T1] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 240)
+[    0.628915][    T1] io scheduler mq-deadline registered
+[    0.629392][    T1] io scheduler kyber registered
+[    0.629949][    T1] io scheduler bfq registered
+[    0.632406][    T1] Memory allocation profiling is not supported!
+[    0.638015][    T1] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.640464][    T1] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.641389][    T1] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.642186][    T1] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.642521][    T1] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.643523][    T1] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.644737][    T1] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.646860][    T1] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.647413][    T1] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.647677][    T1] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.648232][    T1] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.648787][    T1] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.650272][    T1] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.654517][    T1] pci 0000:00:01.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    0.655157][    T1] pci 0000:00:01.0: BAR 0 [io  0x0000-0x001f]
+[    0.655389][    T1] pci 0000:00:01.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.655601][    T1] pci 0000:00:01.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.656415][    T1] pci 0000:00:01.0: ROM [mem 0x00000000-0x0003ffff pref]
+[    0.659290][    T1] pci 0000:00:01.0: ROM [mem 0x10000000-0x1003ffff pref]: assigned
+[    0.659770][    T1] pci 0000:00:01.0: BAR 4 [mem 0x8000000000-0x8000003fff 64bit pref]: assigned
+[    0.661241][    T1] pci 0000:00:01.0: BAR 1 [mem 0x10040000-0x10040fff]: assigned
+[    0.661696][    T1] pci 0000:00:01.0: BAR 0 [io  0x1000-0x101f]: assigned
+[    0.662372][    T1] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.662615][    T1] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.662828][    T1] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.670423][    T1] printk: legacy console [ttynull0] enabled
+[    0.709148][    T1] brd: module loaded
+[    0.735023][    T1] loop: module loaded
+[    0.749582][    T1] wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+[    0.750096][    T1] wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    0.755241][    T1] tun: Universal TUN/TAP device driver, 1.6
+[    0.761044][    T1] VFIO - User Level meta-driver version: 0.3
+[    0.765048][    T1] usbcore: registered new interface driver uas
+[    0.765760][    T1] usbcore: registered new interface driver usb-storage
+[    0.768845][    T1] usbcore: registered new interface driver xpad
+[    0.773654][    T1] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.774732][    T1] rtc-pl031 9010000.pl031: setting system clock to 2026-12-17T08:44:41 UTC (1797497081)
+[    0.777370][    T1] gspca_main: v2.14.0 registered
+[    0.778077][    T1] usbcore: registered new interface driver uvcvideo
+[    0.778996][    T1] device-mapper: uevent: version 1.0.3
+[    0.779967][    T1] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.786036][    T1] sdhci: Secure Digital Host Controller Interface driver
+[    0.786442][    T1] sdhci: Copyright(c) Pierre Ossman
+[    0.786697][    T1] sdhci-pltfm: SDHCI platform and OF driver helper
+[    0.789776][    T1] hid: raw HID events driver (C) Jiri Kosina
+[    0.794635][    T1] usbcore: registered new interface driver usbhid
+[    0.795083][    T1] usbhid: USB HID core driver
+[    0.795715][    T1] ashmem_rust: Using Rust implementation.
+[    0.802895][    T1] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    0.806446][    T1] KernelSU: welcome to KernelSU version 32680, package name me.weishu.kernelsu
+[    0.807841][    T1] KernelSU: sys_call_table=0xffffffde1d240d48
+[    0.808440][    T1] KernelSU: sys_ni_syscall: 0xffffffde1c23d424
+[    0.808990][    T1] KernelSU: ni_syscall 1: 18
+[    0.809320][    T1] KernelSU: patch syscall 18, 0xffffffde1c23d424 -> 0xffffffde1ceb566c
+[    0.810839][    T1] KernelSU: dispatcher installed at slot 18
+[    0.811275][    T1] KernelSU: feature: feature management initialized
+[    0.811564][    T1] KernelSU: feature: registered handler for sulog (id=2)
+[    0.812422][    T1] KernelSU: feature: registered handler for adb_root (id=3)
+[    0.812901][    T1] KernelSU: lsm_hook: init, tracked hooks=0
+[    0.813219][    T1] KernelSU: feature: registered handler for selinux_hide (id=4)
+[    0.814205][    T1] KernelSU: feature: registered handler for shell_su_adb_only (id=6)
+[    0.814543][    T1] KernelSU: KernelSU IOCTL Commands:
+[    0.814739][    T1] KernelSU:   GRANT_ROOT         = 0x00004b01
+[    0.814991][    T1] KernelSU:   GET_INFO           = 0x80104b02
+[    0.815174][    T1] KernelSU:   GET_INFO_LEGACY    = 0x80004b02
+[    0.815350][    T1] KernelSU:   REPORT_EVENT       = 0x40004b03
+[    0.815524][    T1] KernelSU:   SET_SEPOLICY       = 0xc0004b04
+[    0.815700][    T1] KernelSU:   CHECK_SAFEMODE     = 0x80004b05
+[    0.816319][    T1] KernelSU:   GET_ALLOW_LIST     = 0xc0004b06
+[    0.816684][    T1] KernelSU:   GET_DENY_LIST      = 0xc0004b07
+[    0.816897][    T1] KernelSU:   NEW_GET_ALLOW_LIST = 0xc0044b06
+[    0.817085][    T1] KernelSU:   NEW_GET_DENY_LIST  = 0xc0044b07
+[    0.817262][    T1] KernelSU:   UID_GRANTED_ROOT   = 0xc0004b08
+[    0.817467][    T1] KernelSU:   UID_SHOULD_UMOUNT  = 0xc0004b09
+[    0.817672][    T1] KernelSU:   GET_MANAGER_APPID  = 0x80004b0a
+[    0.817854][    T1] KernelSU:   GET_APP_PROFILE    = 0xc0004b0b
+[    0.818030][    T1] KernelSU:   SET_APP_PROFILE    = 0x40004b0c
+[    0.818205][    T1] KernelSU:   GET_FEATURE        = 0xc0004b0d
+[    0.818382][    T1] KernelSU:   SET_FEATURE        = 0x40004b0e
+[    0.818554][    T1] KernelSU:   GET_WRAPPER_FD     = 0x40004b0f
+[    0.818762][    T1] KernelSU:   MANAGE_MARK        = 0xc0004b10
+[    0.818972][    T1] KernelSU:   NUKE_EXT4_SYSFS    = 0x40004b11
+[    0.819157][    T1] KernelSU:   ADD_TRY_UMOUNT     = 0x40004b12
+[    0.819334][    T1] KernelSU:   SET_INIT_PGRP      = 0x00004b13
+[    0.819515][    T1] KernelSU:   GET_SULOG_FD       = 0x40044b14
+[    0.819692][    T1] KernelSU:   DISABLE_ESCAPE_TO_ROOT = 0x00004b15
+[    0.826956][    T1] KernelSU: reboot kprobe registered successfully
+[    0.827439][    T1] KernelSU: hook_manager: ksu_hook_manager_init called
+[    0.829580][    T1] KernelSU: hook_manager: register_syscall_regfunc kretprobe: 0
+[    0.830662][    T1] KernelSU: hook_manager: register_syscall_unregfunc kretprobe: 0
+[    0.831036][    T1] KernelSU: registered syscall hook for nr=147
+[    0.831296][    T1] KernelSU: registered syscall hook for nr=221
+[    0.831511][    T1] KernelSU: registered syscall hook for nr=281
+[    0.831704][    T1] KernelSU: registered syscall hook for nr=79
+[    0.832239][    T1] KernelSU: registered syscall hook for nr=48
+[    0.833752][    T1] KernelSU: tp_marker: mark process: pid:1, uid: 0, comm:swapper/0
+[    0.834649][    T1] KernelSU: hook_manager: sys_enter tracepoint registered
+[    0.834931][    T1] KernelSU: feature: registered handler for kernel_umount (id=1)
+[    0.835192][    T1] KernelSU: feature: registered handler for su_compat (id=0)
+[    0.835493][    T1] KernelSU: patch syscall 63, 0xffffffde1c00d23c -> 0xffffffde1cebb958
+[    0.836752][    T1] KernelSU: patch syscall 80, 0xffffffde1c00578c -> 0xffffffde1cebbb3c
+[    0.837773][    T1] KernelSU: ksud: input_event_kp: 0
+[    0.839647][    T1] usbcore: registered new interface driver snd-usb-audio
+[    0.842382][    T1] GACT probability NOT on
+[    0.842909][    T1] Mirror/redirect action on
+[    0.843436][    T1] netem: version 1.3
+[    0.843758][    T1] u32 classifier
+[    0.844622][    T1]     input device check on
+[    0.844943][    T1]     Actions configured
+[    0.852530][    T1] xt_time: kernel timezone is -0000
+[    0.853438][    T1] ipip: IPv4 and MPLS over IPv4 tunneling driver
+[    0.854513][   T12] Freeing initrd memory: 4816K
+[    0.857181][    T1] gre: GRE over IPv4 demultiplexer driver
+[    0.857552][    T1] ip_gre: GRE over IPv4 tunneling driver
+[    0.861748][    T1] IPv4 over IPsec tunneling driver
+[    0.865859][    T1] Initializing XFRM netlink socket
+[    0.866435][    T1] IPsec XFRM device driver
+[    0.867271][    T1] NET: Registered PF_INET6 protocol family
+[    0.879212][    T1] Segment Routing with IPv6
+[    0.879704][    T1] In-situ OAM (IOAM) with IPv6
+[    0.881079][    T1] mip6: Mobile IPv6
+[    0.884128][    T1] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    0.887707][    T1] ip6_gre: GRE over IPv6 tunneling driver
+[    0.890110][    T1] NET: Registered PF_PACKET protocol family
+[    0.890609][    T1] NET: Registered PF_KEY protocol family
+[    0.891550][    T1] NET: Registered PF_VSOCK protocol family
+[    0.917186][    T1] sched_proxy_exec: enabled
+[    0.919591][    T1] registered taskstats version 1
+[    0.922869][    T1] Loading compiled-in X.509 certificates
+[    0.942445][    T1] Loaded X.509 cert 'Build time autogenerated kernel key: 2fcf0526f6990cb8fff2e030b9db2779287fa294'
+[    0.942641][    T1] Problem parsing in-kernel X.509 certificate list
+[    0.972442][    T1] page_owner is disabled
+[    0.973645][    T1] Key type .fscrypt registered
+[    0.973747][    T1] Key type fscrypt-provisioning registered
+[    0.985546][    T1] input: gpio-keys as /devices/platform/gpio-keys/input/input0
+[    0.993386][    T1] clk: Disabling unused clocks
+[    0.993925][    T1] PM: genpd: Disabling unused power domains
+[    0.994250][    T1] ALSA device list:
+[    0.994336][    T1]   No soundcards found.
+[    1.042430][    T1] Freeing unused kernel memory: 5056K
+[    1.045831][    T1] Run /init as init process
+[    1.094090][    T1] request_module fs-devtmpfs succeeded, but still no fs?
+
+=== [SMOKE_START] K90 6.18 QEMU Smoke Init ===
+[KERNEL_VERSION_BEGIN]
+Linux version 6.18.39-android17-6-maybe-dirty-4k (kleaf@build-host) (Android (15682573, +pgo, +bolt, +lto, +mlgo, based on r596125) clang version 22.0.2 (https://android.googlesource.com/toolchain/llvm-project de03d430485c884861198b25459851f429cbdbad), LLD 22.0.2 (/mnt/disks/build-disk/src/googleplex-android/llvm-r596125-release/out/llvm-project/llvm de03d430485c884861198b25459851f429cbdbad)) #1 SMP PREEMPT Thu Jan  1 00:00:00 UTC 1970
+[KERNEL_VERSION_END]
+[    1.111555][    T1] boottime: loading out-of-tree module taints kernel.
+[    1.120560][    T1] BOOTTIME:bootprof is 00000000ff661aff
+[    1.120796][    T1] BOOTTIME:log_count is 0
+[    1.120907][    T1] BOOTTIME:pbl_time is 
+[    1.120950][    T1] BOOTTIME:xbl_time is 
+[    1.120970][    T1] BOOTTIME:abl_time is 
+[    1.122244][    T1] bootprof_lock is 000000007c75136e
+[    1.122450][    T1] [BOOTTIME] start mt_bootprof_switch
+[    1.122564][    T1] BOOTTIME:      1122.486544: ON (TH:15)
+[    1.122937][    T1] BOOTTIME:      1122.803008:Kernel_init_done
+[SMOKE_MOD] PASS /modules/boottime.ko
+[SMOKE_MOD] PASS /modules/cmd-db.ko
+[    1.138380][    T1]  cs_system_cfg: CoreSight Configuration manager initialised
+[SMOKE_MOD] PASS /modules/coresight.ko
+[SMOKE_MOD] PASS /modules/cpu_hotplug.ko
+[SMOKE_MOD] PASS /modules/cpu_phys_log_map.ko
+[SMOKE_MOD] PASS /modules/cqhci.ko
+[SMOKE_MOD] PASS /modules/debug-regulator.ko
+[    1.162369][    T1] DebugSymbol: cannot get compatible node
+[SMOKE_MOD] PASS /modules/debug_symbol.ko
+[SMOKE_MOD] PASS /modules/deferred-free-helper.ko
+[SMOKE_MOD] PASS /modules/gh_arm_drv.ko
+[SMOKE_MOD] PASS /modules/gh_dbl.ko
+[SMOKE_MOD] PASS /modules/gh_msgq.ko
+[SMOKE_MOD] PASS /modules/gh_rm_drv.ko
+[SMOKE_MOD] PASS /modules/gh_mem_notifier.ko
+[SMOKE_MOD] PASS /modules/hwid.ko
+[SMOKE_MOD] PASS /modules/icc-clk.ko
+[SMOKE_MOD] PASS /modules/icc-debug.ko
+[SMOKE_MOD] PASS /modules/iommu-logger.ko
+[SMOKE_MOD] PASS /modules/ipclite.ko
+[SMOKE_MOD] PASS /modules/llcc-qcom.ko
+[    1.221700][    T1] mi_ubt: user_backtrace_init successd
+[SMOKE_MOD] PASS /modules/mi_ubt.ko
+[SMOKE_MOD] PASS /modules/miev.ko
+[SMOKE_MOD] PASS /modules/msm_dma_iommu_mapping.ko
+[SMOKE_MOD] PASS /modules/nvmem_qcom-spmi-sdam.ko
+[SMOKE_MOD] PASS /modules/nvmem_qfprom.ko
+[SMOKE_MOD] PASS /modules/panel_event_notifier.ko
+[SMOKE_MOD] PASS /modules/perf_actuator.ko
+[SMOKE_MOD] PASS /modules/phy-generic.ko
+[SMOKE_MOD] PASS /modules/phy-msm-ssusb-qmp.ko
+[SMOKE_MOD] PASS /modules/phy-qcom-emu.ko
+[SMOKE_MOD] PASS /modules/phy-qcom-ufs.ko
+[SMOKE_MOD] PASS /modules/phy-qcom-ufs-qmp-v4-sun.ko
+[SMOKE_MOD] PASS /modules/phy-qcom-ufs-qrbtc-sdm845.ko
+[SMOKE_MOD] PASS /modules/pinctrl-spmi-gpio.ko
+[SMOKE_MOD] PASS /modules/pinctrl-spmi-mpp.ko
+[SMOKE_MOD] PASS /modules/plat_common.ko
+[SMOKE_MOD] PASS /modules/reboot-mode.ko
+[SMOKE_MOD] PASS /modules/qcom-pon.ko
+[SMOKE_MOD] PASS /modules/pm8941-pwrkey.ko
+[    1.301978][    T1] printk_enhance: printk_enhance_init succeed
+[SMOKE_MOD] PASS /modules/printk_enhance.ko
+[SMOKE_MOD] PASS /modules/proxy-consumer.ko
+[SMOKE_MOD] PASS /modules/gdsc-regulator.ko
+[SMOKE_MOD] PASS /modules/qcom-cpufreq-hw.ko
+[SMOKE_MOD] PASS /modules/qcom-cpufreq-thermal.ko
+[SMOKE_MOD] PASS /modules/qcom-ipcc.ko
+[SMOKE_MOD] PASS /modules/qcom-reboot-reason.ko
+[SMOKE_MOD] PASS /modules/qcom-spmi-temp-alarm.ko
+[SMOKE_MOD] PASS /modules/qcom-vadc-common.ko
+[SMOKE_MOD] PASS /modules/qcom_cpu_vendor_hooks.ko
+[SMOKE_MOD] PASS /modules/qcom_cpucp.ko
+[SMOKE_MOD] PASS /modules/qcom_hwspinlock.ko
+[SMOKE_MOD] PASS /modules/qcom_llcc_pmu.ko
+[SMOKE_MOD] PASS /modules/qcom_pil_info.ko
+[SMOKE_MOD] PASS /modules/qcom_ramdump.ko
+[SMOKE_MOD] PASS /modules/qcom_scmi_client.ko
+[SMOKE_MOD] PASS /modules/qcom-pmu-lib.ko
+[SMOKE_MOD] PASS /modules/qcom_scmi_vendor.ko
+[SMOKE_MOD] PASS /modules/qcom_tzmem.ko
+[SMOKE_MOD] PASS /modules/qcom-scm.ko
+[SMOKE_MOD] PASS /modules/eud.ko
+[SMOKE_MOD] PASS /modules/gic_intr_routing.ko
+[SMOKE_MOD] PASS /modules/mdt_loader.ko
+[SMOKE_MOD] PASS /modules/pinctrl-msm.ko
+[SMOKE_MOD] PASS /modules/pinctrl-sun.ko
+[SMOKE_MOD] PASS /modules/qcom_ice.ko
+[SMOKE_MOD] PASS /modules/qcom_iommu_util.ko
+[SMOKE_MOD] PASS /modules/arm_smmu.ko
+[SMOKE_MOD] PASS /modules/qmi_helpers.ko
+[SMOKE_MOD] PASS /modules/qcom_pdr_msg.ko
+[SMOKE_MOD] PASS /modules/qcom_pd_mapper.ko
+[SMOKE_MOD] PASS /modules/qnoc-qos.ko
+[SMOKE_MOD] PASS /modules/qrng_dlkm.ko
+[SMOKE_MOD] PASS /modules/qseecom_proxy.ko
+[SMOKE_MOD] PASS /modules/qti-regmap-debugfs.ko
+[SMOKE_MOD] PASS /modules/qcom-spmi-pmic.ko
+[SMOKE_MOD] PASS /modules/qti_thermal_vendor_hooks.ko
+[SMOKE_MOD] PASS /modules/redriver.ko
+[SMOKE_MOD] PASS /modules/nb7vpq904m.ko
+[SMOKE_MOD] PASS /modules/repeater.ko
+[SMOKE_MOD] PASS /modules/phy-msm-m31-eusb2.ko
+[SMOKE_MOD] PASS /modules/phy-msm-snps-eusb2.ko
+[SMOKE_MOD] PASS /modules/repeater-qti-pmic-eusb2.ko
+[SMOKE_MOD] PASS /modules/rtc-pm8xxx.ko
+[SMOKE_MOD] PASS /modules/rtg.ko
+[SMOKE_MOD] PASS /modules/sched_walt_stub.ko
+[SMOKE_MOD] PASS /modules/cpucp_fast.ko
+[    1.519270][    T1] msm_perf: set_event failed, eventId:0x8, cpu:0, error code:-517
+[SMOKE_MOD] PASS /modules/msm_performance.ko
+[SMOKE_MOD] PASS /modules/secure_buffer.ko
+[SMOKE_MOD] PASS /modules/gunyah_loader.ko
+[SMOKE_MOD] PASS /modules/mem_buf_dev.ko
+[SMOKE_MOD] PASS /modules/mem_buf_msgq.ko
+[SMOKE_MOD] PASS /modules/mem_buf.ko
+[SMOKE_MOD] PASS /modules/qcom_dma_heaps.ko
+[    1.569941][    T1] registered sysstats version 2
+[SMOKE_MOD] PASS /modules/msm_sysstats.ko
+[SMOKE_MOD] PASS /modules/sg.ko
+[    1.584692][   T61] shmbridge: [407]: requestd size 4096 is larger than bridge size 0
+[SMOKE_MOD] PASS /modules/si_core_module.ko[    1.584863][   T61] unable to register ADCI thread (-12).
+
+[SMOKE_MOD] PASS /modules/mem_object.ko
+[SMOKE_MOD] PASS /modules/smcinvoke_dlkm.ko
+[    1.603033][    T1] hdcp node not found in DT using qseecom interface
+[SMOKE_MOD] PASS /modules/hdcp_qseecom_dlkm.ko
+[SMOKE_MOD] PASS /modules/smem.ko
+[SMOKE_MOD] PASS /modules/minidump.ko
+[SMOKE_MOD] PASS /modules/dcc_v2.ko
+[SMOKE_MOD] PASS /modules/memory_dump_v2.ko
+[SMOKE_MOD] PASS /modules/qcom-dload-mode.ko
+[SMOKE_MOD] PASS /modules/qcom_ipc_logging.ko
+[SMOKE_MOD] PASS /modules/bcl_pmic5.ko
+[SMOKE_MOD] PASS /modules/crm-v2.ko
+[SMOKE_MOD] PASS /modules/clk-qcom.ko
+[SMOKE_MOD] PASS /modules/cambistmclkcc-sun.ko
+[SMOKE_MOD] PASS /modules/camcc-sun.ko
+[SMOKE_MOD] PASS /modules/clk-dummy.ko
+[SMOKE_MOD] PASS /modules/dispcc-sun.ko
+[SMOKE_MOD] PASS /modules/evacc-sun.ko
+[    1.695625][    T1] register_kretprobe failed at ffs_epfile_io, returned -2
+[    1.707036][    T1] register_kretprobe failed at ffs_data_opened, returned -2
+[    1.709902][    T1] register_kretprobe failed at functionfs_bind, returned -2
+[    1.716863][    T1] register_kretprobe failed at ffs_closed, returned -2
+[    1.717932][    T1] BOOTTIME:      1717.905008:initcall: init_module [f_fs_ipc_log]    23.251504ms
+[SMOKE_MOD] PASS /modules/f_fs_ipc_log.ko
+[SMOKE_MOD] PASS /modules/gcc-sun.ko
+[SMOKE_MOD] PASS /modules/gpucc-sun.ko
+[SMOKE_MOD] PASS /modules/qcom_va_minidump.ko
+[    1.799649][    T1] [mi_disp:mi_disp_core_init [msm_drm]] [I]mi disp_core driver initialized!
+[    1.801511][    T1] [mi_disp:mi_disp_cdev_register [msm_drm]] [I]cdev name = disp_log, dev_id = (501:0)
+[    1.802852][    T1] [mi_disp:mi_disp_log_init [msm_drm]] [I]mi disp_log driver initialized!
+[    1.804121][    T1] [mi_disp:mi_disp_cdev_register [msm_drm]] [I]cdev name = disp_feature, dev_id = (500:0)
+[    1.805645][    T1] [mi_disp:mi_disp_feature_init [msm_drm]] [I]mi disp_feature driver initialized!
+[SMOKE_MOD] PASS /modules/msm_drm.ko
+[SMOKE_MOD] PASS /modules/msm_gpi.ko
+[SMOKE_MOD] PASS /modules/i2c-msm-geni.ko
+[SMOKE_MOD] PASS /modules/pmic-pon-log.ko
+[SMOKE_MOD] PASS /modules/qcom-pdc.ko
+[SMOKE_MOD] PASS /modules/qcom-spmi-adc5-gen3.ko
+[SMOKE_MOD] PASS /modules/qcom_aoss.ko
+[SMOKE_MOD] PASS /modules/msm_qmp.ko
+[SMOKE_MOD] PASS /modules/qcom_glink.ko
+[SMOKE_MOD] PASS /modules/glink_pkt.ko
+[SMOKE_MOD] PASS /modules/qcom_glink_smem.ko
+[SMOKE_MOD] PASS /modules/qcom_glink_spss.ko
+[    1.878603][    T1] Minidump: Minidump driver hasn't probe, add region to pending list
+[SMOKE_MOD] PASS /modules/qcom_logbuf_boot_log.ko
+[SMOKE_MOD] PASS /modules/qcom_logbuf_vendor_hooks.ko
+[SMOKE_MOD] PASS /modules/qcom_rpmh.ko
+[SMOKE_MOD] PASS /modules/clk-rpmh.ko
+[SMOKE_MOD] PASS /modules/dcvs_fp.ko
+[SMOKE_MOD] PASS /modules/icc-bcm-voter.ko
+[SMOKE_MOD] PASS /modules/qcom-dcvs.ko
+[SMOKE_MOD] PASS /modules/qcom_smd.ko
+[SMOKE_MOD] PASS /modules/qcom_tsens.ko
+[SMOKE_MOD] PASS /modules/qcom_wdt_core.ko
+[SMOKE_MOD] PASS /modules/gh_virt_wdt.ko
+[    1.956662][    T1] NET: Registered PF_QIPCRTR protocol family
+[SMOKE_MOD] PASS /modules/qrtr.ko
+[SMOKE_MOD] PASS /modules/qrtr-smd.ko
+[SMOKE_MOD] PASS /modules/qrtr-gunyah.ko
+[SMOKE_MOD] PASS /modules/rpmh-regulator.ko
+[SMOKE_MOD] PASS /modules/rproc_qcom_common.ko
+[SMOKE_MOD] PASS /modules/glink_probe.ko
+[SMOKE_MOD] PASS /modules/pdr_interface.ko
+[SMOKE_MOD] PASS /modules/qcom_sysmon.ko
+[SMOKE_MOD] PASS /modules/qcom_q6v5.ko
+[SMOKE_MOD] PASS /modules/qcom_spss.ko
+[SMOKE_MOD] PASS /modules/qti_pmic_glink.ko
+[SMOKE_MOD] PASS /modules/altmode-glink.ko
+[SMOKE_MOD] PASS /modules/pmic-glink-debug.ko
+[SMOKE_MOD] PASS /modules/sdhci-msm.ko
+[SMOKE_MOD] PASS /modules/smmu_proxy_dlkm.ko
+[SMOKE_MOD] PASS /modules/smp2p.ko
+[SMOKE_MOD] PASS /modules/smp2p_sleepstate.ko
+[SMOKE_MOD] PASS /modules/socinfo.ko
+[SMOKE_MOD] PASS /modules/icc-rpmh.ko
+[SMOKE_MOD] PASS /modules/qnoc-sun.ko
+[SMOKE_MOD] PASS /modules/spi-msm-geni.ko
+[SMOKE_MOD] PASS /modules/spmi-pmic-arb.ko
+[SMOKE_MOD] PASS /modules/sps_drv.ko
+[SMOKE_MOD] PASS /modules/qce50_dlkm.ko
+[SMOKE_MOD] PASS /modules/qcedev-mod_dlkm.ko
+[SMOKE_MOD] PASS /modules/qcrypto-msm_dlkm.ko
+[SMOKE_MOD] PASS /modules/stub-regulator.ko
+[    2.152668][    T1] synx: info: synx_init: 3123: device initialization start
+[    2.153608][    T1] ipclite:get_global_partition_info: APSS:err:Unassigned function : get_global_partition_info
+[    2.153725][    T1] synx:  err: synx_global_mem_init: 953: global shared memory unavailable, using local fallback
+[    2.153988][    T1] hwspin_lock_request_specific: hwspinlock 10 does not exist
+[    2.154124][    T1] synx:  err: synx_gmem_init: 167: hwspinlock request failed, using software lock
+[    2.154351][    T1] ipclite:ipclite_hw_mutex_acquire: IPCLite not initialized
+[    2.154649][    T1] ipclite:ipclite_hw_mutex_release: IPCLite not initialized
+[    2.154906][    T1] synx:  err: synx_init: 3188: SSR registration failed, continuing without recovery notifier
+[    2.155012][    T1] synx:  err: synx_init: 3199: Hw fence inter-op mapping failed, err -22
+[    2.155181][    T1] ipclite:ipclite_register_client: APSS:err:Unassigned function : ipclite_register_client
+[    2.155371][    T1] synx: info: synx_init: 3205: device initialization success
+[SMOKE_MOD] PASS /modules/synx-driver.ko
+[SMOKE_MOD] PASS /modules/debugcc-sun.ko
+[SMOKE_MOD] PASS /modules/qti-ocp-notifier.ko
+[SMOKE_MOD] PASS /modules/governor_msm_adreno_tz.ko
+[SMOKE_MOD] PASS /modules/governor_gpubw_mon.ko
+[    2.226662][    T1] boot_kpi: M - DRIVER KGSL Init
+[SMOKE_MOD] PASS /modules/msm_kgsl.ko
+[SMOKE_MOD] PASS /modules/tcsrcc-sun.ko
+[SMOKE_MOD] PASS /modules/thermal_pause.ko
+[SMOKE_MOD] PASS /modules/tmecom-intf_dlkm.ko
+[SMOKE_MOD] PASS /modules/tz_log_dlkm.ko
+[SMOKE_MOD] PASS /modules/ucsi_qti_glink.ko
+[SMOKE_MOD] PASS /modules/ufshcd-crypto-qti.ko
+[SMOKE_MOD] PASS /modules/ufs-qcom.ko
+[SMOKE_MOD] PASS /modules/usb_f_ccid.ko
+[SMOKE_MOD] PASS /modules/usb_f_cdev.ko
+[SMOKE_MOD] PASS /modules/videocc-sun.ko
+[SMOKE_MOD] PASS /modules/wcd_usbss_i2c.ko
+[SMOKE_MOD] PASS /modules/dwc3-msm.ko
+[SMOKE_MOD] PASS /modules/usb_f_gsi.ko
+[SMOKE_MOD] PASS /modules/usb_f_qdss.ko
+[SMOKE_MOD] PASS /modules/xiaomi_touch.ko
+[    2.230426][    T1] boot_kpi: M - DRIVER KGSL Ready
+[    2.344900][    T1] Kernel module BTF mismatch detected, BTF debug info may be unavailable for some modules
+[SMOKE_MOD] PASS /modules/zsmalloc.ko
+[    2.356758][    T1] zram: Added device: zram0
+[SMOKE_MOD] PASS /modules/zram.ko
+[LOADED_MODULES_BEGIN]
+zram 86016 0 - Live 0xffffffde186a0000
+zsmalloc 40960 1 zram, Live 0xffffffde18692000
+xiaomi_touch 172032 0 - Live 0xffffffde18657000 (O)
+usb_f_qdss 36864 0 - Live 0xffffffde18664000 (O)
+usb_f_gsi 90112 0 - Live 0xffffffde1863d000 (O)
+dwc3_msm 110592 2 usb_f_qdss,usb_f_gsi, Live 0xffffffde1861e000 (O)
+wcd_usbss_i2c 57344 1 dwc3_msm, Live 0xffffffde18602000 (O)
+videocc_sun 28672 0 - Live 0xffffffde1860a000 (O)
+usb_f_cdev 40960 0 - Live 0xffffffde185f4000 (O)
+usb_f_ccid 32768 0 - Live 0xffffffde185e8000 (O)
+ufs_qcom 122880 0 - Live 0xffffffde185c6000 (O)
+ufshcd_crypto_qti 20480 1 ufs_qcom, Live 0xffffffde185bd000 (O)
+ucsi_qti_glink 24576 0 - Live 0xffffffde185b4000 (O)
+tz_log_dlkm 40960 0 - Live 0xffffffde185a6000 (O)
+tmecom_intf_dlkm 28672 1 tz_log_dlkm, Live 0xffffffde18593000 (O)
+thermal_pause 20480 0 - Live 0xffffffde18599000 (O)
+tcsrcc_sun 16384 0 - Live 0xffffffde1858c000 (O)
+msm_kgsl 2146304 0 - Live 0xffffffde1837c000 (O)
+governor_gpubw_mon 20480 0 - Live 0xffffffde18373000 (O)
+governor_msm_adreno_tz 24576 0 - Live 0xffffffde18369000 (O)
+qti_ocp_notifier 16384 0 - Live 0xffffffde18362000 (O)
+debugcc_sun 45056 0 [permanent], Live 0xffffffde182ec000 (O)
+synx_driver 421888 1 msm_kgsl, Live 0xffffffde182f5000 (O)
+stub_regulator 16384 0 - Live 0xffffffde182ee000 (O)
+qcrypto_msm_dlkm 90112 0 - Live 0xffffffde182d0000 (O)
+qcedev_mod_dlkm 106496 0 - Live 0xffffffde182b2000 (O)
+qce50_dlkm 94208 2 qcrypto_msm_dlkm,qcedev_mod_dlkm, Live 0xffffffde1828e000 (O)
+sps_drv 208896 1 qce50_dlkm, Live 0xffffffde18257000 (O)
+spmi_pmic_arb 49152 0 - Live 0xffffffde18247000 (O)
+spi_msm_geni 65536 0 - Live 0xffffffde18233000 (O)
+qnoc_sun 581632 0 [permanent], Live 0xffffffde181a2000 (O)
+icc_rpmh 24576 1 qnoc_sun, Live 0xffffffde18199000 (O)
+socinfo 61440 2 msm_kgsl,icc_rpmh, Live 0xffffffde18186000 (O)
+smp2p_sleepstate 16384 0 [permanent], Live 0xffffffde1817f000 (O)
+smp2p 28672 0 - Live 0xffffffde18174000 (O)
+smmu_proxy_dlkm 28672 0 [permanent], Live 0xffffffde18169000 (O)
+sdhci_msm 65536 0 - Live 0xffffffde18155000 (O)
+pmic_glink_debug 16384 0 - Live 0xffffffde18143000 (O)
+altmode_glink 28672 0 - Live 0xffffffde1814a000 (O)
+qti_pmic_glink 28672 3 ucsi_qti_glink,pmic_glink_debug,altmode_glink, Live 0xffffffde18138000 (O)
+qcom_spss 28672 0 - Live 0xffffffde1812d000 (O)
+qcom_q6v5 98304 0 - Live 0xffffffde18111000 (O)
+qcom_sysmon 28672 2 qcom_spss,qcom_q6v5, Live 0xffffffde18106000 (O)
+pdr_interface 28672 1 qti_pmic_glink, Live 0xffffffde180fb000 (O)
+glink_probe 20480 0 - Live 0xffffffde180f2000 (O)
+rproc_qcom_common 45056 6 qti_pmic_glink,qcom_spss,qcom_q6v5,qcom_sysmon,pdr_interface,glink_probe, Live 0xffffffde180e3000 (O)
+rpmh_regulator 36864 0 - Live 0xffffffde180d6000 (O)
+qrtr_gunyah 24576 0 - Live 0xffffffde180cc000 (O)
+qrtr_smd 20480 0 - Live 0xffffffde180b0000 (O)
+qrtr 61440 2 qrtr_gunyah,qrtr_smd, Live 0xffffffde180b6000 (O)
+gh_virt_wdt 16384 0 - Live 0xffffffde180a9000 (O)
+qcom_wdt_core 28672 1 gh_virt_wdt, Live 0xffffffde1809e000 (O)
+qcom_tsens 65536 0 - Live 0xffffffde1808b000 (O)
+qcom_smd 32768 1 rproc_qcom_common, Live 0xffffffde1807f000 (O)
+qcom_dcvs 65536 1 msm_kgsl, Live 0xffffffde1806b000 (O)
+icc_bcm_voter 28672 1 icc_rpmh,[permanent], Live 0xffffffde18060000 (O)
+dcvs_fp 16384 1 qcom_dcvs, Live 0xffffffde18059000 (O)
+clk_rpmh 57344 0 - Live 0xffffffde18048000 (O)
+qcom_rpmh 65536 4 rpmh_regulator,icc_bcm_voter,dcvs_fp,clk_rpmh,[permanent], Live 0xffffffde18034000 (O)
+qcom_logbuf_vendor_hooks 16384 0 - Live 0xffffffde1802d000 (O)
+qcom_logbuf_boot_log 20480 0 - Live 0xffffffde18024000 (O)
+qcom_glink_spss 24576 2 qcom_spss,glink_probe, Live 0xffffffde18010000 (O)
+qcom_glink_smem 24576 2 glink_probe,rproc_qcom_common, Live 0xffffffde18018000 (O)
+glink_pkt 40960 0 - Live 0xffffffde18002000 (O)
+qcom_glink 61440 8 qti_pmic_glink,qcom_spss,glink_probe,rproc_qcom_common,qrtr_smd,qcom_glink_spss,qcom_glink_smem,glink_pkt, Live 0xffffffde17fef000 (O)
+msm_qmp 32768 0 - Live 0xffffffde17fd4000 (O)
+qcom_aoss 40960 4 msm_kgsl,qcom_spss,qcom_q6v5,msm_qmp, Live 0xffffffde17fdc000 (O)
+qcom_spmi_adc5_gen3 49152 0 - Live 0xffffffde17fc4000 (O)
+qcom_pdc 24576 0 [permanent], Live 0xffffffde17fba000 (O)
+pmic_pon_log 24576 0 - Live 0xffffffde17fb1000 (O)
+i2c_msm_geni 69632 0 - Live 0xffffffde17f9c000 (O)
+msm_gpi 86016 2 spi_msm_geni,i2c_msm_geni, Live 0xffffffde17f83000 (O)
+msm_drm 2363392 0 - Live 0xffffffde17d3e000 (O)
+qcom_va_minidump 28672 2 msm_kgsl,msm_drm, Live 0xffffffde17d33000 (O)
+gpucc_sun 32768 0 - Live 0xffffffde17cff000 (O)
+gcc_sun 94208 0 - Live 0xffffffde17cfd000 (O)
+f_fs_ipc_log 49152 0 - Live 0xffffffde17d04000 (O)
+evacc_sun 24576 0 - Live 0xffffffde17cf4000 (O)
+dispcc_sun 65536 0 - Live 0xffffffde17ce1000 (O)
+clk_dummy 16384 1 debugcc_sun, Live 0xffffffde17cda000 (O)
+camcc_sun 77824 0 - Live 0xffffffde17cc4000 (O)
+cambistmclkcc_sun 24576 0 - Live 0xffffffde17cbb000 (O)
+clk_qcom 249856 16 dwc3_msm,videocc_sun,ufs_qcom,tcsrcc_sun,msm_kgsl,debugcc_sun,sdhci_msm,clk_rpmh,msm_drm,gpucc_sun,gcc_sun,evacc_sun,dispcc_sun,clk_dummy,camcc_sun,cambistmclkcc_sun, Live 0xffffffde17c7a000 (O)
+crm_v2 53248 4 icc_bcm_voter,qcom_rpmh,msm_drm,clk_qcom, Live 0xffffffde17c69000 (O)
+bcl_pmic5 24576 0 - Live 0xffffffde17c60000 (O)
+qcom_ipc_logging 40960 30 usb_f_qdss,usb_f_gsi,dwc3_msm,ufs_qcom,ucsi_qti_glink,qti_ocp_notifier,sps_drv,spi_msm_geni,smp2p,sdhci_msm,altmode_glink,qti_pmic_glink,glink_probe,rpmh_regulator,qrtr,qcom_tsens,qcom_rpmh,qcom_glink_smem,glink_pkt,qcom_glink,msm_qmp,qcom_aoss,qcom_spmi_adc5_gen3,qcom_pdc,pmic_pon_log,i2c_msm_geni,msm_gpi,f_fs_ipc_log,crm_v2,bcl_pmic5,[permanent], Live 0xffffffde17c52000 (O)
+qcom_dload_mode 20480 0 - Live 0xffffffde17c4a000 (O)
+memory_dump_v2 28672 0 - Live 0xffffffde17c40000 (O)
+dcc_v2 45056 0 - Live 0xffffffde17c31000 (O)
+minidump 61440 10 ufs_qcom,msm_kgsl,qcom_wdt_core,qcom_logbuf_vendor_hooks,qcom_logbuf_boot_log,qcom_va_minidump,qcom_ipc_logging,qcom_dload_mode,memory_dump_v2,dcc_v2, Live 0xffffffde17c1e000 (O)
+smem 28672 11 socinfo,smp2p_sleepstate,smp2p,qcom_q6v5,rproc_qcom_common,qcom_smd,qcom_glink_spss,qcom_glink_smem,msm_qmp,msm_gpi,minidump, Live 0xffffffde17c13000 (O)
+hdcp_qseecom_dlkm 57344 0 - Live 0xffffffde17c01000 (O)
+smcinvoke_dlkm 81920 2 smmu_proxy_dlkm,hdcp_qseecom_dlkm, Live 0xffffffde17bde000 (O)
+mem_object 24576 1 smcinvoke_dlkm, Live 0xffffffde17be8000 (O)
+si_core_module 61440 2 smcinvoke_dlkm,mem_object, Live 0xffffffde17bcb000 (O)
+sg 45056 0 - Live 0xffffffde17bbc000 (O)
+msm_sysstats 28672 1 msm_kgsl, Live 0xffffffde17bb1000 (O)
+qcom_dma_heaps 69632 2 smmu_proxy_dlkm,msm_sysstats,[permanent], Live 0xffffffde17b9c000 (O)
+mem_buf 40960 0 - Live 0xffffffde17b91000 (O)
+mem_buf_msgq 28672 1 mem_buf, Live 0xffffffde17b61000 (O)
+mem_buf_dev 122880 8 msm_kgsl,qcedev_mod_dlkm,smmu_proxy_dlkm,msm_drm,mem_object,qcom_dma_heaps,mem_buf,mem_buf_msgq, Live 0xffffffde17b6f000 (O)
+gunyah_loader 94208 2 qrtr_gunyah,mem_buf, Live 0xffffffde17b46000 (O)
+secure_buffer 36864 4 msm_kgsl,qcom_dma_heaps,mem_buf_dev,gunyah_loader, Live 0xffffffde17b39000 (O)
+msm_performance 45056 1 msm_kgsl,[permanent], Live 0xffffffde17b2a000 (O)
+cpucp_fast 16384 0 - Live 0xffffffde17b1b000 (O)
+sched_walt_stub 20480 4 ufs_qcom,thermal_pause,msm_performance,cpucp_fast, Live 0xffffffde17b22000 (O)
+rtg 20480 0 - Live 0xffffffde17b13000 (O)
+rtc_pm8xxx 16384 0 - Live 0xffffffde17b0c000 (O)
+repeater_qti_pmic_eusb2 20480 0 - Live 0xffffffde17b04000 (O)
+phy_msm_snps_eusb2 32768 0 - Live 0xffffffde17af8000 (O)
+phy_msm_m31_eusb2 28672 0 - Live 0xffffffde17aed000 (O)
+repeater 20480 4 dwc3_msm,repeater_qti_pmic_eusb2,phy_msm_snps_eusb2,phy_msm_m31_eusb2, Live 0xffffffde17ae5000 (O)
+nb7vpq904m 28672 0 - Live 0xffffffde17ada000 (O)
+redriver 20480 2 dwc3_msm,nb7vpq904m, Live 0xffffffde17ad2000 (O)
+qti_thermal_vendor_hooks 16384 0 - Live 0xffffffde17ac3000 (O)
+qcom_spmi_pmic 20480 0 - Live 0xffffffde17aca000 (O)
+qti_regmap_debugfs 28672 2 wcd_usbss_i2c,qcom_spmi_pmic, Live 0xffffffde17ab8000 (O)
+qseecom_proxy 20480 3 hdcp_qseecom_dlkm,smcinvoke_dlkm,si_core_module, Live 0xffffffde17ab0000 (O)
+qrng_dlkm 24576 0 - Live 0xffffffde17aa6000 (O)
+qnoc_qos 16384 1 qnoc_sun, Live 0xffffffde17a9f000 (O)
+qcom_pd_mapper 28672 0 - Live 0xffffffde17a94000 (O)
+qcom_pdr_msg 20480 2 pdr_interface,qcom_pd_mapper, Live 0xffffffde17a8c000 (O)
+qmi_helpers 36864 4 qcom_sysmon,pdr_interface,qcom_pd_mapper,qcom_pdr_msg, Live 0xffffffde17a7f000 (O)
+arm_smmu 139264 0 - Live 0xffffffde17a61000 (O)
+qcom_iommu_util 81920 3 msm_kgsl,msm_drm,arm_smmu,[permanent], Live 0xffffffde17a49000 (O)
+qcom_ice 28672 3 ufs_qcom,ufshcd_crypto_qti,sdhci_msm, Live 0xffffffde17a36000 (O)
+pinctrl_sun 110592 0 - Live 0xffffffde17a18000 (O)
+pinctrl_msm 49152 3 sdhci_msm,msm_drm,pinctrl_sun, Live 0xffffffde17a08000 (O)
+mdt_loader 24576 3 msm_kgsl,qcom_spss,gunyah_loader, Live 0xffffffde179fe000 (O)
+gic_intr_routing 28672 0 - Live 0xffffffde179f3000 (O)
+eud 28672 0 - Live 0xffffffde179e8000 (O)
+qcom_scm 126976 26 tz_log_dlkm,msm_kgsl,governor_msm_adreno_tz,qcom_spss,qrtr_gunyah,qcom_wdt_core,qcom_pdc,msm_drm,qcom_dload_mode,memory_dump_v2,hdcp_qseecom_dlkm,smcinvoke_dlkm,mem_object,si_core_module,qcom_dma_heaps,gunyah_loader,secure_buffer,phy_msm_snps_eusb2,phy_msm_m31_eusb2,arm_smmu,qcom_iommu_util,qcom_ice,pinctrl_msm,mdt_loader,gic_intr_routing,eud, Live 0xffffffde179c5000 (O)
+qcom_tzmem 24576 1 qcom_scm, Live 0xffffffde179bb000 (O)
+qcom_scmi_vendor 16384 0 - Live 0xffffffde179b4000 (O)
+qcom_pmu_lib 36864 1 msm_performance, Live 0xffffffde179a7000 (O)
+qcom_scmi_client 16384 1 qcom_pmu_lib, Live 0xffffffde179a0000 (O)
+qcom_ramdump 24576 0 - Live 0xffffffde17996000 (O)
+qcom_pil_info 20480 0 - Live 0xffffffde1798d000 (O)
+qcom_llcc_pmu 24576 1 qcom_pmu_lib, Live 0xffffffde17983000 (O)
+qcom_hwspinlock 16384 0 - Live 0xffffffde1797c000 (O)
+qcom_cpucp 20480 0 - Live 0xffffffde17973000 (O)
+qcom_cpu_vendor_hooks 16384 0 - Live 0xffffffde1796c000 (O)
+qcom_vadc_common 32768 1 qcom_spmi_adc5_gen3, Live 0xffffffde17961000 (O)
+qcom_spmi_temp_alarm 24576 0 - Live 0xffffffde17958000 (O)
+qcom_reboot_reason 16384 0 - Live 0xffffffde17951000 (O)
+qcom_ipcc 24576 0 [permanent], Live 0xffffffde17947000 (O)
+qcom_cpufreq_thermal 16384 0 [permanent], Live 0xffffffde17940000 (O)
+qcom_cpufreq_hw 36864 0 - Live 0xffffffde17933000 (O)
+gdsc_regulator 32768 1 clk_qcom, Live 0xffffffde17927000 (O)
+proxy_consumer 24576 2 rpmh_regulator,gdsc_regulator, Live 0xffffffde1791d000 (O)
+printk_enhance 20480 0 - Live 0xffffffde1790c000 (O)
+pm8941_pwrkey 20480 1 msm_drm, Live 0xffffffde17912000 (O)
+qcom_pon 16384 0 - Live 0xffffffde17905000 (O)
+reboot_mode 20480 1 qcom_pon, Live 0xffffffde178fd000 (O)
+plat_common 36864 0 - Live 0xffffffde178f1000 (O)
+pinctrl_spmi_mpp 28672 0 - Live 0xffffffde178e7000 (O)
+pinctrl_spmi_gpio 40960 0 - Live 0xffffffde178da000 (O)
+phy_qcom_ufs_qrbtc_sdm845 24576 0 - Live 0xffffffde178d0000 (O)
+phy_qcom_ufs_qmp_v4_sun 24576 0 - Live 0xffffffde178c6000 (O)
+phy_qcom_ufs 40960 3 ufs_qcom,phy_qcom_ufs_qrbtc_sdm845,phy_qcom_ufs_qmp_v4_sun, Live 0xffffffde178b8000 (O)
+phy_qcom_emu 20480 0 - Live 0xffffffde178af000 (O)
+phy_msm_ssusb_qmp 24576 0 - Live 0xffffffde17893000 (O)
+phy_generic 20480 0 - Live 0xffffffde178a7000 (O)
+perf_actuator 20480 0 - Live 0xffffffde17899000 (O)
+panel_event_notifier 20480 1 xiaomi_touch, Live 0xffffffde1788b000 (O)
+nvmem_qfprom 20480 0 - Live 0xffffffde17882000 (O)
+nvmem_qcom_spmi_sdam 16384 0 - Live 0xffffffde1787b000 (O)
+msm_dma_iommu_mapping 24576 1 qcom_dma_heaps, Live 0xffffffde17871000 (O)
+miev 20480 0 - Live 0xffffffde17869000 (O)
+mi_ubt 20480 0 - Live 0xffffffde17860000 (O)
+llcc_qcom 57344 1 msm_kgsl, Live 0xffffffde1784f000 (O)
+ipclite 61440 1 synx_driver, Live 0xffffffde1783c000 (O)
+iommu_logger 20480 1 arm_smmu, Live 0xffffffde17833000 (O)
+icc_debug 24576 1 icc_rpmh, Live 0xffffffde17829000 (O)
+icc_clk 16384 1 clk_qcom, Live 0xffffffde17822000 (O)
+hwid 20480 1 wcd_usbss_i2c, Live 0xffffffde1781a000 (O)
+gh_mem_notifier 16384 1 mem_buf_dev, Live 0xffffffde17813000 (O)
+gh_rm_drv 118784 6 qrtr_gunyah,mem_buf_dev,gunyah_loader,secure_buffer,qcom_scm,gh_mem_notifier, Live 0xffffffde177f2000 (O)
+gh_msgq 28672 3 smmu_proxy_dlkm,mem_buf_msgq,gh_rm_drv, Live 0xffffffde177e3000 (O)
+gh_dbl 32768 2 qrtr_gunyah,gh_rm_drv, Live 0xffffffde177e7000 (O)
+gh_arm_drv 20480 1 gh_rm_drv, Live 0xffffffde177d8000 (O)
+deferred_free_helper 16384 1 qcom_dma_heaps,[permanent], Live 0xffffffde177cb000 (O)
+debug_symbol 16384 3 qcom_logbuf_vendor_hooks,minidump,qcom_cpu_vendor_hooks,[permanent], Live 0xffffffde177c4000 (O)
+debug_regulator 28672 3 stub_regulator,rpmh_regulator,gdsc_regulator, Live 0xffffffde177b9000 (O)
+cqhci 36864 1 sdhci_msm, Live 0xffffffde177ac000 (O)
+cpu_phys_log_map 16384 2 qcom_pmu_lib,qcom_llcc_pmu,[permanent], Live 0xffffffde177a5000 (O)
+cpu_hotplug 16384 0 - Live 0xffffffde17780000 (O)
+coresight 106496 1 msm_kgsl, Live 0xffffffde17787000 (O)
+cmd_db 20480 6 msm_kgsl,icc_rpmh,rpmh_regulator,dcvs_fp,clk_rpmh,qcom_rpmh,[permanent], Live 0xffffffde17778000 (O)
+boottime 28672 0 - Live 0xffffffde1776d000 (O)
+[LOADED_MODULES_END]
+[SMOKE_DONE] pass=190 fail=0
+[    2.396482][    T1] reboot: Power down

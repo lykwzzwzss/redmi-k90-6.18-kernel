@@ -1,0 +1,40 @@
+diff -ru /home/kokomi/kernel_work/touch-warsaw/warsaw/xiaomi/xiaomi_touch_core.c /home/kokomi/kernel_work/android17-6.18/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c
+--- /home/kokomi/kernel_work/touch-warsaw/warsaw/xiaomi/xiaomi_touch_core.c	2026-12-15 13:16:35.866753537 +0800
++++ /home/kokomi/kernel_work/android17-6.18/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_core.c	2026-12-15 19:26:48.799167521 +0800
+@@ -79,7 +79,6 @@
+ 	netlink_cfg.groups = 0;
+ 	netlink_cfg.flags = 0;
+ 	netlink_cfg.input = nl_data_ready;
+-	netlink_cfg.cb_mutex = NULL;
+ 	nl_sk = netlink_kernel_create(&init_net, NETLINK_TEST, &netlink_cfg);
+ 
+ 	if (!nl_sk) {
+@@ -1133,7 +1132,7 @@
+ 	return 0;
+ }
+ 
+-static int xiaomi_touch_remove(struct platform_device *pdev)
++static void xiaomi_touch_remove(struct platform_device *pdev)
+ {
+ 	LOG_INFO("enter");
+ 	xiaomi_touch_evdev_remove();
+@@ -1146,7 +1145,6 @@
+ 	knock_node_release();
+ #endif
+ 	LOG_INFO("over");
+-	return 0;
+ }
+ 
+ #if defined(TOUCH_PLATFORM_XRING)
+diff -ru /home/kokomi/kernel_work/touch-warsaw/warsaw/xiaomi/xiaomi_touch_operations.c /home/kokomi/kernel_work/android17-6.18/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_operations.c
+--- /home/kokomi/kernel_work/touch-warsaw/warsaw/xiaomi/xiaomi_touch_operations.c	2026-12-15 13:16:35.866753537 +0800
++++ /home/kokomi/kernel_work/android17-6.18/vendor/xiaomi/proprietary/touch/driver/warsaw/xiaomi/xiaomi_touch_operations.c	2026-12-15 19:26:48.807167519 +0800
+@@ -321,7 +321,7 @@
+ 	.unlocked_ioctl = xiaomi_touch_dev_ioctl,
+ 	.compat_ioctl = xiaomi_touch_dev_ioctl,
+ 	.release = xiaomi_touch_dev_release,
+-	.llseek = no_llseek,
++	.llseek = noop_llseek,
+ };
+ 
+ static struct miscdevice misc_dev = {

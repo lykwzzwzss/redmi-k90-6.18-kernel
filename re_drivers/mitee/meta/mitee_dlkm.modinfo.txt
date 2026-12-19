@@ -1,0 +1,16 @@
+
+String dump of section '.modinfo':
+  [     0]  author=Linaro
+  [     e]  description=OP-TEE driver
+  [    28]  version=1.0
+  [    34]  license=GPL v2
+  [    43]  alias=platform:optee
+  [    58]  author=XiaoMi Limited
+  [    6e]  license=GPL v2
+  [    7d]  description=MITEE TUI
+  [    93]  built_with=DDK
+  [    a2]  vermagic=6.6.57-android15-8-4k SMP preempt mod_unload modversions aarch64
+  [    ec]  name=mitee_dlkm
+  [    fc]  depends=minidump,gh_rm_drv,secure_buffer,gh_msgq,qcom-scm
+  [   136]  srcversion=C45EA5B4A83C016538F3766
+

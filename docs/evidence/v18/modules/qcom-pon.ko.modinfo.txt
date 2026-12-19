@@ -1,0 +1,17 @@
+filename:       /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/verify_baseline/ramdisk/lib/modules/qcom-pon.ko
+built_with:     DDK
+description:    pm8916 Power On driver
+license:        GPL v2
+name:           qcom_pon
+depends:        reboot-mode
+alias:          of:N*T*Cqcom,pm8916-pon
+alias:          of:N*T*Cqcom,pm8916-ponC*
+alias:          of:N*T*Cqcom,pm8941-pon
+alias:          of:N*T*Cqcom,pm8941-ponC*
+alias:          of:N*T*Cqcom,pms405-pon
+alias:          of:N*T*Cqcom,pms405-ponC*
+alias:          of:N*T*Cqcom,pm8998-pon
+alias:          of:N*T*Cqcom,pm8998-ponC*
+alias:          of:N*T*Cqcom,pmk8350-pon
+alias:          of:N*T*Cqcom,pmk8350-ponC*
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64

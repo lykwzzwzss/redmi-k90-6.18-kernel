@@ -1,0 +1,7 @@
+Phase 2C-v18 qcom-pon/reboot-mode/qti_battery_charger module build record
+
+Started: 2026-12-17T16:41:07+08:00
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required low-memory flags):
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 --//build/kernel/kleaf:allow_ddk_unsafe_headers --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group //soc-repo:sun_perf/drivers/power/reset/qcom-pon //soc-repo:sun_perf/drivers/power/reset/reboot-mode //soc-repo:sun_perf/drivers/power/supply/qti_battery_charger 
+

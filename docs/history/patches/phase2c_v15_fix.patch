@@ -1,0 +1,163 @@
+--- a/vendor/qcom/opensource/display-drivers/targets/sun.bzl
++++ b/vendor/qcom/opensource/display-drivers/targets/sun.bzl
+@@ -11,8 +11,11 @@
+         ],
+         # K90 display bring-up set.  The DT connectors list requires DSI,
+         # SMMU and CESTA component providers; RSC is enabled as well.
+-        # DP/WB stay off (DP helpers are not built into this GKI image);
+-        # msm_drv.c omits their component matches while disabled.
++        # disp_cc-sun sync_state waits for every DT consumer to probe:
++        # - WB: enable the normal SDE writeback driver for wb-display@1/2.
++        # - DP: full DP cannot load because this GKI exports no drm_dp_*
++        #   helpers; CONFIG_DRM_MSM_DP stays off and the bind-only shim
++        #   selects CONFIG_DRM_MSM_DP_BIND_STUB for qcom,dp-display.
+         # Optional downstream features (HDCP, SMMU proxy, MMRM, HW fences,
+         # external display, VM, Xiaomi mi_disp) stay off.
+         # v15d diagnostic: compile the SDE VA-minidump registration path so
+@@ -22,8 +25,11 @@
+             "CONFIG_DRM_MSM_SDE",
+             "CONFIG_SYNC_FILE",
+             "CONFIG_DRM_MSM_DSI",
++            # Bind-only qcom,dp-display shim; full DP is intentionally off.
++            "CONFIG_DRM_MSM_DP_BIND_STUB",
+             "CONFIG_DSI_PARSER",
+             "CONFIG_DRM_SDE_RSC",
++            "CONFIG_DRM_SDE_WB",
+             "CONFIG_DRM_SDE_CESTA",
+             # sde_cesta calls crm_get_device(); without this option crm.h
+             # selects the -ENODEV stub instead of the real crm-v2 export.
+--- a/vendor/qcom/opensource/display-drivers/display_modules.bzl
++++ b/vendor/qcom/opensource/display-drivers/display_modules.bzl
+@@ -52,6 +52,9 @@
+             "msm/dp/dp_pll_4nm.c",
+             "msm/dp/dp_pll_3nm.c",
+          ],
++         "CONFIG_DRM_MSM_DP_BIND_STUB" : [
++            "msm/dp/dp_bind_stub.c",
++         ],
+          "CONFIG_DRM_MSM_DP_MST" : [
+             "msm/dp/dp_mst_drm.c",
+          ],
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_drv.h
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_drv.h
+@@ -1687,7 +1687,11 @@
+ }
+ #endif /* CONFIG_HDCP_QSEECOM */
+ 
+-#if IS_ENABLED(CONFIG_DRM_MSM_DP)
++/*
++ * CONFIG_DRM_MSM_DP_BIND_STUB is a display-target local option for the
++ * bind-only qcom,dp-display shim; full DP stays disabled.
++ */
++#if IS_ENABLED(CONFIG_DRM_MSM_DP) || IS_ENABLED(CONFIG_DRM_MSM_DP_BIND_STUB)
+ void __init dp_display_register(void);
+ void __exit dp_display_unregister(void);
+ #else
+@@ -1697,7 +1701,7 @@
+ static inline void __exit dp_display_unregister(void)
+ {
+ }
+-#endif /* CONFIG_DRM_MSM_DP */
++#endif /* CONFIG_DRM_MSM_DP || CONFIG_DRM_MSM_DP_BIND_STUB */
+ 
+ #if IS_ENABLED(CONFIG_DRM_SDE_RSC)
+ void __init sde_rsc_register(void);
+--- a/vendor/qcom/opensource/display-drivers/msm/sde/sde_wb.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde/sde_wb.c
+@@ -1046,14 +1046,14 @@
+  * sde_wb_remove - unload writeback module
+  * @pdev:	Pointer to platform device
+  */
+-static int sde_wb_remove(struct platform_device *pdev)
++static void sde_wb_remove(struct platform_device *pdev)
+ {
+ 	struct sde_wb_device *wb_dev;
+ 	struct sde_wb_device *curr, *next;
+ 
+ 	wb_dev = platform_get_drvdata(pdev);
+ 	if (!wb_dev)
+-		return 0;
++		return;
+ 
+ 	SDE_DEBUG("\n");
+ 
+@@ -1073,8 +1073,6 @@
+ 
+ 	platform_set_drvdata(pdev, NULL);
+ 	devm_kfree(&pdev->dev, wb_dev);
+-
+-	return 0;
+ }
+ 
+ static const struct of_device_id dt_match[] = {
+--- a/vendor/qcom/opensource/display-drivers/msm/sde/sde_encoder_phys_wb.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde/sde_encoder_phys_wb.c
+@@ -2561,7 +2561,7 @@
+ 	}
+ 
+ 	/* allocate gem tracking object */
+-	info = drm_get_format_info(dev, &mode_cmd);
++	info = drm_get_format_info(dev, mode_cmd.pixel_format, mode_cmd.modifier[0]);
+ 	nplanes = info->num_planes;
+ 	if (nplanes >= SDE_MAX_PLANES) {
+ 		SDE_ERROR("[enc:%d wb:%d] requested format has too many planes:%d\n",
+--- /dev/null
++++ b/vendor/qcom/opensource/display-drivers/msm/dp/dp_bind_stub.c
+@@ -0,0 +1,57 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Copyright (c) 2024-2025 Qualcomm Innovation Center, Inc. All rights reserved.
++ */
++
++/*
++ * Bind-only consumer shim for qcom,dp-display while full DP is disabled.
++ *
++ * disp_cc-sun's sync_state() is blocked while any DT clock consumer has not
++ * probed. Full DP cannot be enabled in this GKI image because none of the
++ * drm_dp_* helper symbols are exported. This driver only claims the DP
++ * platform device so fw_devlink marks the consumer bound; it does not touch
++ * DP hardware, clocks, regulators, DRM, or USB-C altmode. The real DP driver
++ * provides these entry points when CONFIG_DRM_MSM_DP is enabled.
++ */
++
++#include <linux/init.h>
++#include <linux/kconfig.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++
++#include "msm_drv.h"
++
++#if !IS_ENABLED(CONFIG_DRM_MSM_DP)
++
++static int msm_dp_bind_stub_probe(struct platform_device *pdev)
++{
++	dev_info(&pdev->dev, "bound only for dispcc sync_state (full DP disabled)\n");
++	return 0;
++}
++
++static const struct of_device_id msm_dp_bind_stub_match[] = {
++	{ .compatible = "qcom,dp-display" },
++	{ }
++};
++
++static struct platform_driver msm_dp_bind_stub_driver = {
++	.probe = msm_dp_bind_stub_probe,
++	.driver = {
++		.name = "msm_dp_bind_stub",
++		.of_match_table = msm_dp_bind_stub_match,
++		.suppress_bind_attrs = true,
++	},
++};
++
++void __init dp_display_register(void)
++{
++	platform_driver_register(&msm_dp_bind_stub_driver);
++}
++
++void __exit dp_display_unregister(void)
++{
++	platform_driver_unregister(&msm_dp_bind_stub_driver);
++}
++
++#endif /* !CONFIG_DRM_MSM_DP */

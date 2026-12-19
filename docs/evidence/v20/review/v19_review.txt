@@ -1,0 +1,41 @@
+Phase 2C-v20: v19 artifact review (offline)
+Date: 2026-12-18
+Scope: re-verify hashes, touch diff, closure/CRC, and v7->v8 payload delta. No rebuild, no device access.
+
+[baseline images, current]
+5eddba5313c774cb2110f15e31b8f3d5c625659033ff04143c725057ea0291e0  boot_618_v18_ksu_avb.img
+c3dbc92bf6c65b659b55ced622521e940c9a81fb0565cac274ba95abc0522ec8  vendor_boot_618_phase2c_v18_avb.img
+a0c33331e622cb981d19eadc55e2a7237352fa783003c002702d8675d45833eb  vendor_dlkm_618_v7.img
+5bf70cccaa406e00fbaedab6b3b082b07e7ef2a31e4b35727351d72dbf8383ec  vendor_boot_618_phase2c_v18_battery_candidate_avb.img
+8887ba8bf8d1caa2fce501b61a3c864eb38777ddfe2ec3e3688ceff88387d06f  vendor_dlkm_618_v8.img
+Matches v19 expected hashes: PASS.
+
+[touch source]
+pre  sha256 d0049fae7947b188fff8a3b69a1a72a7970965718c7b586f5563bff32c9e25ec
+post sha256 725d389aad8dfd7ac4870f28c447a83823d5158f1696f2f81101023115cce581 (current source, matches v19 post)
+diff: HTC_PROJECT_CFG_NAME -> annibale_gtp_thp_config.ini; ABS_MT_POSITION_X/Y max -> panel_max_x/y - 1.
+Only these two hunks. Copy: evidence/source/goodix_ts_core_v8_minimal.diff
+
+[module]
+goodix_core.ko (v19 build): 559656 bytes, sha256 c6a0f149a853e23b2cb715804f407d2a69dee0d55159f8ede0b2eb23732a34fb
+vermagic: 6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+depends: xiaomi_touch
+build: BUILD_RC=0, Elapsed 76.876s; low-memory Bazel args used:
+  tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 \
+    --//build/kernel/kleaf:allow_ddk_unsafe_headers \
+    --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group \
+    //vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core
+log: evidence/review/v19_goodix_core_v8_build.log
+
+[closure]
+modules=193 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+[vendor_dlkm v7 vs v8]
+Extracted both with fsck.erofs; 7 regular files each. Only lib/modules/goodix_core.ko differs:
+  v7: 2f3cfd89c4c9a4681a7d2f0cfc56d9ad8c7e43c49711efe0775becb710f7636c
+  v8: c6a0f149a853e23b2cb715804f407d2a69dee0d55159f8ede0b2eb23732a34fb
+k90_dlkm_ready.ko, qcom_q6v5_pas.ko, modules.alias/.dep/.load/.softdep are byte-identical.
+EROFS v8: 270336 bytes, compat SB_CHKSUM MTIME, incompat LZ4_0PADDING, uuid dcb3819c-a714-58d0-b489-c9bffff30c3f, blocksize 4096.
+v19 evidence reported fsck 0 errors, 7 files xattr size 16 uid/gid 0 mode 0644, EXTRACT_HASH_VERIFY=PASS.
+No defect found in v19. Touch fix carried unchanged into v20.

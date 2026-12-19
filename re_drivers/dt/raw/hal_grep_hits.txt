@@ -1,0 +1,16 @@
+odm/lib64/vendor.xiaomi.hardware.otrpagent@2.0-impl.so
+odm/lib64/libteecli.so
+odm/bin/miteelog
+odm/bin/mitee_shell
+odm/bin/tee-supplicant
+=== etc ===
+vendor/etc/selinux/vendor_property_contexts
+vendor/etc/selinux/vendor_file_contexts
+vendor/etc/selinux/vendor_sepolicy.cil
+odm/etc/selinux/odm_sepolicy.cil
+odm/etc/selinux/precompiled_sepolicy
+odm/etc/init/mseccam.rc
+odm/etc/init/miface_start_wait_mitee_boot_completed.rc
+odm/etc/init/misecmedia.rc
+odm/etc/init/miteelog.rc
+odm/etc/init/tee-supplicant.rc

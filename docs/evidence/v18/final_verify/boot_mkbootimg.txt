@@ -1,0 +1,1 @@
+--header_version 4 --kernel out/kernel --ramdisk out/ramdisk --cmdline ''

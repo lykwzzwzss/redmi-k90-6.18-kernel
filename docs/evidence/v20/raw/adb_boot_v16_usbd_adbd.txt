@@ -1,0 +1,17 @@
+SOURCE: scratch/v16_logs/v16_logcat.txt (android 15 userspace, 6.18 kernel boot; BootAnimation running at this time; logcat -d dump)
+Selected lines: usbd / setCurrentUsbFunctions / adbd FFS / GADGET pullup. Note two usbd PIDs 2132 and 2255, one adbd PID 2234.
+
+12-17 14:26:49.877  2132  2132 I usbd    : persistent prop is adb
+12-17 14:26:49.897  2132  2132 I usbd    : Usb AIDL HAL found.
+12-17 14:26:49.897  1173  1173 I libusbconfigfs: setCurrentUsbFunctions None
+12-17 14:26:49.918  2255  2255 I usbd    : persistent prop is adb
+12-17 14:26:49.936  2234  2234 I adbd    : adbd started
+12-17 14:26:49.936  2234  2317 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+12-17 14:26:49.998  1173  1173 I libusbconfigfs: setCurrentUsbFunctions Adb
+12-17 14:26:49.998  2255  2255 I usbd    : Usb AIDL HAL found.
+12-17 14:26:50.523  1173  2365 I libusbconfigfs: GADGET pulled up
+12-17 14:26:50.523  1173  1173 I libusbconfigfs: setCurrentUsbFunctions None
+12-17 14:26:50.525  2234  2319 I adbd    : UsbFfs: connection terminated: monitor thread finished
+12-17 14:26:50.624  2234  2317 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+12-17 14:26:50.625  1173  1173 I libusbconfigfs: setCurrentUsbFunctions Adb
+12-17 14:26:51.150  1173  2442 I libusbconfigfs: GADGET pulled up

@@ -1,0 +1,179 @@
+Phase 2C-v12 live final verification
+offline only: no device connection, no adb/fastboot, no flashing
+
+## 0. source, symbol, build and patch preconditions
+SOURCE_SYMBOL_BUILD_PATCH_PRECONDITIONS=PASS
+
+## 1. v12 and all earlier images preserved
+vendor_boot_618_phase2c_avb.img: OK
+vendor_boot_618_phase2c_capture_avb.img: OK
+vendor_boot_618_phase2c_v2_avb.img: OK
+vendor_boot_618_phase2c_v2_capture_avb.img: OK
+vendor_boot_618_phase2c_v3_avb.img: OK
+vendor_boot_618_phase2c_v3_capture_avb.img: OK
+vendor_boot_618_phase2c_v4_avb.img: OK
+vendor_boot_618_phase2c_v4_capture_avb.img: OK
+vendor_boot_618_phase2c_v5_avb.img: OK
+vendor_boot_618_phase2c_v5_capture_avb.img: OK
+vendor_boot_618_phase2c_v6_avb.img: OK
+vendor_boot_618_phase2c_v6_capture_avb.img: OK
+vendor_boot_618_phase2c_v7_avb.img: OK
+vendor_boot_618_phase2c_v7_capture_avb.img: OK
+vendor_boot_618_phase2c_v8_avb.img: OK
+vendor_boot_618_phase2c_v8_capture_avb.img: OK
+vendor_boot_618_phase2c_v9_avb.img: OK
+vendor_boot_618_phase2c_v9_capture_avb.img: OK
+vendor_boot_618_phase2c_v10_avb.img: OK
+vendor_boot_618_phase2c_v10_capture_avb.img: OK
+vendor_dlkm_618_v7.img: OK
+vendor_boot_618_phase2c_v11_avb.img: OK
+vendor_boot_618_phase2c_v11_capture_avb.img: OK
+vendor_boot_618_phase2c_v12_avb.img: OK
+vendor_boot_618_phase2c_v12_capture_avb.img: OK
+PRIOR_IMAGES_LIVE_PRESERVED=PASS
+
+## 2. AVB verify_image and info_image (live)
+Verifying image /tmp/phase2c_v12_live_verify_avb/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v12_live_verify_avb/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v12_live_verify_avb/vendor_boot.img for image of 11395072 bytes
+AVB_VERIFY_LIVE=PASS
+
+## 3. unpack stock, v12 and live images; extract vendor_dlkm
+unpack=stock,v12,live,vendor_dlkm
+
+## 4. DTB/fstab/bootconfig checks
+live DTB == stock DTB
+live fstab.qcom == v12 fstab.qcom
+live bootconfig == v12 bootconfig
+FSTAB_BOOTCONFIG_DTB_LIVE=PASS
+
+## 5. exact module set and manifest delta vs v12
+v12_modules=187 live_modules=188 added=k90_kmsg_ro.ko first_load_line=k90_kmsg_ro.ko
+new_mod_sha256=03a5a51a350d7e5d495be18c9e1792dcb956fde704fe730071d2991b5ac973f3
+MODULE_DELTA_AND_MANIFESTS_LIVE=PASS
+
+## 6. standalone closure 188 and merged closure 191
+modules=188 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+closure total 188 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone closure_set 188 == extracted payload: PASS
+modules=191 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+closure total 191 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+merged closure_set 191 == extracted payload: PASS
+STANDALONE_CLOSURE_LIVE_188=PASS
+MERGED_CLOSURE_LIVE_191=PASS
+
+## 7. QEMU 6.18 test with the live image's 188 modules
+[qemu] compiling static test init
+[qemu] staging 188 modules and test tools
+[qemu] packing initramfs
+[qemu] launching 6.18 Image, 188 modules, timeout=180s
+[qemu] Exited rc=0, log saved to /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v12_live/evidence/qemu/qemu_kmsg_live.log
+Smoke completed : True
+Modules PASS    : 188
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+QEMU /proc/k90_kmsg verification summary
+expected_modules=188
+
+== parser output ==
+Smoke completed : True
+Modules PASS    : 188
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+
+== required evidence lines ==
+[K90_KMSG_STAT] mode=0444 uid=0 gid=0 size=0 regular=yes
+[K90_KMSG_UID] UID=2000 EUID=2000
+-r--r--r-- 1 root root 0 2026-12-16 05:51 /proc/k90_kmsg
+[K90_KMSG_FIRST_LINE] [    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[K90_KMSG_READ] bytes=22422 lines=300 boot_first=1 linux_marker=1 module_marker=1
+[K90_KMSG_READ] PASS complete read as UID 2000
+[K90_KMSG_UNLOAD] PASS /proc/k90_kmsg removed
+[K90_KMSG_TEST] PASS
+[SMOKE_DONE] pass=188 fail=0
+
+== cat /proc/k90_kmsg | head output segment ==
++ printf '[K90_KMSG_CMD] cat /proc/k90_kmsg | head\n'
+[K90_KMSG_CMD] cat /proc/k90_kmsg | head
++ cat /proc/k90_kmsg
++ head
+[    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+[    0.000000][    T0] Linux version 6.18.39-android17-6-maybe-dirty-4k (kleaf@build-host) (Android (15682573, +pgo, +bolt, +lto, +mlgo, based on r596125) clang version 22.0.2 (https://android.googlesource.com/toolchain/llvm-project de03d430485c884861198b25459851f429cbdbad), LLD 22.0.2 (/mnt/disks/build-disk/src/googleplex-android/llvm-r596125-release/out/llvm-project/llvm de03d430485c884861198b25459851f429cbdbad)) #1 SMP PREEMPT Thu Jan  1 00:00:00 UTC 1970
+[    0.000000][    T0] KASLR enabled
+[    0.000000][    T0] random: crng init done
+[    0.000000][    T0] Machine model: linux,dummy-virt
+[    0.000000][    T0] KVM is not available. Ignoring kvm-arm.mode
+[    0.000000][    T0] earlycon: pl11 at MMIO 0x0000000009000000 (options '')
+[    0.000000][    T0] printk: legacy bootconsole [pl11] enabled
+[    0.000000][    T0] Enabling dynamic shadow call stack
+[    0.000000][    T0] efi: UEFI not found.
+
+== checks ==
+module_pass_count        PASS count=188
+module_fail_zero         PASS count=0
+parse_rc_zero            PASS rc=0
+parse_modules_pass       PASS
+parse_modules_fail_zero  PASS
+parse_findings_zero      PASS
+parse_verdict_pass       PASS
+ls_mode_line             PASS matches=1
+uid_2000                 PASS
+mode_pass                PASS
+write_denied             PASS
+unload_pass              PASS
+test_pass                PASS
+smoke_done               PASS
+ls_cmd_marker            PASS
+cat_head_cmd_marker      PASS
+full_read_metadata       PASS [K90_KMSG_READ] bytes=22422 lines=300 boot_first=1 linux_marker=1 module_marker=1
+first_line_boot          PASS [K90_KMSG_FIRST_LINE] [    0.000000][    T0] Booting Linux on physical CPU 0x0000000000 [0x414fd0b1]
+head_has_boot_line       PASS
+head_has_version_line    PASS
+head_line_count          PASS dmesg_lines=10
+QEMU_KMSG_RO_LIVE_TEST=PASS
+PHASE2C_V12_LIVE_QEMU_TEST=PASS
+QEMU_KMSG_RO_LIVE_TEST=PASS
+
+## 8. metadata, symbols and final hashes
+
+String dump of section '.modinfo':
+  [     0]  built_with=DDK
+  [     f]  description=Read-only /proc/k90_kmsg kernel log exporter
+  [    48]  license=GPL
+  [    54]  name=k90_kmsg_ro
+  [    65]  depends=
+  [    6e]  vermagic=6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+
+16520 /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/k90/stubs/k90_kmsg_ro/k90_kmsg_ro.ko
+03a5a51a350d7e5d495be18c9e1792dcb956fde704fe730071d2991b5ac973f3  /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/k90/stubs/k90_kmsg_ro/k90_kmsg_ro.ko
+
+                 U kfree
+                 U __kmalloc_cache_noprof
+                 U kmalloc_caches
+                 U kmsg_dump_get_line
+                 U kmsg_dump_rewind
+                 U kvfree
+                 U __kvmalloc_node_noprof
+                 U mem_alloc_profiling_key
+                 U _printk
+                 U proc_create
+                 U proc_remove
+                 U seq_lseek
+                 U seq_open
+                 U seq_read
+                 U seq_release
+                 U seq_write
+                 U __stack_chk_fail
+
+PRIMARY_PATH_SYMBOLS_AVAILABLE=PASS
+FALLBACK_REGISTER_CONSOLE_NEEDED=NO
+365f59e95d7278d5825bb2d0a55f35a2a012c936245e4e9248ace4303244d308  out_phase2_boot/vendor_boot_618_phase2c_v12_live_avb.img
+a0c33331e622cb981d19eadc55e2a7237352fa783003c002702d8675d45833eb  out_phase2_boot/vendor_dlkm_618_v7.img
+1d5797273103fee342350ce13f6c9be89467d656fe97e422651fc53be9153be8  phase2c_v12_live_kmsg_ro.patch
+03a5a51a350d7e5d495be18c9e1792dcb956fde704fe730071d2991b5ac973f3  out_phase2_boot/phase2c_v12_live/evidence/k90_kmsg_ro.ko
+1a367dec0dfae8d7a39e19e0c5a9b80f40e255012e7f6232e506466b2d627466  out_phase2_boot/phase2c_v12_live/evidence/qemu/qemu_kmsg_summary.txt
+PHASE2C_V12_LIVE_FINAL_VERIFICATION=PASS

@@ -1,0 +1,26 @@
+First qti_battery_charger.ko build attempt (6.18.39):
+66-
+67-Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+68:/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/soc-repo/drivers/power/supply/qti_battery_charger.c:1452:10: error: no member named 'of_node' in 'struct power_supply_config'
+69- 1452 |         psy_cfg.of_node = bcdev->dev->of_node;
+70-      |         ~~~~~~~ ^
+71-1 error generated.
+72-make[4]: *** [/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/common/scripts/Makefile.build:291: drivers/power/supply/qti_battery_charger.o] Error 1
+73-make[3]: *** [/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/common/Makefile:2118: .] Error 2
+74-make[2]: *** [/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/53/execroot/_main/common/Makefile:266: __sub-make] Error 2
+75-make[1]: *** [Makefile:266: __sub-make] Error 2
+76-make: *** [Makefile:50: modules] Error 2
+--- source context
+};
+
+static int battery_chg_init_psy(struct battery_chg_dev *bcdev)
+{
+	struct power_supply_config psy_cfg = {};
+	int rc;
+
+	psy_cfg.drv_data = bcdev;
+	psy_cfg.of_node = bcdev->dev->of_node;
+	bcdev->psy_list[PSY_TYPE_USB].psy =
+		devm_power_supply_register(bcdev->dev, &usb_psy_desc, &psy_cfg);
+	if (IS_ERR(bcdev->psy_list[PSY_TYPE_USB].psy)) {
+		rc = PTR_ERR(bcdev->psy_list[PSY_TYPE_USB].psy);

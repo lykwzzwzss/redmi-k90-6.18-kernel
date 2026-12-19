@@ -1,0 +1,96 @@
+===== blob 0: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob0.dtb.dts
++++ candidate_blob0.dtb.dts
+@@ -10880,7 +10880,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 1: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob1.dtb.dts
++++ candidate_blob1.dtb.dts
+@@ -10330,7 +10330,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 2: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob2.dtb.dts
++++ candidate_blob2.dtb.dts
+@@ -10880,7 +10880,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 3: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob3.dtb.dts
++++ candidate_blob3.dtb.dts
+@@ -10330,7 +10330,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 4: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob4.dtb.dts
++++ candidate_blob4.dtb.dts
+@@ -10880,7 +10880,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 5: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob5.dtb.dts
++++ candidate_blob5.dtb.dts
+@@ -10330,7 +10330,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 6: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob6.dtb.dts
++++ candidate_blob6.dtb.dts
+@@ -10880,7 +10880,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 
+===== blob 7: /soc/qcom,pmic_glink/qcom,battery_charger status: 'disabled' -> 'okay' =====
+--- stock_blob7.dtb.dts
++++ candidate_blob7.dtb.dts
+@@ -10330,7 +10330,7 @@
+ 
+ 			qcom,battery_charger {
+ 				compatible = "qcom,battery-charger";
+-				status = "disabled";
++				status = "okay";
+ 				phandle = <0x453>;
+ 			};
+ 

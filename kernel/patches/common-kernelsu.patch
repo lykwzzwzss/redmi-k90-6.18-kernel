@@ -1,0 +1,41 @@
+diff --git a/bazel/modules.bzl b/bazel/modules.bzl
+index a95702714..fd70c1e07 100644
+--- a/bazel/modules.bzl
++++ b/bazel/modules.bzl
+@@ -7,6 +7,7 @@
+ load(
+     ":bazel/modules_private.bzl",
+     _get_gki_modules_list = "get_gki_modules_list",
++    _get_gki_modules_superset = "get_gki_modules_superset",
+     _get_kunit_modules_list = "get_kunit_modules_list",
+     _get_kunit_modules_superset = "get_kunit_modules_superset",
+ )
+@@ -14,5 +15,6 @@ load(
+ visibility("public")
+ 
+ get_gki_modules_list = _get_gki_modules_list
++get_gki_modules_superset = _get_gki_modules_superset
+ get_kunit_modules_list = _get_kunit_modules_list
+-get_kunit_modules_superset = _get_kunit_modules_superset
++get_kunit_modules_superset = _get_kunit_modules_superset
+\ No newline at end of file
+diff --git a/drivers/Kconfig b/drivers/Kconfig
+index 4915a6386..b19fd02e7 100644
+--- a/drivers/Kconfig
++++ b/drivers/Kconfig
+@@ -251,4 +251,6 @@ source "drivers/hte/Kconfig"
+ 
+ source "drivers/cdx/Kconfig"
+ 
++source "drivers/kernelsu/Kconfig"
++
+ endmenu
+diff --git a/drivers/Makefile b/drivers/Makefile
+index 8e1ffa435..9b2c53904 100644
+--- a/drivers/Makefile
++++ b/drivers/Makefile
+@@ -197,3 +197,4 @@ obj-$(CONFIG_DPLL)		+= dpll/
+ 
+ obj-$(CONFIG_DIBS)		+= dibs/
+ obj-$(CONFIG_S390)		+= s390/
++obj-$(CONFIG_KSU)		+= kernelsu/

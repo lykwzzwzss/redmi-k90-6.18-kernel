@@ -1,0 +1,134 @@
+Phase 2C-v18 qti_battery_charger dependency evidence
+Captured: 2026-12-17 CST
+
+1. Declared build deps (soc-repo/drivers/power/supply/modules.bzl)
+-------------------------------------------------------------------
+The target //soc-repo:sun_perf/drivers/power/supply/qti_battery_charger lists 21 deps:
+ 1 drivers/soc/qcom/panel_event_notifier          -> panel_event_notifier.ko
+ 2 drivers/soc/qcom/qti_pmic_glink                -> qti_pmic_glink.ko
+ 3 drivers/soc/qcom/pdr_interface                 -> pdr_interface.ko
+ 4 drivers/soc/qcom/qmi_helpers                   -> qmi_helpers.ko
+ 5 drivers/remoteproc/rproc_qcom_common           -> rproc_qcom_common.ko
+ 6 drivers/rpmsg/qcom_smd                         -> qcom_smd.ko
+ 7 drivers/rpmsg/qcom_glink_smem                  -> qcom_glink_smem.ko
+ 8 drivers/rpmsg/qcom_glink                       -> qcom_glink.ko
+ 9 kernel/trace/qcom_ipc_logging                  -> qcom_ipc_logging.ko
+10 drivers/soc/qcom/minidump                      -> minidump.ko
+11 drivers/soc/qcom/smem                          -> smem.ko
+12 drivers/soc/qcom/debug_symbol                  -> debug_symbol.ko
+13 drivers/dma-buf/heaps/qcom_dma_heaps           -> qcom_dma_heaps.ko
+14 drivers/iommu/msm_dma_iommu_mapping            -> msm_dma_iommu_mapping.ko
+15 drivers/soc/qcom/mem_buf/mem_buf_dev           -> mem_buf_dev.ko
+16 drivers/soc/qcom/secure_buffer                 -> secure_buffer.ko
+17 drivers/firmware/qcom/qcom-scm                 -> qcom-scm.ko
+18 drivers/virt/gunyah/gh_rm_drv                  -> gh_rm_drv.ko
+19 drivers/virt/gunyah/gh_msgq                    -> gh_msgq.ko
+20 drivers/virt/gunyah/gh_dbl                     -> gh_dbl.ko
+21 arch/arm64/gunyah/gh_arm_drv                   -> gh_arm_drv.ko
+All 21 filenames are present in phase2c_v17/evidence/v17_modules.sha256.
+
+2. Direct modinfo depends of those 21 (readelf -p .modinfo on v17 ramdisk modules)
+-----------------------------------------------------------------------------------
+panel_event_notifier.ko       depends=
+qti_pmic_glink.ko             depends=qcom_ipc_logging,rproc_qcom_common,pdr_interface,qcom_glink
+pdr_interface.ko              depends=qcom_pdr_msg,qmi_helpers,rproc_qcom_common
+qmi_helpers.ko                depends=
+rproc_qcom_common.ko          depends=smem,qcom_glink_smem,qcom_glink,qcom_smd
+qcom_smd.ko                   depends=smem
+qcom_glink_smem.ko            depends=smem,qcom_glink,qcom_ipc_logging
+qcom_glink.ko                 depends=qcom_ipc_logging
+qcom_ipc_logging.ko           depends=minidump
+minidump.ko                   depends=debug_symbol,smem
+smem.ko                       depends=
+debug_symbol.ko               depends=
+qcom_dma_heaps.ko             depends=mem_buf_dev,msm_dma_iommu_mapping,deferred-free-helper,secure_buffer,qcom-scm
+msm_dma_iommu_mapping.ko      depends=
+mem_buf_dev.ko                depends=secure_buffer,gh_rm_drv,gh_mem_notifier
+secure_buffer.ko              depends=gh_rm_drv,qcom-scm
+qcom-scm.ko                   depends=gh_rm_drv,qcom_tzmem
+gh_rm_drv.ko                  depends=gh_arm_drv,gh_dbl,gh_msgq
+gh_msgq.ko                    depends=
+gh_dbl.ko                     depends=
+gh_arm_drv.ko                 depends=
+
+3. Module closure (v17 modules.dep) of the 21 declared deps
+-----------------------------------------------------------
+Unique closure size: 25. Missing from v17 188: none.
+Closure: debug_symbol.ko, deferred-free-helper.ko, gh_arm_drv.ko, gh_dbl.ko,
+gh_mem_notifier.ko, gh_msgq.ko, gh_rm_drv.ko, mem_buf_dev.ko, minidump.ko,
+msm_dma_iommu_mapping.ko, panel_event_notifier.ko, pdr_interface.ko, qcom-scm.ko,
+qcom_dma_heaps.ko, qcom_glink.ko, qcom_glink_smem.ko, qcom_ipc_logging.ko,
+qcom_pdr_msg.ko, qcom_smd.ko, qcom_tzmem.ko, qmi_helpers.ko, qti_pmic_glink.ko,
+rproc_qcom_common.ko, secure_buffer.ko, smem.ko.
+Extra beyond the 21: qcom_pdr_msg.ko, deferred-free-helper.ko, gh_mem_notifier.ko,
+qcom_tzmem.ko.
+
+4. Runtime-only ADSP/PMIC-Glink prerequisites outside the 21
+-------------------------------------------------------------
+Needed because qti_battery_charger binds to a child platform device created only
+after the PMIC_RTR_ADSP_APPS RPMSG channel probes (qti_pmic_glink.c:517-535, 578-600):
+- qcom_q6v5_pas.ko (vendor_dlkm extra; loaded in v17 live /proc/modules line 2)
+- qcom_q6v5.ko, mdt_loader.ko, qcom_sysmon.ko, qcom_pil_info.ko, qcom_ramdump.ko,
+  glink_probe.ko, qcom_glink_smem.ko, qcom_smd.ko, qcom_glink.ko, smem.ko, qcom_scm.ko
+All are present in the v17 merged closure and none are in the 21-target list except
+where noted above. Do not remove vendor_dlkm extras from the v18 merged image.
+
+5. Kernel config (phase2c_v18/evidence/pre_v18/sun_perf.config)
+---------------------------------------------------------------
+CONFIG_QTI_BATTERY_CHARGER=m
+CONFIG_QTI_PMIC_GLINK=m
+# CONFIG_QTI_PMIC_GLINK_CLIENT_DEBUG is not set
+CONFIG_QTI_BATTERY_GLINK_DEBUG=m (qti_battery_debug.ko not in the baseline; not needed)
+CONFIG_QCOM_Q6V5_PAS=m
+CONFIG_POWER_SUPPLY=y, CONFIG_THERMAL=y, CONFIG_DRM=y (built-in; no drm module dep)
+
+6. Direct symbol dependencies of qti_battery_charger.c
+-------------------------------------------------------
+Static source analysis shows direct module-symbol calls only to:
+- qti_pmic_glink.ko: pmic_glink_register_client, pmic_glink_write,
+  pmic_glink_unregister_client
+- panel_event_notifier.ko: panel_event_notifier_register,
+  panel_event_notifier_unregister
+of_drm_find_panel is exported by built-in DRM (common/drivers/gpu/drm/drm_panel.c:469;
+CONFIG_DRM=y). All thermal, power_supply, firmware-loader, class and debugfs APIs are
+built-in. The predicted modinfo-level depends of qti_battery_charger.ko was
+panel_event_notifier,qti_pmic_glink; the other 19 targets are build-graph closure
+dependencies, not necessarily direct modinfo dependency edges. The build confirmed the
+direct edges (section 7).
+
+7. Build and modinfo verification (post-audit build evidence)
+-------------------------------
+Build attempt 1 (evidence/logs/phase2c_v18_module_build_attempt1_compile_failed.log)
+failed with:
+  soc-repo/drivers/power/supply/qti_battery_charger.c:1452:10: error: no member
+  named 'of_node' in 'struct power_supply_config'
+In 6.18 common/include/linux/power_supply.h:246-261, struct power_supply_config has
+'struct fwnode_handle *fwnode;' and no of_node member.
+- The build process (not this audit) applied a minimal API migration:
+    - psy_cfg.of_node = bcdev->dev->of_node;
+    + psy_cfg.fwnode = dev_fwnode(bcdev->dev);
+  Diff: qti_battery_charger_6.18_fwnode_api_fix.diff.
+  Reverse-applying that diff to the current source reproduces the stock source hash
+  0bb267c2... exactly. Current source hash is 0cd50681... (70407 bytes). The patch
+  adds a net 5 lines at old line 1452, so add +5 to cited lines >1451.
+- Build attempt 2 succeeded (BUILD_RC=0, elapsed 10.493s) using the required low-memory
+  flags and targets qcom-pon, reboot-mode, qti_battery_charger. Built module:
+    /home/kokomi/kernel_work/android17-6.18/bazel-bin/soc-repo/sun_perf/drivers/power/supply/qti_battery_charger/qti_battery_charger.ko
+    sha256 8a18bf84002c493f26d253d78ee0c2fdfee85eba31c3fbf591c02d6b2be47854
+  readelf -p .modinfo:
+    name=qti_battery_charger
+    depends=panel_event_notifier,qti_pmic_glink
+    vermagic=6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+  Same attempt: qcom-pon.ko depends=reboot-mode; reboot-mode.ko depends= (none).
+- MODINFO_VERIFICATION=VERIFIED. The actual modinfo matches the static prediction.
+- Evidence/modules/new_modules_modinfo_attempt2.txt records the same results.
+- Now verified in evidence: the candidate vendor_boot has 191 modules (v17 188 + qcom-pon
+  + reboot-mode + qti_battery_charger); modules.load:191 loads qti_battery_charger and
+  modules.dep lists panel_event_notifier.ko + qti_pmic_glink.ko as its direct deps; the
+  original 188 remain byte-identical. QEMU 6.18 module-load smoke: 191 PASS / 0 FAIL and
+  qti_battery_charger is present (qemu_phase2c_v18_battery_candidate_191.log.validation.txt).
+  Standalone closure 191 and merged 194 both report UNRESOLVED=0 CRC_MISMATCH=0
+  BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0.
+- The built module has no alias= (no MODULE_DEVICE_TABLE); an explicit modules.load entry
+  is required and is present at candidate line 191. QEMU validates module loading only and
+  does not exercise GLINK/ADSP charger firmware or probe; real-device probe remains PENDING.

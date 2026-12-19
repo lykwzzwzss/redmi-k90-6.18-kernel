@@ -1,0 +1,13 @@
+variant=baseline
+pure=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/vendor_boot_618_phase2c_v18.img
+pure_size=11460608
+pure_sha256=04ee1eebcada2ea79d6d3c00bbb2ed6ffb927d5bc34a83e5320edcdc8894ae70
+avb=/home/kokomi/projects/k90kernel/out_phase2_boot/vendor_boot_618_phase2c_v18_avb.img
+avb_size=100663296
+avb_sha256=c3dbc92bf6c65b659b55ced622521e940c9a81fb0565cac274ba95abc0522ec8
+module_count=190
+raw_ramdisk_files=197
+dtb_sha256=1117971e13be5617d36c91d25d1cea9db90a65eca3e2df2925b61b646de04924
+dtb_matches_expected=PASS
+fstab_bootconfig_dtb_and_metadata_verified=PASS
+avb_algorithm=NONE; avb_hash=sha256; avb_partition_size=100663296

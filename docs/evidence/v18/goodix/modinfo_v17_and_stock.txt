@@ -1,0 +1,61 @@
+# modinfo outputs
+## v17 goodix_core.ko (in vendor_dlkm_618_v7.img)
+filename:       /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v7/vendor_dlkm/work/root/lib/modules/goodix_core.ko
+description:    Goodix Touchscreen Core Module
+import_ns:      VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver
+author:         Goodix, Inc.
+license:        GPL v2
+built_with:     DDK
+name:           goodix_core
+depends:        xiaomi_touch
+alias:          of:N*T*Cgoodix,gt9897
+alias:          of:N*T*Cgoodix,gt9897C*
+alias:          of:N*T*Cgoodix,gt9966
+alias:          of:N*T*Cgoodix,gt9966C*
+alias:          of:N*T*Cgoodix,gt9916
+alias:          of:N*T*Cgoodix,gt9916C*
+alias:          i2c:gtx8_i2c
+alias:          platform:goodix_ts
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+
+## v17 xiaomi_touch.ko (in vendor_boot v17 ramdisk)
+filename:       /tmp/goodix_audit_v17/root/lib/modules/xiaomi_touch.ko
+license:        GPL
+built_with:     DDK
+name:           xiaomi_touch
+depends:        panel_event_notifier
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+
+## v17 panel_event_notifier.ko (dependency)
+filename:       /tmp/goodix_audit_v17/root/lib/modules/panel_event_notifier.ko
+built_with:     DDK
+license:        GPL
+description:    Qualcomm Technologies, Inc. Panel event notifier
+name:           panel_event_notifier
+depends:        
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+
+## stock 6.6 goodix_core.ko
+filename:       /home/kokomi/projects/k90kernel/k90_annibale_dump/modules/vendor_dlkm/goodix_core.ko
+description:    Goodix Touchscreen Core Module
+import_ns:      VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver
+author:         Goodix, Inc.
+license:        GPL v2
+vermagic:       6.6.57-4k-g285eafa240f9 SMP preempt mod_unload modversions aarch64
+name:           goodix_core
+depends:        xiaomi_touch
+alias:          of:N*T*Cgoodix,gt9897
+alias:          of:N*T*Cgoodix,gt9897C*
+alias:          of:N*T*Cgoodix,gt9966
+alias:          of:N*T*Cgoodix,gt9966C*
+alias:          of:N*T*Cgoodix,gt9916
+alias:          of:N*T*Cgoodix,gt9916C*
+alias:          i2c:gtx8_i2c
+alias:          platform:goodix_ts
+
+## stock 6.6 xiaomi_touch.ko
+filename:       /home/kokomi/projects/k90kernel/k90_annibale_dump/modules/vendor_dlkm/xiaomi_touch.ko
+license:        GPL
+vermagic:       6.6.57-4k-g285eafa240f9 SMP preempt mod_unload modversions aarch64
+name:           xiaomi_touch
+depends:        panel_event_notifier,miev

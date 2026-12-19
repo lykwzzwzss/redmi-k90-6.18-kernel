@@ -1,0 +1,132 @@
+KernelSU v3.3.1 built-in (CONFIG_KSU=y) build evidence, GKI 6.18.39
+Audit: phase2c-v18/ksu-static-audit
+Collected: 2026-12-17 (CST)
+Note: build was performed by the lead, not by this audit; this audit only read artifacts.
+
+== Build record ==
+Phase 2C-v18 KernelSU built-in kernel build record
+
+Started: 2026-12-17T16:21:21+08:00
+Host: Linux localhost 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required low-memory flags):
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 --//build/kernel/kleaf:allow_ddk_unsafe_headers --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group //common:kernel_aarch64_dist 
+
+--- build log tail (phase2c_v18_build.log) ---
+[1,385 / 1,386] [Prepa] Generating Kernel SBOM //common:kernel_aarch64_sbom
+[1,385 / 1,386] Generating Kernel SBOM //common:kernel_aarch64_sbom; 1s linux-sandbox
+INFO: Found 1 target...
+Target //common:kernel_aarch64_dist up-to-date:
+  bazel-bin/common/kernel_aarch64_dist
+  bazel-bin/common/kernel_aarch64_dist_install_script.py
+[1,386 / 1,386] no actions running
+INFO: Elapsed time: 845.400s, Critical Path: 784.95s
+INFO: 21 processes: 1384 action cache hit, 2 internal, 19 linux-sandbox.
+INFO: Build completed successfully, 21 total actions
+BUILD_RC=0
+Finished: 2026-12-17T16:35:29+08:00
+build log sha256: 6a4a555a443b89a23a8891bf56e011804530bf77583622fa3d27d60eac71f0b0
+build rc file: 0
+
+== Config ==
+config path: /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/common/kernel_aarch64/kernel_aarch64_dot_config
+config sha256: 002ced95d9c3c5cd7d36adc5dcf7360ef1a1ebb93d2b002b6561e75df8964c9e
+
+7582:CONFIG_KSU=y
+7583:# CONFIG_KSU_DEBUG is not set
+7584:# CONFIG_KSU_DISABLE_MANAGER is not set
+7585:# CONFIG_KSU_DISABLE_POLICY is not set
+298:CONFIG_KALLSYMS=y
+300:CONFIG_KALLSYMS_ALL=y
+773:CONFIG_KPROBES=y
+778:CONFIG_KRETPROBES=y
+820:CONFIG_SECCOMP=y
+821:CONFIG_SECCOMP_FILTER=y
+833:CONFIG_LTO_NONE=y
+839:CONFIG_CFI=y
+840:CONFIG_CFI_ICALL_NORMALIZE_INTEGERS=y
+843:# CONFIG_CFI_PERMISSIVE is not set
+920:CONFIG_MODULES=y
+7599:CONFIG_EXT4_FS=y
+7851:CONFIG_SECURITY_SELINUX=y
+7853:CONFIG_SECURITY_SELINUX_DEVELOP=y
+8582:CONFIG_HAVE_SYSCALL_TRACEPOINTS=y
+8610:CONFIG_KPROBE_EVENTS=y
+
+== Built-in artifact evidence ==
+modules.builtin: 456:kernel/drivers/kernelsu/kernelsu.ko
+modules.builtin.modinfo kernelsu fields:
+kernelsu.parmtype=allow_shell:bool
+kernelsu.parmtype=norc:bool
+kernelsu.file=drivers/kernelsu/kernelsu
+kernelsu.license=GPL
+kernelsu.author=weishu
+kernelsu.description=Android KernelSU
+kernelsu.import_ns=VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver
+loadable kernelsu.ko under common kernel output:
+(empty above = no kernelsu.ko)
+
+== Boot/version strings ==
+Image: 6KernelSU: welcome to KernelSU version 32680, package name me.weishu.kernelsu
+vmlinux: 6KernelSU: welcome to KernelSU version 32680, package name me.weishu.kernelsu
+expected-hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
+package: me.weishu.kernelsu
+
+== Key built-in symbols (System.map) ==
+System.map sha256: 12b8043fcb0211e4886353c44c8364f8ab03e5e4f5288614154174701d39c75b
+vmlinux sha256: ed096363ca6aee84a5b5cfb781c07622e233a9942d6118208158daa93d137dd6
+Image sha256: 1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+ffffffc08231d534 T kernelsu_init
+ffffffc082336c14 T kernelsu_exit
+ffffffc08231dcf8 T ksu_ksud_init
+ffffffc082337278 T ksu_ksud_exit
+ffffffc08231de68 T ksu_supercalls_init
+ffffffc082337338 T ksu_supercalls_exit
+ffffffc08231d884 T ksu_syscall_hook_manager_init
+ffffffc082336e78 T ksu_syscall_hook_manager_exit
+ffffffc08231d97c T ksu_syscall_hook_init
+ffffffc082336f18 T ksu_syscall_hook_exit
+ffffffc0810bb3a4 T ksu_handle_execveat_ksud
+ffffffc08009eef4 T ksu_handle_setresuid
+ffffffc0810c03b0 T ksu_supercall_handle_ioctl
+ffffffc0810c3c10 T ksu_install_fd
+ffffffc0810c3d68 T ksu_install_su_fd
+ffffffc0810b3268 T ksu_lsm_hook
+ffffffc08231d834 T ksu_lsm_hook_init
+ffffffc0810b2d80 T ksu_handle_execve_sucompat
+ffffffc0810b3088 T ksu_handle_execveat_sucompat
+ffffffc0810b2a60 T ksu_handle_faccessat_sucompat
+ffffffc0810b2bf0 T ksu_handle_stat_sucompat
+ffffffc0810b2760 T ksu_handle_umount
+ffffffc0810b4f64 T ksu_syscall_table_hook
+ffffffc0810b5248 T ksu_syscall_table_unhook
+ffffffc0810b566c t ksu_syscall_dispatcher
+ABSENT  ksu_install_rc_hook
+ffffffc082a92478 B ksu_syscall_table
+ffffffc082947818 D ksu_dispatcher_nr
+ffffffc082a940f0 B backup_sepolicy
+ffffffc082a922c0 B ksu_cred
+ffffffc082a922bc B ksu_late_loaded
+
+== Runtime symbols resolved by kallsyms ==
+ffffffc081b169e8 D static_calls_table
+ffffffc081b20a88 D lsm_active_cnt
+ffffffc08098a550 t security_dump_masked_av
+ffffffc080112040 t context_struct_compute_av
+ffffffc0815693d0 d write_op
+ffffffc081569aa8 d sel_handle_status_ops
+ffffffc080977d30 t selinux_setprocattr
+ffffffc0805eb120 T syscall_regfunc
+ffffffc0805eb1f4 T syscall_unregfunc
+ffffffc08043d424 T __arm64_sys_ni_syscall
+ffffffc081440d48 D sys_call_table
+ffffffc08050daa0 T __arm64_sys_reboot
+ffffffc080e727dc T input_event
+ffffffc080274918 T seccomp_filter_release
+ffffffc0807a1458 T path_umount
+ffffffc0808840cc T ext4_unregister_sysfs
+ffffffc0805bb95c T kallsyms_on_each_match_symbol
+ffffffc0805bb1d8 T kallsyms_lookup_name
+
+== Conclusion ==
+CONFIG_KSU=y was generated from Kconfig default; built-in KSU is linked into vmlinux; no kernelsu.ko was produced.

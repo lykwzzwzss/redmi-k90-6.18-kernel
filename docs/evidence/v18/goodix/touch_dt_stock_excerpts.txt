@@ -1,0 +1,198 @@
+# Touch DT excerpts (original line numbers)
+# base DTB decoded from /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v7/_stock_vendor/dtb (sha256 1117971e13be5617d36c91d25d1cea9db90a65eca3e2df2925b61b646de04924)
+## base stock DTS (/tmp/goodix_audit_dtb/stock.dts from dtc) spi@a88000 lines 20535-20554
+20535: 			spi@a88000 {
+20536: 				compatible = "qcom,spi-geni";
+20537: 				reg = <0xa88000 0x4000>;
+20538: 				#address-cells = <0x01>;
+20539: 				#size-cells = <0x00>;
+20540: 				reg-names = "se_phys";
+20541: 				interrupts = <0x00 0x163 0x04>;
+20542: 				clock-names = "se-clk";
+20543: 				clocks = <0x35 0x5c>;
+20544: 				interconnect-names = "qup-core", "qup-config", "qup-memory";
+20545: 				interconnects = <0x273 0x27 0x273 0x237 0x7f 0x02 0x80 0x217 0x7e 0x06 0x49 0x201>;
+20546: 				pinctrl-names = "default", "sleep";
+20547: 				pinctrl-0 = <0x291 0x292 0x293 0x294>;
+20548: 				pinctrl-1 = <0x295>;
+20549: 				dmas = <0x26f 0x00 0x02 0x01 0x40 0x00 0x26f 0x01 0x02 0x01 0x40 0x00>;
+20550: 				dma-names = "tx", "rx";
+20551: 				spi-max-frequency = <0x2faf080>;
+20552: 				status = "disabled";
+20553: 				phandle = <0x514>;
+20554: 			};
+
+## base counts: goodix@0=0 xiaomi-touch=0
+
+# stock DTBO from /home/kokomi/projects/k90kernel/k90_annibale_dump/images/dtbo_b.img (sha256 ac24032d629c97a13bda40d311e5995a48d63cddc2e52f126aacf2eae609cb75)
+## stock_dtbo.dts:4154-4157,4188-4192 (fragment@51 / xiaomi_touch)
+4154: 	fragment@51 {
+4155: 		target = <0xffffffff>;
+4156: 
+4157: 		__overlay__ {
+4188: 			xiaomi_touch {
+4189: 				compatible = "xiaomi-touch";
+4190: 				status = "ok";
+4191: 				touch,name = "xiaomi-touch";
+4192: 			};
+
+## stock_dtbo.dts:4822-4878 (fragment@67 / goodix@0 definition)
+4822: 	fragment@67 {
+4823: 		target = <0xffffffff>;
+4824: 
+4825: 		__overlay__ {
+4826: 			status = "ok";
+4827: 			pinctrl-0 = <0x52 0x53 0x54 0x55>;
+4828: 			pinctrl-1 = <0x56 0x57>;
+4829: 			qcom,la-vm;
+4830: 			qcom,rt;
+4831: 
+4832: 			goodix@0 {
+4833: 				status = "ok";
+4834: 				compatible = "xiaomi,touch-spi";
+4835: 				reg = <0x00>;
+4836: 				spi-max-frequency = <0xe4e1c0>;
+4837: 				interrupt-parent = <0xffffffff>;
+4838: 				interrupts = <0xa2 0x2008>;
+4839: 				pinctrl-names = "pmx_ts_active", "pmx_ts_suspend";
+4840: 				pinctrl-0 = <0x58 0x59>;
+4841: 				pinctrl-1 = <0x5a 0x5b>;
+4842: 				goodix,avdd-name = "avdd";
+4843: 				avdd-supply = <0x5c>;
+4844: 				goodix,iovdd-name = "vdd";
+4845: 				vdd-supply = <0xffffffff>;
+4846: 				goodix,irq-gpio = <0xffffffff 0xa2 0x2008>;
+4847: 				goodix,reset-gpio = <0xffffffff 0xa1 0x00>;
+4848: 				goodix,irq-flags = <0x02>;
+4849: 				goodix,panel-max-x = <0x1c390>;
+4850: 				goodix,panel-max-y = <0x3d478>;
+4851: 				goodix,support-super-resolution = <0x64>;
+4852: 				goodix,panel-max-w = <0xff>;
+4853: 				goodix,panel-max-p = <0x1000>;
+4854: 				goodix,firmware-name = "goodix_firmware_annibale";
+4855: 				goodix,config-name = "goodix_cfg_group_annibale";
+4856: 				goodix,touch-expert-array = <0x02 0x03 0x02 0x02 0x04 0x03 0x03 0x02 0x03 0x03 0x04 0x02>;
+4857: 				goodix,qts_en;
+4858: 				goodix,touch-type = "primary";
+4859: 				qts,trusted-touch-mode = "vm_mode";
+4860: 				qts,touch-environment = "tvm";
+4861: 				qts,trusted-touch-type = "primary";
+4862: 				qts,trusted-touch-spi-irq = <0x28c>;
+4863: 				qts,trusted-touch-io-bases = <0xa88000>;
+4864: 				qts,trusted-touch-io-sizes = <0x1000>;
+4865: 				qts,trusted-touch-vm-gpio-list = <0xffffffff 0x28 0x00 0xffffffff 0x29 0x00 0xffffffff 0x2a 0x00 0xffffffff 0x2b 0x00 0xffffffff 0xa1 0x00 0xffffffff 0xa2 0x2008>;
+4866: 				mi_tp,game-mode-array = <0x01 0x00 0x00 0x00 0x00>;
+4867: 				mi_tp,active-mode-array = <0x01 0x00 0x00 0x00 0x00>;
+4868: 				mi_tp,tolerance-array = <0x04 0x00 0x02 0x02 0x02>;
+4869: 				mi_tp,up-threshold-array = <0x04 0x00 0x03 0x03 0x03>;
+4870: 				mi_tp,aim-sensitivity-array = <0x04 0x00 0x02 0x02 0x02>;
+4871: 				mi_tp,tap-stability-array = <0x04 0x00 0x02 0x02 0x02>;
+4872: 				mi_tp,edge-filter-array = <0x03 0x00 0x02 0x02 0x02>;
+4873: 				mi_tp,panel-orien-array = <0x03 0x00 0x00 0x00 0x00>;
+4874: 				mi_tp,report-rate-array = <0x03 0x00 0x00 0x00 0x00>;
+4875: 				mi_tp,expert-mode-array = <0x03 0x01 0x01 0x01 0x01>;
+4876: 			};
+4877: 		};
+4878: 	};
+
+# merged stock 6.6 live FDT /home/kokomi/projects/k90kernel/k90_annibale_dump/info/fdt.dts (sha256 4cf42250c8292eae5eb29f7de0d525b74851a75195447883891f14c0127dbf3e)
+## fdt.dts:24732-24799 (spi@a88000 + goodix@0)
+24732: 			spi@a88000 {
+24733: 				compatible = "qcom,spi-geni";
+24734: 				reg = <0xa88000 0x4000>;
+24735: 				#address-cells = <0x01>;
+24736: 				#size-cells = <0x00>;
+24737: 				reg-names = "se_phys";
+24738: 				interrupts = <0x00 0x163 0x04>;
+24739: 				clock-names = "se-clk";
+24740: 				clocks = <0x35 0x5c>;
+24741: 				interconnect-names = "qup-core", "qup-config", "qup-memory";
+24742: 				interconnects = <0x273 0x27 0x273 0x237 0x7f 0x02 0x80 0x217 0x7e 0x06 0x49 0x201>;
+24743: 				pinctrl-names = "default", "sleep";
+24744: 				pinctrl-0 = <0x6a4 0x6a5 0x6a6 0x6a7>;
+24745: 				pinctrl-1 = <0x6a8 0x6a9>;
+24746: 				dmas = <0x26f 0x00 0x02 0x01 0x40 0x00 0x26f 0x01 0x02 0x01 0x40 0x00>;
+24747: 				dma-names = "tx", "rx";
+24748: 				spi-max-frequency = <0x2faf080>;
+24749: 				status = "ok";
+24750: 				phandle = <0x514>;
+24751: 				qcom,la-vm;
+24752: 				qcom,rt;
+24753: 
+24754: 				goodix@0 {
+24755: 					status = "ok";
+24756: 					compatible = "xiaomi,touch-spi";
+24757: 					reg = <0x00>;
+24758: 					spi-max-frequency = <0xe4e1c0>;
+24759: 					interrupt-parent = <0x27>;
+24760: 					interrupts = <0xa2 0x2008>;
+24761: 					pinctrl-names = "pmx_ts_active", "pmx_ts_suspend";
+24762: 					pinctrl-0 = <0x6aa 0x6ab>;
+24763: 					pinctrl-1 = <0x6ac 0x6ad>;
+24764: 					goodix,avdd-name = "avdd";
+24765: 					avdd-supply = <0x6ae>;
+24766: 					goodix,iovdd-name = "vdd";
+24767: 					vdd-supply = <0x3e>;
+24768: 					goodix,irq-gpio = <0x27 0xa2 0x2008>;
+24769: 					goodix,reset-gpio = <0x27 0xa1 0x00>;
+24770: 					goodix,irq-flags = <0x02>;
+24771: 					goodix,panel-max-x = <0x1c390>;
+24772: 					goodix,panel-max-y = <0x3d478>;
+24773: 					goodix,support-super-resolution = <0x64>;
+24774: 					goodix,panel-max-w = <0xff>;
+24775: 					goodix,panel-max-p = <0x1000>;
+24776: 					goodix,firmware-name = "goodix_firmware_annibale";
+24777: 					goodix,config-name = "goodix_cfg_group_annibale";
+24778: 					goodix,touch-expert-array = <0x02 0x03 0x02 0x02 0x04 0x03 0x03 0x02 0x03 0x03 0x04 0x02>;
+24779: 					goodix,qts_en;
+24780: 					goodix,touch-type = "primary";
+24781: 					qts,trusted-touch-mode = "vm_mode";
+24782: 					qts,touch-environment = "tvm";
+24783: 					qts,trusted-touch-type = "primary";
+24784: 					qts,trusted-touch-spi-irq = <0x28c>;
+24785: 					qts,trusted-touch-io-bases = <0xa88000>;
+24786: 					qts,trusted-touch-io-sizes = <0x1000>;
+24787: 					qts,trusted-touch-vm-gpio-list = <0x27 0x28 0x00 0x27 0x29 0x00 0x27 0x2a 0x00 0x27 0x2b 0x00 0x27 0xa1 0x00 0x27 0xa2 0x2008>;
+24788: 					mi_tp,game-mode-array = <0x01 0x00 0x00 0x00 0x00>;
+24789: 					mi_tp,active-mode-array = <0x01 0x00 0x00 0x00 0x00>;
+24790: 					mi_tp,tolerance-array = <0x04 0x00 0x02 0x02 0x02>;
+24791: 					mi_tp,up-threshold-array = <0x04 0x00 0x03 0x03 0x03>;
+24792: 					mi_tp,aim-sensitivity-array = <0x04 0x00 0x02 0x02 0x02>;
+24793: 					mi_tp,tap-stability-array = <0x04 0x00 0x02 0x02 0x02>;
+24794: 					mi_tp,edge-filter-array = <0x03 0x00 0x02 0x02 0x02>;
+24795: 					mi_tp,panel-orien-array = <0x03 0x00 0x00 0x00 0x00>;
+24796: 					mi_tp,report-rate-array = <0x03 0x00 0x00 0x00 0x00>;
+24797: 					mi_tp,expert-mode-array = <0x03 0x01 0x01 0x01 0x01>;
+24798: 					panel = <0x76d 0x76e 0x76f 0x770 0x764>;
+24799: 				};
+
+## fdt.dts:34349-34353 (xiaomi_touch)
+34349: 		xiaomi_touch {
+34350: 			compatible = "xiaomi-touch";
+34351: 			status = "ok";
+34352: 			touch,name = "xiaomi-touch";
+34353: 		};
+
+## fdt.dts:34364-34370 (touch_avdd_vreg)
+34364: 		touch_avdd_vreg {
+34365: 			compatible = "regulator-fixed";
+34366: 			regulator-name = "touch_avdd_vreg";
+34367: 			enable-active-high;
+34368: 			gpio = <0x27 0x72 0x00>;
+34369: 			phandle = <0x6ae>;
+34370: 		};
+
+## fdt.dts:8536-8548 (pm_humu_l12 / vdd supply 0x3e)
+8536: 					qcom,regulator-type = "pmic5-ldo";
+8537: 					qcom,supported-modes = <0x02 0x04>;
+8538: 					qcom,mode-threshold-currents = <0x00 0x7530>;
+8539: 					proxy-supply = <0x3e>;
+8540: 
+8541: 					regulator-pm-humu-l12 {
+8542: 						regulator-name = "pm_humu_l12";
+8543: 						qcom,set = <0x03>;
+8544: 						regulator-min-microvolt = <0x1b7740>;
+8545: 						regulator-max-microvolt = <0x1b7740>;
+8546: 						qcom,init-voltage = <0x1b7740>;
+8547: 						qcom,init-mode = <0x04>;
+8548: 						phandle = <0x3e>;

@@ -1,0 +1,7 @@
+baseline=190 PASS/0 FAIL; candidate=191 PASS/0 FAIL
+both_logs_have_KSU_builtin_version_32680=PASS
+baseline_and_candidate_qcom_pon_reboot_mode_loaded=PASS
+candidate_qti_battery_charger_loaded=PASS
+initramfs_module_hashes_equal_image_payloads=PASS
+initramfs_load_order_equals_image_modules.load=PASS
+QEMU only validates module load and KSU init; it does not exercise pmic/ADSP/charger hardware

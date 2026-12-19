@@ -1,0 +1,208 @@
+DRM master 失败根因分析（Phase 2C-v13）
+==========================================
+范围：离线分析，未连接设备、未运行 adb/fastboot/刷机。
+证据来源：v11/v12 实机日志（logcat、dmesg、v11 rawdump）、v11/v12 解包镜像、6.18 GKI 源码与 vmlinux、
+          6.6 源码、vendor libdrm/libdrmutils/libsdmdal 反汇编、v12 原镜像模块。
+
+一、结论
+--------
+根因已确认：vendor `msm_drm.ko` 的 `file_operations fops` 没有设置 6.18 内核强制要求的
+`.fop_flags = FOP_UNSIGNED_OFFSET`。
+因此用户态 `open("/dev/dri/card0")` 在内核 `drm_open_helper()` 中命中
+`WARN_ON_ONCE(!(filp->f_op->fop_flags & FOP_UNSIGNED_OFFSET))`，返回 `-EINVAL`，
+libdrm 的 `drmOpen("msm_drm", NULL)` 找不到可用节点并返回 -1；`DRMMaster::Init(0)` 重试后
+硬编码返回 -19，`HWInfoDRM::Init` 打印 `Failed to acquire DRMMaster instance 0`。
+这条 -19 不是 errno，日志行本身也不包含 -19。
+
+直接运行时证据：v11 rawdump 中存在
+  WARNING: CPU: 6 PID: 1254 at drivers/gpu/drm/drm_file.c:329 drm_open_helper+0x13c/0x158
+调用栈为 drm_open_helper -> drm_open -> drm_stub_open -> chrdev_open -> vfs_open -> ... -> openat，
+PID 1254、UID 1000、Comm 前缀 `vendor.qti.hard`。
+这证明设备上确实有该显示相关进程打开 DRM 设备并命中 fops 检查。该 WARN 没有出现在
+`out_phase2_boot/phase2c_v11/dmesg_phase2c_v11_95s.log` 的文本提取中，但存在于同一 v11
+采集的 `out_phase2_boot/phase2c_v11/rawdump_v11.bin`，说明 95s dmesg 文本提取不完整；
+先前“v11 dmesg 没有 WARN”的表面矛盾已由此解释。
+rawdump 中还有 `init: ... started service 'vendor.qti.hardware.display.composer' has pid 1254`
+（偏移 0xcc801c），直接确认 PID 1254 即 composer 服务。95s dmesg 第一段（行 1-2726）缺失
+init 服务启动行，但第 2135 行保留了 63.108 s 的 PID 1254 init 记录；rawdump 则同时有 composer
+启动行和 WARN。因此这是 dmesg 文本提取遗漏，不能解读为“没有触发 fops 检查”。rawdump 中该
+`drm_file.c:329` WARN 只出现 1 次，符合 WARN_ON_ONCE 语义（第一次 composer 失败触发，后续重试静默）。
+
+二、用户态失败链
+----------------
+1. v12 日志显示 1.001 秒重试：
+   13:57:17.991 CoreImpl::Init: property: enable_null_display_ = 0
+   13:57:18.992 HWInfoDRM::Init: Failed to acquire DRMMaster instance 0
+   v11 同样为 12:39:37.808 -> 12:39:38.809（1.001 秒）。
+2. vendor `libsdmdal.so` (Build ID 738ef9c91977edd895f1431850da00e6) 的
+   `sdm::HWInfoDRM::Init` 在 0x201b0：
+   - 0x201f8 将 *out 置 NULL；
+   - 0x201fc 调用 `drm_utils::DRMMaster::GetInstance`；
+   - 0x20208 发现返回的 out 为 NULL 后跳到 0x20254；
+   - 0x20284 使用格式串 0xe683: "HWInfoDRM::%s: Failed to acquire DRMMaster instance %d"，
+     0x20298 打印，调用者传的 instance 参数为 0；0x2032c 返回 18。
+   该精确字符串在 libsdmdal 中只有一个引用点，因此日志没有歧义。
+3. vendor `libdrmutils.so` (Build ID a685fcd683992b2b21a59bca8f94adae)：
+   - 导出 `DRMMaster::GetInstance` 在 0x6b80，尾跳到 0x4a20；
+   - 0x4ac0 调用 `DRMMaster::Init(instance)`；Init 失败(0x4ac4 负值)后析构，0x4b7c 写入 -19，
+     并不写调用者的 out 指针；
+   - `DRMMaster::Init` 0x4bc0：实例 0 时 0x4c70/0x4c78 调用 `drmOpen("msm_drm", NULL)`；
+     0x4cdc/0x4ce0 控制重试，0x4ce4..0x4cf4 睡眠 0x05f5e100 ns (100 ms)；
+     0x4d7c 写入硬编码 -19 (0xffffffed)。
+   静态控制流是共 11 次 drmOpen、10 次 100 ms 睡眠，与 1.001 s 日志吻合。
+4. vendor `libdrm.so` (Build ID 0ccfe5efa9338c20c1efdc3ba4ba197f)：
+   - `drmOpen` 0x85c4 把 type=0 传给 `drmOpenWithType`；
+   - name 非空、busid=NULL 时扫描 `/dev/dri/card0..15`；
+   - 对每个节点调用 0xea60 的打开 helper，最终 open 标志为 O_RDWR|O_CLOEXEC (0x80002)；
+   - 打开成功后用 DRM_IOCTL_VERSION (0xc0406400) 取驱动名，必须等于 "msm_drm"；
+   - 再用 DRM_IOCTL_GET_UNIQUE (0xc0106401) 取 busid，必须为空；
+   - 0x8850 全部失败返回 -1。
+   - server_info 分支静态上不预期被走到；composer/SDM 库中没有 drmSetServerInfo 引用。
+   - 名称打开路径不调用 SET_VERSION，也不调用 drmSetInterfaceVersion。
+5. 因此最终链为：
+   composer-service -> libsdmclient/libsdmcore -> libsdmdal::HWInfoDRM::Init
+   -> libdrmutils::DRMMaster::GetInstance/Init -> libdrm::drmOpen("msm_drm", NULL)
+   -> open(card0) -> 6.18 drm_open_helper fops 检查失败 -EINVAL -> drmOpen 返回 -1
+   -> DRMMaster 硬编码 -19 -> HWInfoDRM 打印"Failed to acquire DRMMaster instance 0"。
+6. 独立复核 6.18 的 drm_minor_acquire / drm_stub_open / drm_master_open / drm_ioctl_permit：
+   与 6.6 语义一致，除 fops 外未发现确定性阻断。6.18 已移除 FMODE_UNSIGNED_OFFSET，
+   fs/read_write.c 的 unsigned_offsets() 改为读取 file->f_op->fop_flags；因此补 fop_flags
+   同时也是文件偏移语义的修复。
+
+三、6.18 与 6.6 的差异
+------------------------
+6.18:
+  common/drivers/gpu/drm/drm_file.c:329:
+    if (WARN_ON_ONCE(!(filp->f_op->fop_flags & FOP_UNSIGNED_OFFSET)))
+        return -EINVAL;
+  common/include/linux/fs.h:2332:
+    #define FOP_UNSIGNED_OFFSET ((__force fop_flags_t)(1 << 5))
+  common/include/drm/drm_gem.h:473:
+    DRM_GEM_FOPS 宏包含 `.fop_flags = FOP_UNSIGNED_OFFSET`。
+  6.18 上游 drivers/gpu/drm/msm/msm_drv.c:820 的 fops 使用 DRM_GEM_FOPS；
+  6.18 drm_open_helper 不再自己设置 filp->f_mode |= FMODE_UNSIGNED_OFFSET。
+6.6:
+  drivers/gpu/drm/drm_file.c:333 的 drm_open_helper 没有该检查，
+  而是在第 363 行自己执行 `filp->f_mode |= FMODE_UNSIGNED_OFFSET`。
+vendor msm_drv.c:
+  修复前的 fops 只有 .owner/.open/.release/.unlocked_ioctl/.compat_ioctl/.poll/.read/.llseek/.mmap，
+  没有 .fop_flags。它被 6.18 重新编译后仍缺少该字段。
+vmlinux 反汇编（dist_android17_618/vmlinux，Build ID 03e039c9cf6c8499578f49b05807dd37b0241f99）:
+  见 evidence/vmlinux_drm_open_helper_disasm.txt。
+  drm_open_helper 0xffffffc080c537b0; 0xffffffc080c537f0 ldrb w8,[x8,#8];
+  0xffffffc080c537f4 tbz w8,#5; 0xffffffc080c538ec brk #0x800;
+  0xffffffc080c538f0 mov w0,#0xffffffea (-EINVAL)。
+模块静态检查：
+  旧 v12/v11 msm_drm.ko：sha256 a06badf7c22078b15418a4ed233b8c640d7a5768deb5e9bafcf844b2fad09ccf，
+    Build ID 915a51fb7adb5d98c6c70fae3177be9233095783，fops 偏移 0x59290，fop_flags 字节 0x00。
+  v13 msm_drm.ko：sha256 c22abaf8bafdd8a7e6e5425426321e9f6915e48c33e6432861c6a09192b9e0ce，
+    Build ID a9501d2294c7f1a3655f2adbbdecff58de682c3d，fops 偏移 0x59290，fop_flags 字节 0x20。
+  见 evidence/fops_check_final.txt、modinfo_v13.txt。
+
+四、直接运行时证据（v11 rawdump）
+----------------------------------
+证据文件：out_phase2_boot/phase2c_v13/evidence/v11_rawdump_drm_fops_warn.txt
+rawdump：out_phase2_boot/phase2c_v11/rawdump_v11.bin
+rawdump sha256：53d57a4530be6c6684edffc5af6a31a7dd858222ec0e2323e27ed9c778284433
+warning 偏移：13419652
+关键行：
+  WARNING: CPU: 6 PID: 1254 at drivers/gpu/drm/drm_file.c:329 drm_open_helper+0x13c/0x158
+  CPU: 6 UID: 1000 PID: 1254 Comm: vendor.qti.hard Tainted: G W O
+  ... 03e039c9cf6c8499578f49b05807dd37b0241f99
+  pc : drm_open_helper+0x13c/0x158
+  lr : drm_open+0x8c/0x150
+  drm_open_helper -> drm_open -> drm_stub_open -> chrdev_open -> vfs_open
+  -> path_openat -> do_filp_open -> __arm64_sys_openat -> invoke_syscall
+  -> do_el0_svc -> el0_svc -> el0t_64_sync_handler -> el0t_64_sync
+  module list 含 msm_drm(O) 和 k90_boot_dumper(O)（v11 capture 启动）。
+  rawdump 偏移 0xcc801c：init: ... started service 'vendor.qti.hardware.display.composer' has pid 1254；
+  即 PID 1254 是 composer 服务。95s dmesg 第一段（行 1-2726）有 0 条 init 服务启动行，
+  但第 2135 行有 63.108 s 的 PID 1254 init 记录；第二段（2727-7731）有 72 条。
+  rawdump 同时保留 composer 启动和 WARN，说明 95s dmesg 是经过抽取/过滤的文本，过滤机制无法从工作区证明。
+v11 capture/v11 normal 的 msm_drm.ko 都是旧模块 a06b.../915a...。
+rawdump 中未找到 /dev/dri AVC，调用栈是正常 VFS open，说明节点与 DAC 权限不是阻塞点；
+直接失败点就是 drm_file.c:329。
+
+五、SELinux / 设备节点
+-----------------------
+vendor_file_contexts：/dev/dri/card0 -> u:object_r:graphics_device:s0。
+vendor_sepolicy.cil：hal_graphics_composer_default 对 graphics_device_202404 有
+open/read/write/ioctl/getattr/lock/append/map/search 等允许。
+system/etc/ueventd.rc：dirname /dev/dri；/dev/dri/* 0666 root graphics。
+v11/v12 日志中未发现 composer 对 /dev/dri/card0 的 AVC 拒绝；
+未发现 composer -> graphics_device 的 dontaudit。
+结论：SELinux 不是本次 DRM master 失败的根因，也不是阻塞点。
+
+六、另一处 6.18 适配问题：DRM bridge refcount 警告
+------------------------------------------------
+v11 dmesg 1.171070 s: refcount_warn_saturate，调用栈
+  drm_bridge_attach+0x124/0x414 -> dsi_drm_bridge_init+0x68/0xf4 [msm_drm 915a...]。
+1.188/1.189 s 出现 saturated / underflow 警告。
+原因：6.18 drm_bridge_attach 会调用 drm_bridge_get() 进行 kref_get；vendor
+dsi_drm_bridge_init() 用 kzalloc 创建 bridge，没有 kref_init，且清理路径未配对 put。
+这些警告不会让 drm_bridge_attach 返回错误，也不会阻止 card0 open 或 DRM master；
+msm_drm 仍打印 `Initialized msm_drm ... on minor 0`。
+v13 只做最小 fops 修复，不纳入 bridge lifecycle 改动；该问题登记为已知遗留项。
+
+七、修复与离线验证
+------------------
+源码修改：vendor/qcom/opensource/display-drivers/msm/msm_drv.c 的 fops 增加一行：
+    .fop_flags          = FOP_UNSIGNED_OFFSET,
+补丁：phase2c_v13_fix.patch（sha256 8f99f173f8e2723204058b45ffb0824dec1fe3789c320c427fa42440cacbe165）。
+仅增量重编 //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers，BUILD_RC=0。
+v13 镜像以 v12 normal 的 187 模块 ramdisk 为底，只替换 msm_drm.ko；
+  vendor_boot_618_phase2c_v13_avb.img：sha256 c53d72f72cd94883c97e3826eb191639c1523132ccc11e14e136e9384be9ac81，
+  大小 100663296 字节；AVB Algorithm NONE；verify_image PASS。
+模块集合：standalone 187、merged 190（加 vendor_dlkm_618_v7.img 的 3 模块），
+  unresolved/CRC mismatch/bad vermagic/undef-without-version/duplicate exports 均为 0。
+QEMU：
+  - 最终 v13 解包模块 187 个全部加载 PASS（Kernel findings 0）；
+  - 合成 DRM good/bad fops 回归：good card0 open + VERSION + GET_UNIQUE 成功，
+    bad card1 open 返回 -EINVAL，expected_warn_count=1（故意触发 drm_file.c:329 的 WARN）。
+  真实 msm_drm 在 QEMU 中因缺少 MDP/显示硬件不能绑定，无法在 QEMU 里直接验证真实设备 open；
+  真实模块的修复由静态 fops 字节/反汇编证明，内核检查由合成 DRM 测试模块验证机理。
+详细结果见 final_verification_phase2c_v13.txt 与 PHASE2C_V13_REPORT.md。
+独立复核（libdrm 打开链路、6.18 kernel 打开/SELinux、bridge refcount）与上述结论一致；kernel 复核
+另外独立定位了 rawdump 中 composer PID 1254 的启动行，并确认除 fops 外 6.18 open/version/unique
+路径没有其他确定性阻断。
+
+八、仍然保留的边界
+------------------
+1. 没有运行时 /proc/<pid>/maps 直接证明 composer 实际映射的是 /vendor/lib64/libdrm.so
+   还是 /system/lib64/libdrm.so。静态证据指向 vendor；两个版本对 card0 的扫描/打开逻辑相同，
+   因此 v13 的 fops 修复对两者都适用。
+2. v13 尚未在真机刷写验证；本次没有连接设备。需要在实机确认：
+   - 不再出现 `HWInfoDRM::Init: Failed to acquire DRMMaster instance 0`；
+   - 不再出现 drm_file.c:329 WARN；
+   - card0 open 后 VERSION/GET_UNIQUE 成功，DRM master 获取正常。
+3. 6.18 DRM bridge refcount 警告仍在（本修复不覆盖）；需要在后续版本处理生命周期。
+   旧模块在 drm_file.c:329 即返回，vendor msm_open 及其 kms->funcs->postopen() 在 v11 真机上尚未执行；
+   v13 实机验证需要继续观察该路径是否还有后续 6.18 适配问题。
+   v12 没有 kernel dmesg 文本，logcat 中读取 /proc/k90_kmsg 也被 SELinux 拒绝；rawdump v11 已给出直接 WARN。
+   若在 composer open 之前有其他进程已成功打开 card0 并持有 master，后续 master-only ioctl 可能受影响；
+   本次 rawdump 的失败发生在 master 建立前，未观察到这种前置 master。
+4. 其他日志观察：v11 存在 init 执行 /product/bin/init.qti.display.sh 的独立 SELinux 拒绝；
+   该脚本只设置属性，不在 composer -> card0 权限链上，且 rawdump 已直接抓到 fops WARN。
+   本次未改 SELinux。
+5. v13 不包含 k90_kmsg_ro / k90_boot_dumper；临时 QEMU 测试模块也没有进入镜像。
+
+九、约束遵守
+------------
+- 全程离线，未连接设备，未执行 adb/fastboot，未刷机。
+- 未修改 msm_kgsl.ko、GKI Image、GPU/GMU 代码或源码。
+- 未修改 vendor_dlkm_618_v7.img。
+- 未覆盖或修改 v12、v12_live、v11 及更早所有供应商镜像（31 个历史镜像哈希校验全部 OK）。
+- 仅对 msm_drm.ko 的 fops 增加一行；临时 QEMU 测试目标已从 k90/stubs 清理。
+
+主要证据文件（out_phase2_boot/phase2c_v13/evidence/）：
+  kernel_drm_fops_sources.txt          6.18/6.6 源码差异、上游 DRM_GEM_FOPS、vendor 修复前后
+  vmlinux_drm_open_helper_disasm.txt    6.18 vmlinux 的 fops 检查反汇编
+  libdrm_drmopen_disasm.txt            vendor libdrm 扫描/打开反汇编
+  libdrmutils_drmmaster_disasm.txt     DRMMaster::Init/GetInstance 反汇编
+  libsdmdal_hwinfo_disasm.txt          HWInfoDRM::Init 反汇编
+  v11_rawdump_drm_fops_warn.txt        v11 rawdump 的直接 WARN 证据
+  selinux_drm_check.txt                SELinux 允许项
+  bridge_refcount_evidence.txt         6.18 bridge refcount 警告与源码
+  fops_check_final.txt                 v12/v13 msm_drm.ko 的 fops 字节
+  modinfo_v13.txt                      模块 vermagic/Build ID
+  qemu_drm_fop/                        QEMU 目标回归日志

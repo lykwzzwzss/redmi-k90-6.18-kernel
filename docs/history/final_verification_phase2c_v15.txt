@@ -1,0 +1,260 @@
+Phase 2C-v15 root-cause fix final verification
+offline only: no device connection, no adb, no fastboot, no flashing
+
+## 0. display-only build, source scope and patch
+Phase 2C-v15 display target incremental build record
+
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required flags):
+
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 \
+  --//build/kernel/kleaf:allow_ddk_unsafe_headers \
+  --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group \
+  //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+
+Target: //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+Output: bazel-bin/vendor/qcom/opensource/display-drivers/sun_perf_display_drivers/msm_drm.ko
+
+Result: BUILD_RC=0; Build completed successfully; elapsed 26.952s; 3 total actions (34 action cache hit, 1 internal, 2 linux-sandbox).
+Build log: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v15_build.log
+New msm_drm.ko: sha256 2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580; size 4290296 bytes; Build ID d61683477da881d8771101c06df410bf2f27c1db.
+Old msm_drm.ko (v15D4): sha256 eed3a9e8aa89b5ee8752215c5a26a663cde26eabefdcbef48602088cb97a9a30.
+qcom_va_minidump.ko (unchanged): sha256 a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f.
+Final config options added: CONFIG_DRM_SDE_WB and local CONFIG_DRM_MSM_DP_BIND_STUB; CONFIG_DRM_MSM_DP remains off.
+Source change: sun.bzl, display_modules.bzl, msm_drv.h, sde_wb.c, sde_encoder_phys_wb.c, new msm/dp/dp_bind_stub.c.
+patching file vendor/qcom/opensource/display-drivers/targets/sun.bzl
+patching file vendor/qcom/opensource/display-drivers/display_modules.bzl
+patching file vendor/qcom/opensource/display-drivers/msm/msm_drv.h
+patching file vendor/qcom/opensource/display-drivers/msm/sde/sde_wb.c
+patching file vendor/qcom/opensource/display-drivers/msm/sde/sde_encoder_phys_wb.c
+patching file vendor/qcom/opensource/display-drivers/msm/dp/dp_bind_stub.c
+PATCH_APPLY_TO_V15D4_BASELINE=PASS; 6 files, 9 hunks
+dp_bind_stub: no hardware/clock/regulator/DRM/component/USB access in code
+SOURCE_SCOPE=targets/sun.bzl, display_modules.bzl, msm_drv.h, sde_wb.c, sde_encoder_phys_wb.c, new dp_bind_stub.c
+CONFIG_DRM_SDE_WB=enabled; CONFIG_DRM_MSM_DP=off; CONFIG_DRM_MSM_DP_BIND_STUB=local shim on
+WB_API_ADAPTATIONS=sde_wb_remove void; drm_get_format_info 3-arg API
+FULL_DP_NOT_LINKED=yes (no drm_dp_* undefined symbols in final msm_drm.ko)
+
+## 1. Root-cause verification: stock 6.6 disassembly and v15D4 rawdump
+rawdump_v15d4.bin: OK
+rawdump_v15d4_strings.txt: OK
+kva_dump_v15d4.elf: OK
+kva_sections_v15d4.tsv: OK
+rawdump_sections_v15d4.tsv: OK
+parse_v15d4.py: OK
+extract_kva_v15d4.py: OK
+CAPTURE_REPORT.md: OK
+V15D4_RUNTIME_EVIDENCE: disp_cc-sun has 3 pending consumers (DP + WB1 + WB2), 0 successful sync_state lines; GDSC remains ON
+disp_cc-sun DT consumer audit (v15 root cause)
+
+Supplier: disp_cc-sun / soc:clock-controller@af00000 (phandle 0x43), base 0xaf00000
+DTS: k90_annibale_dump/info/fdt.dts
+Runtime log: out_phase2_boot/phase2c_v15d4_capture/rawdump_v15d4_strings.txt
+
+## All DT references to dispcc phandle 0x43 (clocks / power-domains, pairs parsed)
+line	property	node	status	usable
+9587	clocks	rsc@af20000	(absent)	yes
+9609	clocks	crm@af21000	(absent)	yes
+10093	clocks	qcom,cc-debug	(absent)	yes
+29360	clocks	qcom,mmrm-test	disable	no
+34402	clocks	qcom,mdss_mdp@ae00000	(absent)	yes
+41154	clocks	qcom,mdss_dsi_ctrl0@ae94000	(absent)	yes
+41184	clocks	qcom,mdss_dsi_ctrl1@ae96000	(absent)	yes
+41307	clocks	qcom,dp_display@af54000	ok	yes
+41412	clocks	qcom,smmu_sde_unsec_cb	(absent)	yes
+41424	clocks	qcom,smmu_sde_sec_cb	(absent)	yes
+41435	power-domains	qcom,sde_cesta@0x0af30000	(absent)	yes
+41435	clocks	qcom,sde_cesta@0x0af30000	(absent)	yes
+41538	clocks	qcom,dsi-display-primary	(absent)	yes
+41562	clocks	qcom,dsi-display-secondary	disabled	no
+41585	clocks	qcom,wb-display@1	(absent)	yes
+41594	clocks	qcom,wb-display@2	(absent)	yes
+
+## Runtime disp_cc-sun sync_state pending lines (v15D4 rawdump)
+cbc0b4 disp_cc-sun af00000.clock-controller: sync_state() pending due to af54000.qcom,dp_display
+cbc174 disp_cc-sun af00000.clock-controller: sync_state() pending due to soc:qcom,wb-display@1
+cbc1dc disp_cc-sun af00000.clock-controller: sync_state() pending due to soc:qcom,wb-display@2
+
+pending_count=3
+disp_cc_sun_success_sync_state_count=0
+
+## Interpretation
+All non-disabled DT references must probe before disp_cc-sun sync_state can run.
+The v15D4 rawdump reports exactly three pending consumers: qcom,dp_display@af54000, qcom,wb-display@1, qcom,wb-display@2.
+The other active consumers are already bound (rsc, crm, debugcc, mdp, dsi ctrl0/1, dsi-display-primary, smmu unsec/sec, cesta).
+qcom,mmrm-test (status disable) and qcom,dsi-display-secondary (status disabled) are not active consumers.
+No disp_cc-sun successful sync_state line appears in the rawdump.
+OTHER_DISPCC_CONSUMERS=all active non-pending consumers already bound; disabled mmrm-test and dsi-display-secondary excluded
+STOCK_6.6_ORDER: msm_dss_enable_clk(false) at 0x136e18, first BIT(12) test at 0x136e48; clock disable precedes mode2 poll
+STOCK_6.6_POLLING=10 status tests and 10 50us delays; failure path returns -16; success-path usleep_range(500,510)
+STOCK_6.6_ORDER_CONFIRMED=yes; changing clock-disable order would deviate from stock, not restore it
+
+## 2. WB enable and DP missing-symbol investigation
+# DP trial: missing drm_dp_* helper symbols (from compiled DP objects and modpost)
+# Build log: trial_wb_dp_fixed_build.log
+# GKI Module.symvers: /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/common/kernel_aarch64/Module.symvers
+
+## symbols undefined by DP objects and absent from GKI Module.symvers
+drm_dp_aux_register                      Module.symvers_exports=0
+drm_dp_aux_unregister                    Module.symvers_exports=0
+drm_dp_bw_code_to_link_rate              Module.symvers_exports=0
+drm_dp_channel_eq_ok                     Module.symvers_exports=0
+drm_dp_clock_recovery_ok                 Module.symvers_exports=0
+drm_dp_dpcd_read                         Module.symvers_exports=0
+drm_dp_dpcd_read_link_status             Module.symvers_exports=0
+drm_dp_dpcd_write                        Module.symvers_exports=0
+drm_dp_get_adjust_request_pre_emphasis   Module.symvers_exports=0
+drm_dp_get_adjust_request_voltage        Module.symvers_exports=0
+drm_dp_link_rate_to_bw_code              Module.symvers_exports=0
+drm_dp_link_train_channel_eq_delay       Module.symvers_exports=0
+drm_dp_link_train_clock_recovery_delay   Module.symvers_exports=0
+drm_dp_lttpr_count                       Module.symvers_exports=0
+drm_dp_read_lttpr_common_caps            Module.symvers_exports=0
+
+## modpost errors
+ERROR: modpost: "drm_dp_aux_register" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_aux_unregister" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_dpcd_read" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_dpcd_write" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_bw_code_to_link_rate" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_read_lttpr_common_caps" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_link_rate_to_bw_code" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_dpcd_read_link_status" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_channel_eq_ok" [msm_drm.ko] undefined!
+ERROR: modpost: "drm_dp_clock_recovery_ok" [msm_drm.ko] undefined!
+
+## suppressed unresolved warnings
+WARNING: modpost: suppressed 5 unresolved symbol warnings because there were too many)
+573:/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/5/execroot/_main/vendor/qcom/opensource/display-drivers/msm/sde/sde_wb.c:1087:12: error: incompatible function pointer types initializing 'void (*)(struct platform_device *)' with an expression of type 'int (struct platform_device *)' [-Wincompatible-function-pointer-types]
+579:/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/5/execroot/_main/vendor/qcom/opensource/display-drivers/msm/sde/sde_encoder_phys_wb.c:2564:43: error: too few arguments to function call, expected 3, have 2
+186:/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/10/execroot/_main/vendor/qcom/opensource/display-drivers/msm/dp/dp_drm.c:302:18: error: incompatible function pointer types initializing 'int (*)(struct drm_bridge *, struct drm_encoder *, enum drm_bridge_attach_flags)' with an expression of type 'int (struct drm_bridge *, enum drm_bridge_attach_flags)' [-Wincompatible-function-pointer-types]
+192:/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/10/execroot/_main/vendor/qcom/opensource/display-drivers/msm/dp/dp_display.c:4384:12: error: incompatible function pointer types initializing 'void (*)(struct platform_device *)' with an expression of type 'int (struct platform_device *)' [-Wincompatible-function-pointer-types]
+197:/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/10/execroot/_main/vendor/qcom/opensource/display-drivers/msm/dp/dp_pll.c:274:16: error: incompatible function pointer types initializing 'void (*)(struct platform_device *)' with an expression of type 'int (struct platform_device *)' [-Wincompatible-function-pointer-types]
+1237:ERROR: modpost: "drm_dp_aux_register" [msm_drm.ko] undefined!
+1238:ERROR: modpost: "drm_dp_aux_unregister" [msm_drm.ko] undefined!
+1239:ERROR: modpost: "drm_dp_dpcd_read" [msm_drm.ko] undefined!
+1240:ERROR: modpost: "drm_dp_dpcd_write" [msm_drm.ko] undefined!
+1241:ERROR: modpost: "drm_dp_bw_code_to_link_rate" [msm_drm.ko] undefined!
+1242:ERROR: modpost: "drm_dp_read_lttpr_common_caps" [msm_drm.ko] undefined!
+1243:ERROR: modpost: "drm_dp_link_rate_to_bw_code" [msm_drm.ko] undefined!
+1244:ERROR: modpost: "drm_dp_dpcd_read_link_status" [msm_drm.ko] undefined!
+1245:ERROR: modpost: "drm_dp_channel_eq_ok" [msm_drm.ko] undefined!
+1246:ERROR: modpost: "drm_dp_clock_recovery_ok" [msm_drm.ko] undefined!
+WB_ROUTE=normal SDE WB driver enabled after 2 API compatibility fixes; compiles and loads with no missing symbols
+DP_ROUTE=full DP rejected: GKI Module.symvers exports 0 drm_dp_* symbols; 15 helpers missing, drm_display_helper not in image
+DP_SHIM=bind-only qcom,dp-display driver, no hardware/clock/regulator/DRM/component/USB access
+
+## 3. Final msm_drm.ko contents and provider checks
+new_msm_drm_size=4290296
+new_msm_drm_build_id=d61683477da881d8771101c06df410bf2f27c1db
+drm_add_modes_noedid
+drm_framebuffer_remove
+drm_framebuffer_unregister_private
+drm_get_format_info
+drm_helper_hpd_irq_event
+drm_mode_convert_umode
+drm_mode_create
+new_undefined_symbols=7; all provided by GKI/vmlinux or image modules
+new_fops_offset=0x5d0a0 new_fop_flags=0x20 new_bit5=1
+old_fops_offset=0x59d90 old_fop_flags=0x20 old_bit5=1
+MSM_DRM_FOP_UNSIGNED_OFFSET=PASS
+V15D2_DISPLAY_ENABLE_AND_V15D3_V15D4_DIAGNOSTICS_RETAINED=PASS
+
+## 4. Deliverable images and AVB
+Footer version:           1.0
+Image size:               100663296 bytes
+Original image size:      11452416 bytes
+VBMeta offset:            11452416
+VBMeta size:              640 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          384 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            11452416 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  f61af10ad8df8bb32489df716fe41885a394f9de8e3f8c63aed16ed6a9cdc1c5
+      Digest:                827de7bd78361bd18c255cfda7f9d6b4181d4f83cecefb2920cda825ec000cbc
+      Flags:                 0
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+Verifying image /tmp/phase2c_v15_final_verify/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v15_final_verify/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v15_final_verify/avb_verify/vendor_boot.img for image of 11452416 bytes
+V15_AVB_VERIFY=PASS; NONE footer; 96 MiB partition
+
+## 5. Historical images and evidence preservation
+HISTORICAL_IMAGES_43=PASS
+V15D4_AND_V15D3_AND_V15D2_EVIDENCE_PRESERVED=PASS
+
+## 6. DTB / fstab / bootconfig and ramdisk payload
+DTB_FSTAB_BOOTCONFIG=V14_AND_V15D4_MATCH; 7 bootconfig lines; no delay_sec=95
+ramdisk_files=194
+changed_files=1
+changed=lib/modules/msm_drm.ko
+old_msm_drm_sha256=eed3a9e8aa89b5ee8752215c5a26a663cde26eabefdcbef48602088cb97a9a30
+new_msm_drm_sha256=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+qcom_va_sha256=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+qcom_va_unchanged=PASS
+module_count=187
+modules_metadata_unchanged=PASS
+other_186_modules_unchanged=PASS
+modules_load_order_minidump_before_qcom_va_before_msm_drm=PASS
+MODULE_DELTA_V15D4_TO_V15=PASS
+
+## 7. Closures: standalone 187 and merged 190
+modules=187 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+modules=190 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 187 final_set_equals_payload=PASS msm=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+merged total 190 final_set_equals_payload=PASS msm=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+closure_187_190=PASS
+v15d4_total=187 v15_total=187 added=0 removed=0
+changed_module=msm_drm.ko
+v15d4_msm_drm_sha256=eed3a9e8aa89b5ee8752215c5a26a663cde26eabefdcbef48602088cb97a9a30
+v15_msm_drm_sha256=2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580
+all_other_186_modules_identical=PASS
+CLOSURE_DELTA=PASS
+known residual: missing_meta_deps remains sched-walt entries; unresolved/crc/vermagic/undef/duplicate are zero
+
+## 8. QEMU 6.18 smoke
+[initramfs] Packed 187 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4924276 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v15/evidence/qemu_phase2c_v15_187.log
+Smoke completed : True
+Modules PASS    : 187
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+QEMU_187_SMOKE=PASS; image payload and modules.load match; QEMU does not exercise device-tree display probes
+
+## 9. Root-cause/fix declaration and final artifacts
+ROOT_CAUSE_VERIFIED=disp_cc-sun sync_state pending due to unbound qcom,dp-display and wb-display@1/2; v15D4 rawdump shows no successful disp_cc-sun sync_state while disp_cc_mx/gpu_cc sync; GDSC remains ON
+STOCK_6.6_ORDER_CONFIRMED=msm_dss_enable_clk(false) then BIT(12) polling; changing clock order was rejected
+FIX=enable real SDE WB driver (2 API adaptations) for WB1/WB2; add bind-only DP shim because GKI lacks 15 drm_dp_* helpers
+DP_MISSING_SYMBOLS=15; drm_dp_* exports in GKI Module.symvers=0; drm_display_helper not in image
+CONTROL_FLOW=unchanged; no -EBUSY masking, timeout/panic change, or msm_dss_enable_clk timing change
+V13_V14_PRESERVED=yes; v13 FOP flags remain 0x20; msm_drv.c hash unchanged; v14 has_smmu/mem_buf_dev kept
+V15D4_DIAGNOSTICS_PRESERVED=yes; cesta_gdsc_snapshot and cesta_fail_snapshot retained
+CLOCK_ENABLE_COUNT=unavailable; not claimed from clk_get_rate/SCC/clk_ret
+REAL_DEVICE_VALIDATION=PENDING; no device connection, no adb/fastboot, no flashing, no new rawdump/KVA
+DEVICE_ACCEPTANCE_POINTS=disp_cc-sun sync_state line; no DP/WB pending line; sde_wb and msm_dp_bind_stub bound; cesta_gdsc_snapshot absent on successful mode2; no panic
+QCOM_VA_UNCHANGED=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+NO_DEVICE_ACCESS=yes
+b91d5e75edfca1a61e72eb7ee33810b1e13c88650d8ecac0cfefe3e0b499b024  out_phase2_boot/vendor_boot_618_phase2c_v15_avb.img
+103f8bf41d913e4f2b41618d0a2ceed9b69f60bcea2a0c1d26bc1a5cba2fbdb0  out_phase2_boot/phase2c_v15/vendor_boot_618_phase2c_v15.img
+2bab24c110bafdf32a28ff4b55676114f5da793a476f17ac7c0b15ae300ff580  out_phase2_boot/phase2c_v15/evidence/msm_drm.ko
+a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f  out_phase2_boot/phase2c_v15/evidence/qcom_va_minidump.ko
+f36c70258836abd70fc52f094f144c1ca5a0cdc8c1701502b93463491e3fdf00  phase2c_v15_fix.patch
+3837fd913ccfbb219351e3bd39413a3563100a1d500b9e3687044ffe67f75994  out_phase2_boot/phase2c_v15/evidence/build_command_v15.txt
+911f2abe125c3ee1ef4df02be944103874b6c14aeeffc87eff1429ac74bd3453  out_phase2_boot/phase2c_v15/evidence/phase2c_v15_validation.txt
+
+FINAL_VERIFICATION_V15=PASS

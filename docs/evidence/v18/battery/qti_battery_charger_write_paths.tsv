@@ -1,0 +1,24 @@
+function	source_lines	firmware_opcode_or_property	trigger	probe_time	notes
+battery_chg_notify_enable	519-536 (calls 2595, 1490, 2384)	BC_SET_NOTIFY_REQ 0x04	probe (2595); panel UNBLANK (2384); subsys up (1490)	YES at probe	Subscribes to charger notifications; not a charge parameter
+battery_chg_notify_disable	500-517	BC_DISABLE_NOTIFY_REQ 0x05	panel BLANK (2381)	no	Only if qcom,display-panels is present; absent in current DT
+battery_chg_parse_dt	2249-2341 (read at 2264)	BC_BATTERY_STATUS_GET 0x30 prop BATT_CHG_CTRL_LIM_MAX	probe 2560	READ at probe	Mandatory RPC; failure aborts probe (not defer)
+battery_chg_update_usb_type_work	751-807 (read at 758)	BC_USB_STATUS_GET 0x32 prop USB_ADAP_TYPE	probe schedules 2597; USB notifications	READ (async)	Updates usb_psy_desc.type; failure only logs
+get_charge_control_en	1255-1268	BC_BATTERY_STATUS_GET 0x30 prop BATT_CHG_CTRL_EN	probe 2599	READ at probe	Failure only debug log
+usb_psy_set_icl	1027-1070 (write 1061)	BC_USB_STATUS_SET 0x33 prop USB_INPUT_CURR_LIMIT	usb power_supply set_property (1097-1118) from kernel consumers; subsys up reapply (1507-1513)	no	External USB/PHY/EUD consumers may issue this after the usb supply appears
+__battery_psy_set_charge_current	1270-1290 (write 1280-1281)	BC_BATTERY_STATUS_SET 0x31 prop BATT_CHG_CTRL_LIM	restrict_chg/restrict_cur (1911-1966); thermal cooling (2463-2470 -> 1292-1325); subsys up reapply (1499-1505)	no	FCC limit write; not a charge-enable. bcdev->restrict_fcc_ua defaults to 1000000 at 2566
+battery_psy_set_charge_threshold	1170-1196 (write 1189)	BC_CHG_CTRL_LIMIT_EN 0x48 (enable=1, target_soc, delta_soc)	battery charge_control_start/end_threshold sysfs (1373-1391; 1198-1253)	no	Gated by firmware-set chg_ctrl_en (1176-1177; 1255-1268)
+charge_control_en_store	1835-1860 (write 1850)	BC_BATTERY_STATUS_SET 0x31 prop BATT_CHG_CTRL_EN	/sys/class/qcom-battery/charge_control_en	no	Does not itself apply thresholds
+restrict_chg_store	1947-1966	calls __battery_psy_set_charge_current	/sys/class/qcom-battery/restrict_chg	no	With default restrict_cur=1 A, writing 1 requests 1 A FCC; writing 0 restores thermal_fcc_ua
+restrict_cur_store	1911-1934	calls __battery_psy_set_charge_current if restrict_chg_en	/sys/class/qcom-battery/restrict_cur	no	Stores value; only writes when restriction enabled
+wireless_boost_en_store	2011-2029 (write 2023)	BC_WLS_STATUS_SET 0x35 prop WLS_BOOST_EN	/sys/class/qcom-battery/wireless_boost_en	no	User-only; not at probe
+moisture_detection_en_store	2048-2066 (write 2060)	BC_USB_STATUS_SET 0x33 prop USB_MOISTURE_DET_EN	/sys/class/qcom-battery/moisture_detection_en	no	User-only; not at probe
+battery_chg_ship_mode	2137-2152 (write 2147)	BC_SHIP_MODE_REQ_SET 0x36 (SHIP_MODE_PMIC)	/sys/class/qcom-battery/ship_mode_en; reboot path at SYS_POWER_OFF if enabled and not immediate (2154-2172; 2359-2363)	no	DTBO sets qcom,ship-mode-immediate, so writing ship_mode_en=1 sends it immediately. ship_mode_en defaults false
+battery_chg_reboot_notify	2343-2366 (write 2355)	BC_SHUTDOWN_NOTIFY 0x47	any reboot notifier event	no	Unconditionally sends shutdown notify on reboot/poweroff
+wireless_fw_update	1612-1713 (request_firmware_nowarn 1648; check 1580; push 1547/1558; ack 1692)	BC_WLS_FW_CHECK_UPDATE 0x40; BC_WLS_FW_PUSH_BUF_REQ 0x41; handles 0x42/0x43	/sys/class/qcom-battery/wireless_fw_update (1798-1816); wireless_fw_force_update (1778-1796)	no	Manual sysfs only; firmware name from DT (idt9418.bin)
+wireless_fw_version_show	1755-1776 (write 1768)	BC_WLS_FW_GET_VERSION 0x44	read /sys/class/qcom-battery/wireless_fw_version	no	Read-only request
+battery_chg_subsys_up_work	1484-1514	notify enable; reapply cached last_fcc_ua/usb_icl_ua only if nonzero	PMIC Glink state UP callback (538-557)	no	Initial caches are zero; not a probe write
+battery_chg_check_status_work	809-861	reads BATT_STATUS/BATT_CAPACITY/BATT_VOLT_NOW; may call kernel_power_off()	battery notification, only if shutdown_volt_mv>0 (888-889)	no	Inactive because DT has no qcom,shutdown-voltage (shutdown_volt_mv=0)
+fake_soc_store	1979-1998	RAM only; capacity override only if CONFIG_QTI_PMIC_GLINK_CLIENT_DEBUG	sysfs	no	Config is not set in sun_perf
+hboost notification	877-881	raw notifier to other kernel modules	firmware BC_HBOOST_VMAX_CLAMP_NOTIFY	no	Not a charger write
+wls_psy_set_prop	964-969	returns 0 always	no writeable WLS properties	no	No wireless power_supply writes
+other property reads	941-962; 1072-1095; 1327-1371	BC_*_STATUS_GET 0x30/0x32/0x34	userspace power_supply reads	no	Read-only requests

@@ -1,0 +1,130 @@
+Phase 2C-v17 QRTR-SMD / FAST-RPC audit
+Offline only: no device connection, no adb, no fastboot, no flashing.
+Scope: verify v16 live-adb evidence, QRTR-SMD target/dependencies, and FAST-RPC compatibility decision.
+
+## 1. v16 live_adb evidence verification
+capture_dir=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v16_capture/live_adb
+v16_logcat.txt       c2faff262b56da9e25b253cea2125205e038eb54750c401a7daa350ea2a636f0 3715094
+v16_events.txt       5018adf020d284c4663da7a782b15e62e9781eb1b47425db3971de796ad61274 769006
+v16_sys.txt          9f4cc5bc09a08d35a4554957bc42438747fc27d13ecdc9a61092e4c9ed13537a 119681
+v16_crash.txt        4fb6faf4b7f9b2250b81eae571ddddbce524d1ae0703e2af54f6834585bcf1e0 498483
+v16_main_nocam.txt   afe941608eea9257e63ce559ae9e31635ec99860b81edd10d5c2b0899c4c92b7 2332103
+v16_props.txt        f700980284888aa435114d3d3174df3fa2f5d3de15def95f6bf346b088ca8a7e 75693
+v16_ps.txt           58f0b7ee61c1f09d30b858e196f7dbfcbba3032d7c6a83cdb7cb8e3def44e8d8 32600
+v16_dmesg.txt        d3e334f50a056861a4a0c1915f4e766dbd1defa7111f0d239657f0ccd0b7cde1 38
+v16_system_server_start_pids=1061,5517,8399
+QMI_timeout_log_lines=18
+V16_SYSTEM_SERVER_PID_CHAIN=1061->5517->8399
+V16_SENSORSERVICE_BIND_WAIT_CONFIRMED=yes
+V16_SENSORS_HAL_ISensors_WAIT_CONFIRMED=yes
+V16_SENSORS_QMI_TIMEOUT_AND_FINAL_FAILURE_CONFIRMED=yes
+V16_GLINK_ADSP_CDSP_THREADS=present
+V16_QRTR_NS_PD_MAPPER_SSCRPCD=present
+V16_QRTR_AND_QRTR_GUNYAH_LOADED=yes
+V16_QRTR_SMD_PRESENT=no
+V16_FASTRPC_DEVICE_NODE_OPEN_FAILED=yes
+
+## 2. QRTR-SMD source, target, config and built module
+QRTR_SMD_TARGET=//soc-repo:sun_perf/net/qrtr/qrtr-smd
+QRTR_SMD_CONFIG=CONFIG_QRTR_SMD=m (sun_perf.bzl)
+QRTR_SMD_SOURCE=soc-repo/net/qrtr/smd.c sha256=e5474638e17edcdae3a8fbd953e1f5a957ad471ecb3c33855facaee40f46ee0f
+QRTR_SMD_MODULES_BZL_SHA256=fecf4345e4714d3cbbe1bb8452d4610ef7635c03d64c8f129ba5ea6088973db7
+QRTR_SMD_MODINFO=name=qrtr_smd; alias=rpmsg:IPCRTR; depends=qrtr,qcom_glink; no softdep
+QRTR_SMD_BLOCK_LAYER=RPMSG IPCRTR endpoint -> QRTR endpoint (GLINK/SMEM transport on ADSP/CDSP/MPSS)
+QRTR_GUNYAH_NOTE=qrtr-gunyah is the Gunyah virtual transport; it does not provide the GLINK/SMEM IPCRTR endpoint path
+QRTR_SMD_BUILD=BUILD_RC=0; 72.473s; 5 total actions; qrtr-smd.ko sha256=5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b
+QRTR_SMD_LOAD_ORDER_IN_V17=qcom_smd.ko < qrtr.ko < qrtr-smd.ko
+
+## 3. Original vendor_dlkm modules on the QRTR/RPMSG/GLINK/FAST-RPC axis
+stock_vendor_dlkm_ko=385 v16_ramdisk_ko=187 stock_not_in_v16_ramdisk=312
+related_missing_in_v16=22
+  adsp_loader_dlkm.ko            NOT_INCLUDED_V17
+  adsp_sleepmon.ko               NOT_INCLUDED_V17
+  cdsprm.ko                      NOT_INCLUDED_V17
+  charger-ulog-glink.ko          NOT_INCLUDED_V17
+  cnss_plat_ipc_qmi_svc.ko       NOT_INCLUDED_V17
+  coresight-qmi.ko               NOT_INCLUDED_V17
+  cs_dsp.ko                      NOT_INCLUDED_V17
+  frpc-adsprpc.ko                NOT_INCLUDED_V17
+  gpr_dlkm.ko                    NOT_INCLUDED_V17
+  mca_adsp_glink.ko              NOT_INCLUDED_V17
+  mhi.ko                         NOT_INCLUDED_V17
+  mhi_dev_satellite.ko           NOT_INCLUDED_V17
+  mhi_dev_uci.ko                 NOT_INCLUDED_V17
+  q6_pdr_dlkm.ko                 NOT_INCLUDED_V17
+  qcom_adsp_pd_protocol.ko       NOT_INCLUDED_V17
+  qrtr-mhi.ko                    NOT_INCLUDED_V17
+  qrtr-smd.ko                    INCLUDED_IN_V17
+  qrtr-tun.ko                    NOT_INCLUDED_V17
+  qti-glink-adc.ko               NOT_INCLUDED_V17
+  qti_qmi_cdev.ko                NOT_INCLUDED_V17
+  qti_qmi_sensor_v2.ko           NOT_INCLUDED_V17
+  snd-usb-audio-qmi.ko           NOT_INCLUDED_V17
+QRTR_SMD_SELECTED_FOR_V17=yes
+OTHER_RELATED_MODULES_V17=record_only_not_inserted
+NOTE=qti_qmi_sensor_v2 strings are QMI thermal-sensor (qmi_ts, QMI_TS_*, qcom,qmi-sensor-names), not the Android sensorservice QMI service; qti_qmi_cdev is the QMI cooling-device driver.
+NOTE=qrtr-tun is a userspace test TUN device; qrtr-mhi is the MHI/PCIe transport; neither is on the immediate GLINK/SMEM sensors QMI path.
+NOTE=frpc-adsprpc is evaluated separately below; the other GLINK/QMI consumers are not inserted in the minimal v17 delta.
+
+## 4. FAST-RPC compatibility audit and v17 decision
+soc-repo/drivers/misc/fastrpc.c        ABSENT
+soc-repo/.../dsp-kernel                ABSENT
+common/drivers/misc/fastrpc.c          PRESENT
+6.6 kernel/drivers/misc/fastrpc.c      PRESENT
+FASTRPC_K90_CONFIG=not_set
+FASTRPC_SUN_PERF_CONFIG=not_set
+FASTRPC_TECHPACK_TARGET_REF=//vendor/qcom/opensource/dsp-kernel:<arch>_frpc-adsprpc (in soc-repo/kleaf-scripts/techpack_modules.bzl)
+FASTRPC_TECHPACK_PACKAGE=ABSENT (Bazel: no such package vendor/qcom/opensource/dsp-kernel)
+FASTRPC_QCOM_FASTRPC_MODULE=ABSENT (no qcom_fastrpc target/module; only GKI common fastrpc.c exists)
+FRPC_ORIG_SHA256=decffa83c9bfdf9646b4faef5b10004a4e57d9284b0da493286be342e5912f2c
+FRPC_ORIG_SIZE=300464
+FRPC_ORIG_VERMAGIC=6.6.57-android15-8-4k SMP preempt mod_unload modversions aarch64
+FRPC_ORIG_MODULE_NAME=frpc_adsprpc
+FRPC_ORIG_DEPENDS=qcom-scm,pdr_interface,mem_buf_dev
+FRPC_ORIG_COMPATIBLE=qcom,fastrpc
+FRPC_DT_NODES=2 qcom,fastrpc nodes (adsp/cdsp), label + glink channels present
+LIBADSPRPC_DEVICE_NODES=/dev/fastrpc-adsp /dev/fastrpc-adsp-secure /dev/fastrpc-cdsp /dev/fastrpc-cdsp-secure /dev/fastrpc-mdsp /dev/fastrpc-mdsp-secure /dev/fastrpc-sdsp /dev/fastrpc-sdsp-secure
+GKI_FASTRPC_DEVICE_NODE_FORMAT=fastrpc-<domain>[-secure] (name-level match)
+GKI_FASTRPC_IOCTL_HEADER_DEFINES=12; identical to the 6.6 tree UAPI (surface ioctl alignment only)
+fastrpc_dspsignal                      OOT=present GKI=ABSENT
+fastrpc_queue_pd_status                OOT=present GKI=ABSENT
+fastrpc_pdr_cb                         OOT=present GKI=ABSENT
+fastrpc_handle_ssr_request             OOT=present GKI=ABSENT
+fastrpc_create_persistent_headers      OOT=present GKI=ABSENT
+fastrpc_register_wakeup_source         OOT=present GKI=ABSENT
+fastrpc_lowest_capacity_corecount      OOT=present GKI=ABSENT
+fastrpc_init_privileged_gids           OOT=present GKI=ABSENT
+fastrpc_driver_register                OOT=present GKI=ABSENT
+fastrpc_check_privileged_process       OOT=present GKI=ABSENT
+qcom,fastrpc-gids                      OOT=present GKI=ABSENT
+qcom,secure-context-bank               OOT=present GKI=ABSENT
+FASTRPC_OOT_FEATURE_GAP=10 functions + 2 DT properties absent from GKI fastrpc
+FASTRPC_SURFACE_ABI=node names and standard ioctl family align
+FASTRPC_SOURCE_ABI=NOT_DROP_IN (different driver/module; OOT feature set and DT properties absent from GKI)
+FASTRPC_BUILD_SCOPE=GKI CONFIG_QCOM_FASTRPC is disabled; enabling requires GKI k90/common config change and kernel/module rebuild, not a 1-2 line soc-repo API adaptation
+FASTRPC_ORIGINAL_6.6_MODULE_LOADABLE=no (vermagic mismatch 6.6.57 vs 6.18.39)
+FASTRPC_V16_RUNTIME=no /dev/fastrpc-*; sscrpcd Poll timeout; vppservice open_device_node errno 2
+FASTRPC_V17_DECISION=DEFER_NOT_INCLUDED
+FASTRPC_V18_PLAN=obtain exact vendor dsp-kernel/frpc-adsprpc source or approve a GKI fastrpc enablement experiment; add a dedicated target, verify node/ioctl and secure/PD ABI, then closure and device test
+
+## 5. v17 minimal scope
+V17_MODULE_COUNT=188 (v16=187 + qrtr-smd.ko)
+V17_ORIGINAL_187_KO_UNCHANGED=yes
+V17_CHANGED_METADATA=modules.load,modules.load.recovery,modules.dep,modules.alias
+V17_UNCHANGED_METADATA=modules.softdep,modules.blocklist
+V17_MSM_DRM_UNCHANGED=b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd
+V17_MSM_KGSL_UNCHANGED=7abd539df3b9c9dd013827cf3b1c79dfcc0bc001d1ef9a05406255a3aa53b9ad
+V17_QCOM_VA_MINIDUMP_UNCHANGED=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+V17_NVMEM_QCOM_SPMI_SDAM_UNCHANGED=d7607130c464423ccd90d131714d13656109f2a6c8715376274b12c8509a3817
+
+## 6. v17 real-device acceptance points
+1. qrtr_smd appears in /proc/modules and /sys/module/qrtr_smd after boot; no qrtr-smd load error.
+2. sensors-hal no longer logs qmi_wait_for_service timeout or qsh_qmi FATAL; sensorservice registers the sensor HAL and system_server does not stay blocked on sensorservice.
+3. DeviceStateManagerService completes and system_server does not trigger the 65s main-thread watchdog loop.
+4. pd-mapper can serve PD maps over ADSP/CDSP/MPSS QRTR; glink_adsp/glink_cdsp remain present.
+5. Continue to boot_completed; verify no new kernel panic/restart.
+6. FAST-RPC /dev/fastrpc-* remains absent in v17 by design; camera/VPP fastrpc errors are expected to remain until v18 fastrpc work.
+
+NO_DEVICE_ACCESS=yes
+REAL_DEVICE_VALIDATION=PENDING
+AUDIT_RESULT=PASS

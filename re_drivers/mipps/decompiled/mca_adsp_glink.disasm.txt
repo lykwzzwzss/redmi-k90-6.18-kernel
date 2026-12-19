@@ -1,0 +1,1171 @@
+
+/home/kokomi/projects/k90kernel/re_drivers/mipps/orig/mca_adsp_glink.ko:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <mca_adsp_glink_write_prop-0x4>:
+   0:	.word	0x1cc326f3
+
+0000000000000004 <mca_adsp_glink_write_prop>:
+   4:	paciasp
+   8:	sub	sp, sp, #0x170
+   c:	stp	x29, x30, [sp, #288]
+  10:	str	x28, [sp, #304]
+  14:	stp	x24, x23, [sp, #320]
+  18:	stp	x22, x21, [sp, #336]
+  1c:	stp	x20, x19, [sp, #352]
+  20:	add	x29, sp, #0x120
+  24:	mrs	x8, sp_el0
+  28:	add	x9, sp, #0x4
+  2c:	mov	w23, #0xffffffff            	// #-1
+  30:	ldr	x8, [x8, #1568]
+  34:	add	x22, x9, #0x14
+  38:	stur	x8, [x29, #-8]
+  3c:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			3c: R_AARCH64_ADR_PREL_PG_HI21	.bss
+  40:	ldr	x24, [x8]
+			40: R_AARCH64_LDST64_ABS_LO12_NC	.bss
+  44:	stp	xzr, xzr, [x22, #240]
+  48:	stur	xzr, [x9, #252]
+  4c:	stur	xzr, [x9, #244]
+  50:	stur	xzr, [x9, #236]
+  54:	stur	xzr, [x9, #228]
+  58:	stur	xzr, [x9, #220]
+  5c:	stur	xzr, [x9, #212]
+  60:	stur	xzr, [x9, #204]
+  64:	stur	xzr, [x9, #196]
+  68:	stur	xzr, [x9, #188]
+  6c:	stur	xzr, [x9, #180]
+  70:	stur	xzr, [x9, #172]
+  74:	stur	xzr, [x9, #164]
+  78:	stur	xzr, [x9, #156]
+  7c:	stur	xzr, [x9, #148]
+  80:	stur	xzr, [x9, #140]
+  84:	stur	xzr, [x9, #132]
+  88:	stp	xzr, xzr, [sp, #120]
+  8c:	stp	xzr, xzr, [sp, #104]
+  90:	stp	xzr, xzr, [sp, #88]
+  94:	stp	xzr, xzr, [sp, #72]
+  98:	stp	xzr, xzr, [sp, #56]
+  9c:	stp	xzr, xzr, [sp, #40]
+  a0:	stp	xzr, xzr, [sp, #24]
+  a4:	cbz	x1, 174 <mca_adsp_glink_write_prop+0x170>
+  a8:	cmp	w2, #0xff
+  ac:	b.hi	174 <mca_adsp_glink_write_prop+0x170>  // b.pmore
+  b0:	cbz	x24, 174 <mca_adsp_glink_write_prop+0x170>
+  b4:	add	x19, x24, #0x18
+  b8:	mov	w20, w0
+  bc:	mov	x21, x1
+  c0:	mov	x0, x19
+  c4:	sxtw	x23, w2
+  c8:	bl	0 <mutex_lock>
+			c8: R_AARCH64_CALL26	mutex_lock
+  cc:	ldr	w8, [x24, #216]
+  d0:	mov	x9, #0x800a                	// #32778
+  d4:	mov	x0, x22
+  d8:	movk	x9, #0x1, lsl #32
+  dc:	mov	x1, x21
+  e0:	mov	x2, x23
+  e4:	add	w8, w8, #0x1
+  e8:	stur	x9, [sp, #4]
+  ec:	str	w8, [x24, #216]
+  f0:	stp	w20, w8, [sp, #16]
+  f4:	mov	w8, #0x2                   	// #2
+  f8:	str	w8, [sp, #12]
+  fc:	bl	0 <memcpy>
+			fc: R_AARCH64_CALL26	memcpy
+ 100:	add	x8, x24, #0x68
+ 104:	ldar	w8, [x8]
+ 108:	cbz	w8, 150 <mca_adsp_glink_write_prop+0x14c>
+ 10c:	mov	x21, x24
+ 110:	add	x1, sp, #0x4
+ 114:	mov	w2, #0x114                 	// #276
+ 118:	str	wzr, [x21, #72]!
+ 11c:	ldur	x0, [x21, #-64]
+ 120:	str	w20, [x21, #136]
+ 124:	bl	0 <pmic_glink_write>
+			124: R_AARCH64_CALL26	pmic_glink_write
+ 128:	mov	w23, w0
+ 12c:	cbnz	w0, 16c <mca_adsp_glink_write_prop+0x168>
+ 130:	mov	x0, x21
+ 134:	mov	w1, #0xfa                  	// #250
+ 138:	bl	0 <wait_for_completion_timeout>
+			138: R_AARCH64_CALL26	wait_for_completion_timeout
+ 13c:	cbz	w0, 1ac <mca_adsp_glink_write_prop+0x1a8>
+ 140:	ldr	w23, [x24, #212]
+ 144:	mov	w8, #0xffffffff            	// #-1
+ 148:	str	x8, [x24, #208]
+ 14c:	b	16c <mca_adsp_glink_write_prop+0x168>
+ 150:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			150: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 154:	add	x0, x0, #0x0
+			154: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 158:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			158: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 15c:	add	x1, x1, #0x0
+			15c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 160:	mov	w2, #0x6a                  	// #106
+ 164:	bl	0 <__mca_log_err>
+			164: R_AARCH64_CALL26	__mca_log_err
+ 168:	mov	w23, #0xffffff95            	// #-107
+ 16c:	mov	x0, x19
+ 170:	bl	0 <mutex_unlock>
+			170: R_AARCH64_CALL26	mutex_unlock
+ 174:	mrs	x8, sp_el0
+ 178:	ldr	x8, [x8, #1568]
+ 17c:	ldur	x9, [x29, #-8]
+ 180:	cmp	x8, x9
+ 184:	b.ne	1d8 <mca_adsp_glink_write_prop+0x1d4>  // b.any
+ 188:	mov	w0, w23
+ 18c:	ldp	x20, x19, [sp, #352]
+ 190:	ldr	x28, [sp, #304]
+ 194:	ldp	x22, x21, [sp, #336]
+ 198:	ldp	x24, x23, [sp, #320]
+ 19c:	ldp	x29, x30, [sp, #288]
+ 1a0:	add	sp, sp, #0x170
+ 1a4:	autiasp
+ 1a8:	ret
+ 1ac:	ldr	w3, [x24, #208]
+ 1b0:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			1b0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe0
+ 1b4:	add	x0, x0, #0x0
+			1b4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe0
+ 1b8:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			1b8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 1bc:	add	x1, x1, #0x0
+			1bc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 1c0:	mov	w2, #0x75                  	// #117
+ 1c4:	bl	0 <__mca_log_err>
+			1c4: R_AARCH64_CALL26	__mca_log_err
+ 1c8:	mov	w8, #0xffffffff            	// #-1
+ 1cc:	mov	w23, #0xffffff92            	// #-110
+ 1d0:	str	x8, [x24, #208]
+ 1d4:	b	16c <mca_adsp_glink_write_prop+0x168>
+ 1d8:	bl	0 <__stack_chk_fail>
+			1d8: R_AARCH64_CALL26	__stack_chk_fail
+ 1dc:	ldapr	w8, [x8]
+ 1e0:	.word	0x1cc326f3
+
+00000000000001e4 <mca_adsp_glink_read_prop>:
+ 1e4:	paciasp
+ 1e8:	sub	sp, sp, #0x170
+ 1ec:	stp	x29, x30, [sp, #288]
+ 1f0:	stp	x28, x25, [sp, #304]
+ 1f4:	stp	x24, x23, [sp, #320]
+ 1f8:	stp	x22, x21, [sp, #336]
+ 1fc:	stp	x20, x19, [sp, #352]
+ 200:	add	x29, sp, #0x120
+ 204:	mrs	x8, sp_el0
+ 208:	add	x9, sp, #0x4
+ 20c:	mov	w22, #0xffffffff            	// #-1
+ 210:	ldr	x8, [x8, #1568]
+ 214:	add	x10, x9, #0x14
+ 218:	stur	x8, [x29, #-8]
+ 21c:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			21c: R_AARCH64_ADR_PREL_PG_HI21	.bss
+ 220:	ldr	x25, [x8]
+			220: R_AARCH64_LDST64_ABS_LO12_NC	.bss
+ 224:	stp	xzr, xzr, [x10, #240]
+ 228:	stur	xzr, [x9, #252]
+ 22c:	stur	xzr, [x9, #244]
+ 230:	stur	xzr, [x9, #236]
+ 234:	stur	xzr, [x9, #228]
+ 238:	stur	xzr, [x9, #220]
+ 23c:	stur	xzr, [x9, #212]
+ 240:	stur	xzr, [x9, #204]
+ 244:	stur	xzr, [x9, #196]
+ 248:	stur	xzr, [x9, #188]
+ 24c:	stur	xzr, [x9, #180]
+ 250:	stur	xzr, [x9, #172]
+ 254:	stur	xzr, [x9, #164]
+ 258:	stur	xzr, [x9, #156]
+ 25c:	stur	xzr, [x9, #148]
+ 260:	stur	xzr, [x9, #140]
+ 264:	stur	xzr, [x9, #132]
+ 268:	stp	xzr, xzr, [sp, #120]
+ 26c:	stp	xzr, xzr, [sp, #104]
+ 270:	stp	xzr, xzr, [sp, #88]
+ 274:	stp	xzr, xzr, [sp, #72]
+ 278:	stp	xzr, xzr, [sp, #56]
+ 27c:	stp	xzr, xzr, [sp, #40]
+ 280:	stp	xzr, xzr, [sp, #24]
+ 284:	cbz	x1, 3a8 <mca_adsp_glink_read_prop+0x1c4>
+ 288:	mov	w21, w2
+ 28c:	cmp	w2, #0xff
+ 290:	b.hi	3a8 <mca_adsp_glink_read_prop+0x1c4>  // b.pmore
+ 294:	cbz	x25, 3a8 <mca_adsp_glink_read_prop+0x1c4>
+ 298:	add	x19, x25, #0x18
+ 29c:	mov	w23, w0
+ 2a0:	mov	x20, x1
+ 2a4:	mov	x0, x19
+ 2a8:	bl	0 <mutex_lock>
+			2a8: R_AARCH64_CALL26	mutex_lock
+ 2ac:	ldr	w8, [x25, #216]
+ 2b0:	mov	x9, #0x800a                	// #32778
+ 2b4:	movk	x9, #0x1, lsl #32
+ 2b8:	add	w8, w8, #0x1
+ 2bc:	stur	x9, [sp, #4]
+ 2c0:	add	x9, x25, #0x68
+ 2c4:	str	w8, [x25, #216]
+ 2c8:	stp	w23, w8, [sp, #16]
+ 2cc:	mov	w8, #0x1                   	// #1
+ 2d0:	str	w8, [sp, #12]
+ 2d4:	ldar	w8, [x9]
+ 2d8:	cbz	w8, 384 <mca_adsp_glink_read_prop+0x1a0>
+ 2dc:	mov	x24, x25
+ 2e0:	add	x1, sp, #0x4
+ 2e4:	mov	w2, #0x114                 	// #276
+ 2e8:	str	wzr, [x24, #72]!
+ 2ec:	ldur	x0, [x24, #-64]
+ 2f0:	str	w23, [x24, #136]
+ 2f4:	bl	0 <pmic_glink_write>
+			2f4: R_AARCH64_CALL26	pmic_glink_write
+ 2f8:	mov	w22, w0
+ 2fc:	cbnz	w0, 3a0 <mca_adsp_glink_read_prop+0x1bc>
+ 300:	mov	x0, x24
+ 304:	mov	w1, #0xfa                  	// #250
+ 308:	bl	0 <wait_for_completion_timeout>
+			308: R_AARCH64_CALL26	wait_for_completion_timeout
+ 30c:	cbz	w0, 3e0 <mca_adsp_glink_read_prop+0x1fc>
+ 310:	ldr	w22, [x25, #212]
+ 314:	mov	w8, #0xffffffff            	// #-1
+ 318:	str	x8, [x25, #208]
+ 31c:	cbnz	w22, 3a0 <mca_adsp_glink_read_prop+0x1bc>
+ 320:	sxtw	x2, w21
+ 324:	add	x21, x25, #0xdc
+ 328:	mov	x0, x20
+ 32c:	mov	x1, x21
+ 330:	bl	0 <memcpy>
+			330: R_AARCH64_CALL26	memcpy
+ 334:	stur	xzr, [x25, #220]
+ 338:	stur	xzr, [x25, #228]
+ 33c:	stur	xzr, [x25, #236]
+ 340:	stur	xzr, [x25, #244]
+ 344:	stur	xzr, [x25, #252]
+ 348:	stp	xzr, xzr, [x21, #40]
+ 34c:	stp	xzr, xzr, [x21, #56]
+ 350:	stp	xzr, xzr, [x21, #72]
+ 354:	stp	xzr, xzr, [x21, #88]
+ 358:	stp	xzr, xzr, [x21, #104]
+ 35c:	stp	xzr, xzr, [x21, #120]
+ 360:	stp	xzr, xzr, [x21, #136]
+ 364:	stp	xzr, xzr, [x21, #152]
+ 368:	stp	xzr, xzr, [x21, #168]
+ 36c:	stp	xzr, xzr, [x21, #184]
+ 370:	stp	xzr, xzr, [x21, #200]
+ 374:	stp	xzr, xzr, [x21, #216]
+ 378:	stp	xzr, xzr, [x21, #232]
+ 37c:	str	xzr, [x21, #248]
+ 380:	b	3a0 <mca_adsp_glink_read_prop+0x1bc>
+ 384:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			384: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 388:	add	x0, x0, #0x0
+			388: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 38c:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			38c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 390:	add	x1, x1, #0x0
+			390: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 394:	mov	w2, #0x6a                  	// #106
+ 398:	bl	0 <__mca_log_err>
+			398: R_AARCH64_CALL26	__mca_log_err
+ 39c:	mov	w22, #0xffffff95            	// #-107
+ 3a0:	mov	x0, x19
+ 3a4:	bl	0 <mutex_unlock>
+			3a4: R_AARCH64_CALL26	mutex_unlock
+ 3a8:	mrs	x8, sp_el0
+ 3ac:	ldr	x8, [x8, #1568]
+ 3b0:	ldur	x9, [x29, #-8]
+ 3b4:	cmp	x8, x9
+ 3b8:	b.ne	40c <mca_adsp_glink_read_prop+0x228>  // b.any
+ 3bc:	mov	w0, w22
+ 3c0:	ldp	x20, x19, [sp, #352]
+ 3c4:	ldp	x22, x21, [sp, #336]
+ 3c8:	ldp	x24, x23, [sp, #320]
+ 3cc:	ldp	x28, x25, [sp, #304]
+ 3d0:	ldp	x29, x30, [sp, #288]
+ 3d4:	add	sp, sp, #0x170
+ 3d8:	autiasp
+ 3dc:	ret
+ 3e0:	ldr	w3, [x25, #208]
+ 3e4:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			3e4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe0
+ 3e8:	add	x0, x0, #0x0
+			3e8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe0
+ 3ec:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			3ec: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 3f0:	add	x1, x1, #0x0
+			3f0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 3f4:	mov	w2, #0x75                  	// #117
+ 3f8:	bl	0 <__mca_log_err>
+			3f8: R_AARCH64_CALL26	__mca_log_err
+ 3fc:	mov	w8, #0xffffffff            	// #-1
+ 400:	mov	w22, #0xffffff92            	// #-110
+ 404:	str	x8, [x25, #208]
+ 408:	b	3a0 <mca_adsp_glink_read_prop+0x1bc>
+ 40c:	bl	0 <__stack_chk_fail>
+			40c: R_AARCH64_CALL26	__stack_chk_fail
+ 410:	ldapr	w8, [x9]
+ 414:	.word	0x1cc326f3
+
+0000000000000418 <mca_adsp_glink_qbg_write_prop>:
+ 418:	paciasp
+ 41c:	sub	sp, sp, #0x170
+ 420:	stp	x29, x30, [sp, #288]
+ 424:	str	x28, [sp, #304]
+ 428:	stp	x24, x23, [sp, #320]
+ 42c:	stp	x22, x21, [sp, #336]
+ 430:	stp	x20, x19, [sp, #352]
+ 434:	add	x29, sp, #0x120
+ 438:	mrs	x8, sp_el0
+ 43c:	add	x9, sp, #0x4
+ 440:	mov	w23, #0xffffffff            	// #-1
+ 444:	ldr	x8, [x8, #1568]
+ 448:	add	x22, x9, #0x14
+ 44c:	stur	x8, [x29, #-8]
+ 450:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			450: R_AARCH64_ADR_PREL_PG_HI21	.bss
+ 454:	ldr	x24, [x8]
+			454: R_AARCH64_LDST64_ABS_LO12_NC	.bss
+ 458:	stp	xzr, xzr, [x22, #240]
+ 45c:	stur	xzr, [x9, #252]
+ 460:	stur	xzr, [x9, #244]
+ 464:	stur	xzr, [x9, #236]
+ 468:	stur	xzr, [x9, #228]
+ 46c:	stur	xzr, [x9, #220]
+ 470:	stur	xzr, [x9, #212]
+ 474:	stur	xzr, [x9, #204]
+ 478:	stur	xzr, [x9, #196]
+ 47c:	stur	xzr, [x9, #188]
+ 480:	stur	xzr, [x9, #180]
+ 484:	stur	xzr, [x9, #172]
+ 488:	stur	xzr, [x9, #164]
+ 48c:	stur	xzr, [x9, #156]
+ 490:	stur	xzr, [x9, #148]
+ 494:	stur	xzr, [x9, #140]
+ 498:	stur	xzr, [x9, #132]
+ 49c:	stp	xzr, xzr, [sp, #120]
+ 4a0:	stp	xzr, xzr, [sp, #104]
+ 4a4:	stp	xzr, xzr, [sp, #88]
+ 4a8:	stp	xzr, xzr, [sp, #72]
+ 4ac:	stp	xzr, xzr, [sp, #56]
+ 4b0:	stp	xzr, xzr, [sp, #40]
+ 4b4:	stp	xzr, xzr, [sp, #24]
+ 4b8:	cbz	x1, 588 <mca_adsp_glink_qbg_write_prop+0x170>
+ 4bc:	cmp	w2, #0xff
+ 4c0:	b.hi	588 <mca_adsp_glink_qbg_write_prop+0x170>  // b.pmore
+ 4c4:	cbz	x24, 588 <mca_adsp_glink_qbg_write_prop+0x170>
+ 4c8:	add	x19, x24, #0x18
+ 4cc:	mov	w20, w0
+ 4d0:	mov	x21, x1
+ 4d4:	mov	x0, x19
+ 4d8:	sxtw	x23, w2
+ 4dc:	bl	0 <mutex_lock>
+			4dc: R_AARCH64_CALL26	mutex_lock
+ 4e0:	ldr	w8, [x24, #216]
+ 4e4:	mov	x9, #0x8009                	// #32777
+ 4e8:	mov	x0, x22
+ 4ec:	movk	x9, #0x1, lsl #32
+ 4f0:	mov	x1, x21
+ 4f4:	mov	x2, x23
+ 4f8:	add	w8, w8, #0x1
+ 4fc:	stur	x9, [sp, #4]
+ 500:	str	w8, [x24, #216]
+ 504:	stp	w20, w8, [sp, #16]
+ 508:	mov	w8, #0x2                   	// #2
+ 50c:	str	w8, [sp, #12]
+ 510:	bl	0 <memcpy>
+			510: R_AARCH64_CALL26	memcpy
+ 514:	add	x8, x24, #0x68
+ 518:	ldar	w8, [x8]
+ 51c:	cbz	w8, 564 <mca_adsp_glink_qbg_write_prop+0x14c>
+ 520:	mov	x21, x24
+ 524:	add	x1, sp, #0x4
+ 528:	mov	w2, #0x114                 	// #276
+ 52c:	str	wzr, [x21, #72]!
+ 530:	ldur	x0, [x21, #-64]
+ 534:	str	w20, [x21, #136]
+ 538:	bl	0 <pmic_glink_write>
+			538: R_AARCH64_CALL26	pmic_glink_write
+ 53c:	mov	w23, w0
+ 540:	cbnz	w0, 580 <mca_adsp_glink_qbg_write_prop+0x168>
+ 544:	mov	x0, x21
+ 548:	mov	w1, #0xfa                  	// #250
+ 54c:	bl	0 <wait_for_completion_timeout>
+			54c: R_AARCH64_CALL26	wait_for_completion_timeout
+ 550:	cbz	w0, 5c0 <mca_adsp_glink_qbg_write_prop+0x1a8>
+ 554:	ldr	w23, [x24, #212]
+ 558:	mov	w8, #0xffffffff            	// #-1
+ 55c:	str	x8, [x24, #208]
+ 560:	b	580 <mca_adsp_glink_qbg_write_prop+0x168>
+ 564:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			564: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 568:	add	x0, x0, #0x0
+			568: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 56c:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			56c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 570:	add	x1, x1, #0x0
+			570: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 574:	mov	w2, #0x6a                  	// #106
+ 578:	bl	0 <__mca_log_err>
+			578: R_AARCH64_CALL26	__mca_log_err
+ 57c:	mov	w23, #0xffffff95            	// #-107
+ 580:	mov	x0, x19
+ 584:	bl	0 <mutex_unlock>
+			584: R_AARCH64_CALL26	mutex_unlock
+ 588:	mrs	x8, sp_el0
+ 58c:	ldr	x8, [x8, #1568]
+ 590:	ldur	x9, [x29, #-8]
+ 594:	cmp	x8, x9
+ 598:	b.ne	5ec <mca_adsp_glink_qbg_write_prop+0x1d4>  // b.any
+ 59c:	mov	w0, w23
+ 5a0:	ldp	x20, x19, [sp, #352]
+ 5a4:	ldr	x28, [sp, #304]
+ 5a8:	ldp	x22, x21, [sp, #336]
+ 5ac:	ldp	x24, x23, [sp, #320]
+ 5b0:	ldp	x29, x30, [sp, #288]
+ 5b4:	add	sp, sp, #0x170
+ 5b8:	autiasp
+ 5bc:	ret
+ 5c0:	ldr	w3, [x24, #208]
+ 5c4:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			5c4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe0
+ 5c8:	add	x0, x0, #0x0
+			5c8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe0
+ 5cc:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			5cc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 5d0:	add	x1, x1, #0x0
+			5d0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 5d4:	mov	w2, #0x75                  	// #117
+ 5d8:	bl	0 <__mca_log_err>
+			5d8: R_AARCH64_CALL26	__mca_log_err
+ 5dc:	mov	w8, #0xffffffff            	// #-1
+ 5e0:	mov	w23, #0xffffff92            	// #-110
+ 5e4:	str	x8, [x24, #208]
+ 5e8:	b	580 <mca_adsp_glink_qbg_write_prop+0x168>
+ 5ec:	bl	0 <__stack_chk_fail>
+			5ec: R_AARCH64_CALL26	__stack_chk_fail
+ 5f0:	ldapr	w8, [x8]
+ 5f4:	.word	0x1cc326f3
+
+00000000000005f8 <mca_adsp_glink_qbg_read_prop>:
+ 5f8:	paciasp
+ 5fc:	sub	sp, sp, #0x170
+ 600:	stp	x29, x30, [sp, #288]
+ 604:	stp	x28, x25, [sp, #304]
+ 608:	stp	x24, x23, [sp, #320]
+ 60c:	stp	x22, x21, [sp, #336]
+ 610:	stp	x20, x19, [sp, #352]
+ 614:	add	x29, sp, #0x120
+ 618:	mrs	x8, sp_el0
+ 61c:	add	x9, sp, #0x4
+ 620:	mov	w22, #0xffffffff            	// #-1
+ 624:	ldr	x8, [x8, #1568]
+ 628:	add	x10, x9, #0x14
+ 62c:	stur	x8, [x29, #-8]
+ 630:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			630: R_AARCH64_ADR_PREL_PG_HI21	.bss
+ 634:	ldr	x25, [x8]
+			634: R_AARCH64_LDST64_ABS_LO12_NC	.bss
+ 638:	stp	xzr, xzr, [x10, #240]
+ 63c:	stur	xzr, [x9, #252]
+ 640:	stur	xzr, [x9, #244]
+ 644:	stur	xzr, [x9, #236]
+ 648:	stur	xzr, [x9, #228]
+ 64c:	stur	xzr, [x9, #220]
+ 650:	stur	xzr, [x9, #212]
+ 654:	stur	xzr, [x9, #204]
+ 658:	stur	xzr, [x9, #196]
+ 65c:	stur	xzr, [x9, #188]
+ 660:	stur	xzr, [x9, #180]
+ 664:	stur	xzr, [x9, #172]
+ 668:	stur	xzr, [x9, #164]
+ 66c:	stur	xzr, [x9, #156]
+ 670:	stur	xzr, [x9, #148]
+ 674:	stur	xzr, [x9, #140]
+ 678:	stur	xzr, [x9, #132]
+ 67c:	stp	xzr, xzr, [sp, #120]
+ 680:	stp	xzr, xzr, [sp, #104]
+ 684:	stp	xzr, xzr, [sp, #88]
+ 688:	stp	xzr, xzr, [sp, #72]
+ 68c:	stp	xzr, xzr, [sp, #56]
+ 690:	stp	xzr, xzr, [sp, #40]
+ 694:	stp	xzr, xzr, [sp, #24]
+ 698:	cbz	x1, 7bc <mca_adsp_glink_qbg_read_prop+0x1c4>
+ 69c:	mov	w21, w2
+ 6a0:	cmp	w2, #0xff
+ 6a4:	b.hi	7bc <mca_adsp_glink_qbg_read_prop+0x1c4>  // b.pmore
+ 6a8:	cbz	x25, 7bc <mca_adsp_glink_qbg_read_prop+0x1c4>
+ 6ac:	add	x19, x25, #0x18
+ 6b0:	mov	w23, w0
+ 6b4:	mov	x20, x1
+ 6b8:	mov	x0, x19
+ 6bc:	bl	0 <mutex_lock>
+			6bc: R_AARCH64_CALL26	mutex_lock
+ 6c0:	ldr	w8, [x25, #216]
+ 6c4:	mov	x9, #0x8009                	// #32777
+ 6c8:	movk	x9, #0x1, lsl #32
+ 6cc:	add	w8, w8, #0x1
+ 6d0:	stur	x9, [sp, #4]
+ 6d4:	add	x9, x25, #0x68
+ 6d8:	str	w8, [x25, #216]
+ 6dc:	stp	w23, w8, [sp, #16]
+ 6e0:	mov	w8, #0x1                   	// #1
+ 6e4:	str	w8, [sp, #12]
+ 6e8:	ldar	w8, [x9]
+ 6ec:	cbz	w8, 798 <mca_adsp_glink_qbg_read_prop+0x1a0>
+ 6f0:	mov	x24, x25
+ 6f4:	add	x1, sp, #0x4
+ 6f8:	mov	w2, #0x114                 	// #276
+ 6fc:	str	wzr, [x24, #72]!
+ 700:	ldur	x0, [x24, #-64]
+ 704:	str	w23, [x24, #136]
+ 708:	bl	0 <pmic_glink_write>
+			708: R_AARCH64_CALL26	pmic_glink_write
+ 70c:	mov	w22, w0
+ 710:	cbnz	w0, 7b4 <mca_adsp_glink_qbg_read_prop+0x1bc>
+ 714:	mov	x0, x24
+ 718:	mov	w1, #0xfa                  	// #250
+ 71c:	bl	0 <wait_for_completion_timeout>
+			71c: R_AARCH64_CALL26	wait_for_completion_timeout
+ 720:	cbz	w0, 7f4 <mca_adsp_glink_qbg_read_prop+0x1fc>
+ 724:	ldr	w22, [x25, #212]
+ 728:	mov	w8, #0xffffffff            	// #-1
+ 72c:	str	x8, [x25, #208]
+ 730:	cbnz	w22, 7b4 <mca_adsp_glink_qbg_read_prop+0x1bc>
+ 734:	sxtw	x2, w21
+ 738:	add	x21, x25, #0xdc
+ 73c:	mov	x0, x20
+ 740:	mov	x1, x21
+ 744:	bl	0 <memcpy>
+			744: R_AARCH64_CALL26	memcpy
+ 748:	stur	xzr, [x25, #220]
+ 74c:	stur	xzr, [x25, #228]
+ 750:	stur	xzr, [x25, #236]
+ 754:	stur	xzr, [x25, #244]
+ 758:	stur	xzr, [x25, #252]
+ 75c:	stp	xzr, xzr, [x21, #40]
+ 760:	stp	xzr, xzr, [x21, #56]
+ 764:	stp	xzr, xzr, [x21, #72]
+ 768:	stp	xzr, xzr, [x21, #88]
+ 76c:	stp	xzr, xzr, [x21, #104]
+ 770:	stp	xzr, xzr, [x21, #120]
+ 774:	stp	xzr, xzr, [x21, #136]
+ 778:	stp	xzr, xzr, [x21, #152]
+ 77c:	stp	xzr, xzr, [x21, #168]
+ 780:	stp	xzr, xzr, [x21, #184]
+ 784:	stp	xzr, xzr, [x21, #200]
+ 788:	stp	xzr, xzr, [x21, #216]
+ 78c:	stp	xzr, xzr, [x21, #232]
+ 790:	str	xzr, [x21, #248]
+ 794:	b	7b4 <mca_adsp_glink_qbg_read_prop+0x1bc>
+ 798:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			798: R_AARCH64_ADR_PREL_PG_HI21	.rodata
+ 79c:	add	x0, x0, #0x0
+			79c: R_AARCH64_ADD_ABS_LO12_NC	.rodata
+ 7a0:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			7a0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 7a4:	add	x1, x1, #0x0
+			7a4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 7a8:	mov	w2, #0x6a                  	// #106
+ 7ac:	bl	0 <__mca_log_err>
+			7ac: R_AARCH64_CALL26	__mca_log_err
+ 7b0:	mov	w22, #0xffffff95            	// #-107
+ 7b4:	mov	x0, x19
+ 7b8:	bl	0 <mutex_unlock>
+			7b8: R_AARCH64_CALL26	mutex_unlock
+ 7bc:	mrs	x8, sp_el0
+ 7c0:	ldr	x8, [x8, #1568]
+ 7c4:	ldur	x9, [x29, #-8]
+ 7c8:	cmp	x8, x9
+ 7cc:	b.ne	820 <mca_adsp_glink_qbg_read_prop+0x228>  // b.any
+ 7d0:	mov	w0, w22
+ 7d4:	ldp	x20, x19, [sp, #352]
+ 7d8:	ldp	x22, x21, [sp, #336]
+ 7dc:	ldp	x24, x23, [sp, #320]
+ 7e0:	ldp	x28, x25, [sp, #304]
+ 7e4:	ldp	x29, x30, [sp, #288]
+ 7e8:	add	sp, sp, #0x170
+ 7ec:	autiasp
+ 7f0:	ret
+ 7f4:	ldr	w3, [x25, #208]
+ 7f8:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			7f8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xe0
+ 7fc:	add	x0, x0, #0x0
+			7fc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xe0
+ 800:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			800: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x264
+ 804:	add	x1, x1, #0x0
+			804: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x264
+ 808:	mov	w2, #0x75                  	// #117
+ 80c:	bl	0 <__mca_log_err>
+			80c: R_AARCH64_CALL26	__mca_log_err
+ 810:	mov	w8, #0xffffffff            	// #-1
+ 814:	mov	w22, #0xffffff92            	// #-110
+ 818:	str	x8, [x25, #208]
+ 81c:	b	7b4 <mca_adsp_glink_qbg_read_prop+0x1bc>
+ 820:	bl	0 <__stack_chk_fail>
+			820: R_AARCH64_CALL26	__stack_chk_fail
+ 824:	ldapr	w8, [x9]
+ 828:	.word	0x2ee063d5
+
+000000000000082c <mca_adsp_glink_resister_ops>:
+ 82c:	paciasp
+ 830:	stp	x29, x30, [sp, #-32]!
+ 834:	stp	x20, x19, [sp, #16]
+ 838:	mov	x29, sp
+ 83c:	adrp	x8, 0 <kmalloc_caches>
+			83c: R_AARCH64_ADR_PREL_PG_HI21	kmalloc_caches+0x28
+ 840:	mov	x19, x1
+ 844:	mov	x20, x0
+ 848:	ldr	x8, [x8]
+			848: R_AARCH64_LDST64_ABS_LO12_NC	kmalloc_caches+0x28
+ 84c:	mov	w1, #0xcc0                 	// #3264
+ 850:	mov	w2, #0x20                  	// #32
+ 854:	mov	x0, x8
+ 858:	bl	0 <kmalloc_trace>
+			858: R_AARCH64_CALL26	kmalloc_trace
+ 85c:	cbz	x0, 89c <mca_adsp_glink_resister_ops+0x70>
+ 860:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			860: R_AARCH64_ADR_PREL_PG_HI21	.data+0x8
+ 864:	stp	x19, x20, [x0, #16]
+ 868:	ldr	x1, [x8]
+			868: R_AARCH64_LDST64_ABS_LO12_NC	.data+0x8
+ 86c:	cmp	x1, x0
+ 870:	b.eq	8b4 <mca_adsp_glink_resister_ops+0x88>  // b.none
+ 874:	ldr	x8, [x1]
+ 878:	adrp	x9, 0 <mca_adsp_glink_write_prop-0x4>
+			878: R_AARCH64_ADR_PREL_PG_HI21	.data
+ 87c:	add	x9, x9, #0x0
+			87c: R_AARCH64_ADD_ABS_LO12_NC	.data
+ 880:	cmp	x8, x9
+ 884:	b.ne	8b4 <mca_adsp_glink_resister_ops+0x88>  // b.any
+ 888:	mov	w8, wzr
+ 88c:	str	x0, [x9, #8]
+ 890:	stp	x9, x1, [x0]
+ 894:	str	x0, [x1]
+ 898:	b	8a0 <mca_adsp_glink_resister_ops+0x74>
+ 89c:	mov	w8, #0xfffffff4            	// #-12
+ 8a0:	mov	w0, w8
+ 8a4:	ldp	x20, x19, [sp, #16]
+ 8a8:	ldp	x29, x30, [sp], #32
+ 8ac:	autiasp
+ 8b0:	ret
+ 8b4:	adrp	x2, 0 <mca_adsp_glink_write_prop-0x4>
+			8b4: R_AARCH64_ADR_PREL_PG_HI21	.data
+ 8b8:	add	x2, x2, #0x0
+			8b8: R_AARCH64_ADD_ABS_LO12_NC	.data
+ 8bc:	bl	0 <__list_add_valid_or_report>
+			8bc: R_AARCH64_CALL26	__list_add_valid_or_report
+ 8c0:	mov	w8, wzr
+ 8c4:	b	8a0 <mca_adsp_glink_resister_ops+0x74>
+ 8c8:	.word	0x2ee063d5
+
+00000000000008cc <mca_adsp_glink_qbg_resister_ops>:
+ 8cc:	paciasp
+ 8d0:	stp	x29, x30, [sp, #-32]!
+ 8d4:	stp	x20, x19, [sp, #16]
+ 8d8:	mov	x29, sp
+ 8dc:	adrp	x8, 0 <kmalloc_caches>
+			8dc: R_AARCH64_ADR_PREL_PG_HI21	kmalloc_caches+0x28
+ 8e0:	mov	x19, x1
+ 8e4:	mov	x20, x0
+ 8e8:	ldr	x8, [x8]
+			8e8: R_AARCH64_LDST64_ABS_LO12_NC	kmalloc_caches+0x28
+ 8ec:	mov	w1, #0xcc0                 	// #3264
+ 8f0:	mov	w2, #0x20                  	// #32
+ 8f4:	mov	x0, x8
+ 8f8:	bl	0 <kmalloc_trace>
+			8f8: R_AARCH64_CALL26	kmalloc_trace
+ 8fc:	cbz	x0, 93c <mca_adsp_glink_qbg_resister_ops+0x70>
+ 900:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			900: R_AARCH64_ADR_PREL_PG_HI21	.data+0x18
+ 904:	stp	x19, x20, [x0, #16]
+ 908:	ldr	x1, [x8]
+			908: R_AARCH64_LDST64_ABS_LO12_NC	.data+0x18
+ 90c:	cmp	x1, x0
+ 910:	b.eq	954 <mca_adsp_glink_qbg_resister_ops+0x88>  // b.none
+ 914:	ldr	x8, [x1]
+ 918:	adrp	x9, 0 <mca_adsp_glink_write_prop-0x4>
+			918: R_AARCH64_ADR_PREL_PG_HI21	.data+0x10
+ 91c:	add	x9, x9, #0x0
+			91c: R_AARCH64_ADD_ABS_LO12_NC	.data+0x10
+ 920:	cmp	x8, x9
+ 924:	b.ne	954 <mca_adsp_glink_qbg_resister_ops+0x88>  // b.any
+ 928:	mov	w8, wzr
+ 92c:	str	x0, [x9, #8]
+ 930:	stp	x9, x1, [x0]
+ 934:	str	x0, [x1]
+ 938:	b	940 <mca_adsp_glink_qbg_resister_ops+0x74>
+ 93c:	mov	w8, #0xfffffff4            	// #-12
+ 940:	mov	w0, w8
+ 944:	ldp	x20, x19, [sp, #16]
+ 948:	ldp	x29, x30, [sp], #32
+ 94c:	autiasp
+ 950:	ret
+ 954:	adrp	x2, 0 <mca_adsp_glink_write_prop-0x4>
+			954: R_AARCH64_ADR_PREL_PG_HI21	.data+0x10
+ 958:	add	x2, x2, #0x0
+			958: R_AARCH64_ADD_ABS_LO12_NC	.data+0x10
+ 95c:	bl	0 <__list_add_valid_or_report>
+			95c: R_AARCH64_CALL26	__list_add_valid_or_report
+ 960:	mov	w8, wzr
+ 964:	b	940 <mca_adsp_glink_qbg_resister_ops+0x74>
+ 968:	.word	0x14b5f38e
+
+000000000000096c <mca_adsp_glink_state_cb>:
+ 96c:	paciasp
+ 970:	stp	x29, x30, [sp, #-32]!
+ 974:	stp	x20, x19, [sp, #16]
+ 978:	mov	x29, sp
+ 97c:	cmp	w1, #0x1
+ 980:	str	w1, [x0, #104]
+ 984:	b.ne	9ac <mca_adsp_glink_state_cb+0x40>  // b.any
+ 988:	adrp	x8, 0 <system_wq>
+			988: R_AARCH64_ADR_PREL_PG_HI21	system_wq
+ 98c:	add	x2, x0, #0x70
+ 990:	mov	w0, #0x20                  	// #32
+ 994:	ldr	x1, [x8]
+			994: R_AARCH64_LDST64_ABS_LO12_NC	system_wq
+ 998:	bl	0 <queue_work_on>
+			998: R_AARCH64_CALL26	queue_work_on
+ 99c:	ldp	x20, x19, [sp, #16]
+ 9a0:	ldp	x29, x30, [sp], #32
+ 9a4:	autiasp
+ 9a8:	ret
+ 9ac:	adrp	x19, 0 <mca_adsp_glink_write_prop-0x4>
+			9ac: R_AARCH64_ADR_PREL_PG_HI21	.data
+ 9b0:	add	x19, x19, #0x0
+			9b0: R_AARCH64_ADD_ABS_LO12_NC	.data
+ 9b4:	ldr	x20, [x19]
+ 9b8:	b	9c0 <mca_adsp_glink_state_cb+0x54>
+ 9bc:	ldr	x20, [x20]
+ 9c0:	cmp	x20, x19
+ 9c4:	b.eq	9f8 <mca_adsp_glink_state_cb+0x8c>  // b.none
+ 9c8:	ldr	x8, [x20, #24]
+ 9cc:	ldr	x8, [x8]
+ 9d0:	cbz	x8, 9bc <mca_adsp_glink_state_cb+0x50>
+ 9d4:	ldr	x0, [x20, #16]
+ 9d8:	ldur	w16, [x8, #-4]
+ 9dc:	movk	w17, #0xebfc
+ 9e0:	movk	w17, #0xa488, lsl #16
+ 9e4:	cmp	w16, w17
+ 9e8:	b.eq	9f0 <mca_adsp_glink_state_cb+0x84>  // b.none
+ 9ec:	brk	#0x8228
+ 9f0:	blr	x8
+ 9f4:	b	9bc <mca_adsp_glink_state_cb+0x50>
+ 9f8:	adrp	x19, 0 <mca_adsp_glink_write_prop-0x4>
+			9f8: R_AARCH64_ADR_PREL_PG_HI21	.data+0x10
+ 9fc:	add	x19, x19, #0x0
+			9fc: R_AARCH64_ADD_ABS_LO12_NC	.data+0x10
+ a00:	ldr	x20, [x19]
+ a04:	b	a0c <mca_adsp_glink_state_cb+0xa0>
+ a08:	ldr	x20, [x20]
+ a0c:	cmp	x20, x19
+ a10:	b.eq	99c <mca_adsp_glink_state_cb+0x30>  // b.none
+ a14:	ldr	x8, [x20, #24]
+ a18:	ldr	x8, [x8]
+ a1c:	cbz	x8, a08 <mca_adsp_glink_state_cb+0x9c>
+ a20:	ldr	x0, [x20, #16]
+ a24:	ldur	w16, [x8, #-4]
+ a28:	movk	w17, #0xebfc
+ a2c:	movk	w17, #0xa488, lsl #16
+ a30:	cmp	w16, w17
+ a34:	b.eq	a3c <mca_adsp_glink_state_cb+0xd0>  // b.none
+ a38:	brk	#0x8228
+ a3c:	blr	x8
+ a40:	b	a08 <mca_adsp_glink_state_cb+0x9c>
+ a44:	.word	0x63df1691
+
+0000000000000a48 <mca_adsp_glink_probe>:
+ a48:	paciasp
+ a4c:	sub	sp, sp, #0xa0
+ a50:	stp	x29, x30, [sp, #96]
+ a54:	str	x23, [sp, #112]
+ a58:	stp	x22, x21, [sp, #128]
+ a5c:	stp	x20, x19, [sp, #144]
+ a60:	add	x29, sp, #0x60
+ a64:	mrs	x8, sp_el0
+ a68:	add	x21, x0, #0x10
+ a6c:	mov	x19, x0
+ a70:	ldr	x8, [x8, #1568]
+ a74:	mov	w9, #0x800a                	// #32778
+ a78:	mov	x0, x21
+ a7c:	mov	w1, #0x1e0                 	// #480
+ a80:	mov	w2, #0xdc0                 	// #3520
+ a84:	stur	x8, [x29, #-8]
+ a88:	mov	w8, #0x8009                	// #32777
+ a8c:	str	x9, [sp, #56]
+ a90:	str	x8, [sp, #16]
+ a94:	bl	0 <devm_kmalloc>
+			a94: R_AARCH64_CALL26	devm_kmalloc
+ a98:	cbz	x0, b48 <mca_adsp_glink_probe+0x100>
+ a9c:	mov	w8, #0xffffffff            	// #-1
+ aa0:	mov	x20, x0
+ aa4:	str	x21, [x0]
+ aa8:	str	w8, [x0, #208]
+ aac:	add	x0, x0, #0x18
+ ab0:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			ab0: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xbe
+ ab4:	add	x1, x1, #0x0
+			ab4: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xbe
+ ab8:	adrp	x2, 0 <mca_adsp_glink_write_prop-0x4>
+			ab8: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x8
+ abc:	add	x2, x2, #0x0
+			abc: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x8
+ ac0:	bl	0 <__mutex_init>
+			ac0: R_AARCH64_CALL26	__mutex_init
+ ac4:	add	x0, x20, #0x50
+ ac8:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			ac8: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xd7
+ acc:	add	x1, x1, #0x0
+			acc: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xd7
+ ad0:	adrp	x2, 0 <mca_adsp_glink_write_prop-0x4>
+			ad0: R_AARCH64_ADR_PREL_PG_HI21	.bss+0x8
+ ad4:	add	x2, x2, #0x0
+			ad4: R_AARCH64_ADD_ABS_LO12_NC	.bss+0x8
+ ad8:	str	wzr, [x20, #72]
+ adc:	bl	0 <__init_swait_queue_head>
+			adc: R_AARCH64_CALL26	__init_swait_queue_head
+ ae0:	mov	w8, #0x1                   	// #1
+ ae4:	adrp	x9, 0 <mca_adsp_glink_write_prop-0x4>
+			ae4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x13e
+ ae8:	add	x9, x9, #0x0
+			ae8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x13e
+ aec:	str	w8, [x20, #104]
+ af0:	adrp	x22, 0 <mca_adsp_glink_write_prop-0x4>
+			af0: R_AARCH64_ADR_PREL_PG_HI21	.text+0xc40
+ af4:	add	x22, x22, #0x0
+			af4: R_AARCH64_ADD_ABS_LO12_NC	.text+0xc40
+ af8:	ldr	x0, [x20]
+ afc:	adrp	x23, 96c <mca_adsp_glink_state_cb>
+			afc: R_AARCH64_ADR_PREL_PG_HI21	mca_adsp_glink_state_cb
+ b00:	add	x23, x23, #0x0
+			b00: R_AARCH64_ADD_ABS_LO12_NC	mca_adsp_glink_state_cb
+ b04:	add	x1, sp, #0x30
+ b08:	str	x9, [sp, #48]
+ b0c:	stp	x20, x22, [sp, #64]
+ b10:	str	x23, [sp, #80]
+ b14:	bl	0 <pmic_glink_register_client>
+			b14: R_AARCH64_CALL26	pmic_glink_register_client
+ b18:	cmn	x0, #0xfff
+ b1c:	str	x0, [x20, #8]
+ b20:	b.cc	b50 <mca_adsp_glink_probe+0x108>  // b.lo, b.ul, b.last
+ b24:	mov	x21, x0
+ b28:	cmn	w21, #0x205
+ b2c:	b.eq	b84 <mca_adsp_glink_probe+0x13c>  // b.none
+ b30:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			b30: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x2b
+ b34:	add	x0, x0, #0x0
+			b34: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x2b
+ b38:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			b38: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x279
+ b3c:	add	x1, x1, #0x0
+			b3c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x279
+ b40:	mov	w2, #0x1a1                 	// #417
+ b44:	b	bf0 <mca_adsp_glink_probe+0x1a8>
+ b48:	mov	w21, #0xfffffff4            	// #-12
+ b4c:	b	bf8 <mca_adsp_glink_probe+0x1b0>
+ b50:	ldr	x0, [x20]
+ b54:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			b54: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x8d
+ b58:	add	x8, x8, #0x0
+			b58: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x8d
+ b5c:	add	x1, sp, #0x8
+ b60:	str	x8, [sp, #8]
+ b64:	stp	x20, x22, [sp, #24]
+ b68:	str	x23, [sp, #40]
+ b6c:	bl	0 <pmic_glink_register_client>
+			b6c: R_AARCH64_CALL26	pmic_glink_register_client
+ b70:	cmn	x0, #0xfff
+ b74:	str	x0, [x20, #16]
+ b78:	b.cc	b8c <mca_adsp_glink_probe+0x144>  // b.lo, b.ul, b.last
+ b7c:	cmn	w0, #0x205
+ b80:	b.ne	bd8 <mca_adsp_glink_probe+0x190>  // b.any
+ b84:	mov	w21, #0xfffffdfb            	// #-517
+ b88:	b	bf8 <mca_adsp_glink_probe+0x1b0>
+ b8c:	mov	x8, #0xfffffffe0           	// #68719476704
+ b90:	add	x9, x20, #0x78
+ b94:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			b94: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x11e
+ b98:	add	x0, x0, #0x0
+			b98: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x11e
+ b9c:	str	x8, [x20, #112]
+ ba0:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			ba0: R_AARCH64_ADR_PREL_PG_HI21	.text+0xdac
+ ba4:	add	x8, x8, #0x0
+			ba4: R_AARCH64_ADD_ABS_LO12_NC	.text+0xdac
+ ba8:	str	x9, [x20, #120]
+ bac:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			bac: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x279
+ bb0:	add	x1, x1, #0x0
+			bb0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x279
+ bb4:	str	x9, [x20, #128]
+ bb8:	mov	w2, #0x1b5                 	// #437
+ bbc:	str	x8, [x20, #136]
+ bc0:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			bc0: R_AARCH64_ADR_PREL_PG_HI21	.bss
+ bc4:	str	x20, [x19, #168]
+ bc8:	str	x20, [x8]
+			bc8: R_AARCH64_LDST64_ABS_LO12_NC	.bss
+ bcc:	bl	0 <__mca_log_err>
+			bcc: R_AARCH64_CALL26	__mca_log_err
+ bd0:	mov	w21, wzr
+ bd4:	b	bf8 <mca_adsp_glink_probe+0x1b0>
+ bd8:	mov	w21, w0
+ bdc:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			bdc: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1e6
+ be0:	add	x0, x0, #0x0
+			be0: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1e6
+ be4:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			be4: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x279
+ be8:	add	x1, x1, #0x0
+			be8: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x279
+ bec:	mov	w2, #0x1ae                 	// #430
+ bf0:	mov	w3, w21
+ bf4:	bl	0 <__mca_log_err>
+			bf4: R_AARCH64_CALL26	__mca_log_err
+ bf8:	mrs	x8, sp_el0
+ bfc:	ldr	x8, [x8, #1568]
+ c00:	ldur	x9, [x29, #-8]
+ c04:	cmp	x8, x9
+ c08:	b.ne	c2c <mca_adsp_glink_probe+0x1e4>  // b.any
+ c0c:	mov	w0, w21
+ c10:	ldp	x20, x19, [sp, #144]
+ c14:	ldr	x23, [sp, #112]
+ c18:	ldp	x22, x21, [sp, #128]
+ c1c:	ldp	x29, x30, [sp, #96]
+ c20:	add	sp, sp, #0xa0
+ c24:	autiasp
+ c28:	ret
+ c2c:	bl	0 <__stack_chk_fail>
+			c2c: R_AARCH64_CALL26	__stack_chk_fail
+ c30:	.word	0x63df1691
+
+0000000000000c34 <mca_adsp_glink_remove>:
+ c34:	mov	w0, wzr
+ c38:	ret
+ c3c:	.word	0x7ef77460
+
+0000000000000c40 <mca_adsp_glink_callback>:
+ c40:	paciasp
+ c44:	stp	x29, x30, [sp, #-48]!
+ c48:	stp	x22, x21, [sp, #16]
+ c4c:	stp	x20, x19, [sp, #32]
+ c50:	mov	x29, sp
+ c54:	ldr	w8, [x1, #4]
+ c58:	mov	x19, x1
+ c5c:	cmp	w8, #0x2
+ c60:	b.ne	cfc <mca_adsp_glink_callback+0xbc>  // b.any
+ c64:	ldr	w4, [x19]
+ c68:	mov	w9, #0x8009                	// #32777
+ c6c:	ldr	w3, [x19, #12]
+ c70:	adrp	x8, 0 <mca_adsp_glink_write_prop-0x4>
+			c70: R_AARCH64_ADR_PREL_PG_HI21	.data
+ c74:	add	x8, x8, #0x0
+			c74: R_AARCH64_ADD_ABS_LO12_NC	.data
+ c78:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			c78: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x1a4
+ c7c:	add	x0, x0, #0x0
+			c7c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x1a4
+ c80:	cmp	w4, w9
+ c84:	adrp	x9, 0 <mca_adsp_glink_write_prop-0x4>
+			c84: R_AARCH64_ADR_PREL_PG_HI21	.data+0x10
+ c88:	add	x9, x9, #0x0
+			c88: R_AARCH64_ADD_ABS_LO12_NC	.data+0x10
+ c8c:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			c8c: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x6a
+ c90:	add	x1, x1, #0x0
+			c90: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x6a
+ c94:	mov	w2, #0x11f                 	// #287
+ c98:	csel	x21, x9, x8, eq	// eq = none
+ c9c:	bl	0 <__mca_log_info>
+			c9c: R_AARCH64_CALL26	__mca_log_info
+ ca0:	ldr	x22, [x21]
+ ca4:	cmp	x22, x21
+ ca8:	b.eq	d90 <mca_adsp_glink_callback+0x150>  // b.none
+ cac:	add	x20, x19, #0x10
+ cb0:	b	cc0 <mca_adsp_glink_callback+0x80>
+ cb4:	ldr	x22, [x22]
+ cb8:	cmp	x22, x21
+ cbc:	b.eq	d90 <mca_adsp_glink_callback+0x150>  // b.none
+ cc0:	ldr	x8, [x22, #24]
+ cc4:	ldr	x8, [x8, #16]
+ cc8:	cbz	x8, cb4 <mca_adsp_glink_callback+0x74>
+ ccc:	ldr	w0, [x19, #12]
+ cd0:	ldr	x3, [x22, #16]
+ cd4:	mov	x1, x20
+ cd8:	mov	w2, #0x100                 	// #256
+ cdc:	ldur	w16, [x8, #-4]
+ ce0:	movk	w17, #0x902d
+ ce4:	movk	w17, #0x3f3e, lsl #16
+ ce8:	cmp	w16, w17
+ cec:	b.eq	cf4 <mca_adsp_glink_callback+0xb4>  // b.none
+ cf0:	brk	#0x8228
+ cf4:	blr	x8
+ cf8:	b	cb4 <mca_adsp_glink_callback+0x74>
+ cfc:	ldr	w4, [x19, #16]
+ d00:	mov	x5, x2
+ d04:	mov	x20, x0
+ d08:	cmp	x2, #0x118
+ d0c:	b.ne	d44 <mca_adsp_glink_callback+0x104>  // b.any
+ d10:	cbnz	w4, d44 <mca_adsp_glink_callback+0x104>
+ d14:	ldr	w4, [x19, #20]
+ d18:	ldr	w3, [x20, #216]
+ d1c:	cmp	w4, w3
+ d20:	b.ne	d78 <mca_adsp_glink_callback+0x138>  // b.any
+ d24:	ldr	w8, [x19, #8]
+ d28:	cmp	w8, #0x1
+ d2c:	b.ne	d6c <mca_adsp_glink_callback+0x12c>  // b.any
+ d30:	add	x1, x19, #0x18
+ d34:	add	x0, x20, #0xdc
+ d38:	mov	w2, #0x100                 	// #256
+ d3c:	bl	0 <memcpy>
+			d3c: R_AARCH64_CALL26	memcpy
+ d40:	b	d6c <mca_adsp_glink_callback+0x12c>
+ d44:	ldr	w3, [x19, #12]
+ d48:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			d48: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x14d
+ d4c:	add	x0, x0, #0x0
+			d4c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x14d
+ d50:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			d50: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xa0
+ d54:	add	x1, x1, #0x0
+			d54: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xa0
+ d58:	mov	w2, #0x12f                 	// #303
+ d5c:	mov	w6, #0x118                 	// #280
+ d60:	bl	0 <__mca_log_err>
+			d60: R_AARCH64_CALL26	__mca_log_err
+ d64:	ldr	w8, [x19, #16]
+ d68:	str	w8, [x20, #212]
+ d6c:	add	x0, x20, #0x48
+ d70:	bl	0 <complete>
+			d70: R_AARCH64_CALL26	complete
+ d74:	b	d90 <mca_adsp_glink_callback+0x150>
+ d78:	adrp	x0, 0 <mca_adsp_glink_write_prop-0x4>
+			d78: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0x233
+ d7c:	add	x0, x0, #0x0
+			d7c: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0x233
+ d80:	adrp	x1, 0 <mca_adsp_glink_write_prop-0x4>
+			d80: R_AARCH64_ADR_PREL_PG_HI21	.rodata+0xa0
+ d84:	add	x1, x1, #0x0
+			d84: R_AARCH64_ADD_ABS_LO12_NC	.rodata+0xa0
+ d88:	mov	w2, #0x136                 	// #310
+ d8c:	bl	0 <__mca_log_err>
+			d8c: R_AARCH64_CALL26	__mca_log_err
+ d90:	mov	w0, wzr
+ d94:	ldp	x20, x19, [sp, #32]
+ d98:	ldp	x22, x21, [sp, #16]
+ d9c:	ldp	x29, x30, [sp], #48
+ da0:	autiasp
+ da4:	ret
+ da8:	.word	0xb86001b6
+
+0000000000000dac <mca_adsp_glink_sync_work>:
+ dac:	paciasp
+ db0:	stp	x29, x30, [sp, #-32]!
+ db4:	stp	x20, x19, [sp, #16]
+ db8:	mov	x29, sp
+ dbc:	adrp	x19, 0 <mca_adsp_glink_write_prop-0x4>
+			dbc: R_AARCH64_ADR_PREL_PG_HI21	.data
+ dc0:	add	x19, x19, #0x0
+			dc0: R_AARCH64_ADD_ABS_LO12_NC	.data
+ dc4:	ldr	x20, [x19]
+ dc8:	b	dd0 <mca_adsp_glink_sync_work+0x24>
+ dcc:	ldr	x20, [x20]
+ dd0:	cmp	x20, x19
+ dd4:	b.eq	e08 <mca_adsp_glink_sync_work+0x5c>  // b.none
+ dd8:	ldr	x8, [x20, #24]
+ ddc:	ldr	x8, [x8, #8]
+ de0:	cbz	x8, dcc <mca_adsp_glink_sync_work+0x20>
+ de4:	ldr	x0, [x20, #16]
+ de8:	ldur	w16, [x8, #-4]
+ dec:	movk	w17, #0xebfc
+ df0:	movk	w17, #0xa488, lsl #16
+ df4:	cmp	w16, w17
+ df8:	b.eq	e00 <mca_adsp_glink_sync_work+0x54>  // b.none
+ dfc:	brk	#0x8228
+ e00:	blr	x8
+ e04:	b	dcc <mca_adsp_glink_sync_work+0x20>
+ e08:	adrp	x19, 0 <mca_adsp_glink_write_prop-0x4>
+			e08: R_AARCH64_ADR_PREL_PG_HI21	.data+0x10
+ e0c:	add	x19, x19, #0x0
+			e0c: R_AARCH64_ADD_ABS_LO12_NC	.data+0x10
+ e10:	ldr	x20, [x19]
+ e14:	b	e1c <mca_adsp_glink_sync_work+0x70>
+ e18:	ldr	x20, [x20]
+ e1c:	cmp	x20, x19
+ e20:	b.eq	e54 <mca_adsp_glink_sync_work+0xa8>  // b.none
+ e24:	ldr	x8, [x20, #24]
+ e28:	ldr	x8, [x8, #8]
+ e2c:	cbz	x8, e18 <mca_adsp_glink_sync_work+0x6c>
+ e30:	ldr	x0, [x20, #16]
+ e34:	ldur	w16, [x8, #-4]
+ e38:	movk	w17, #0xebfc
+ e3c:	movk	w17, #0xa488, lsl #16
+ e40:	cmp	w16, w17
+ e44:	b.eq	e4c <mca_adsp_glink_sync_work+0xa0>  // b.none
+ e48:	brk	#0x8228
+ e4c:	blr	x8
+ e50:	b	e18 <mca_adsp_glink_sync_work+0x6c>
+ e54:	ldp	x20, x19, [sp, #16]
+ e58:	ldp	x29, x30, [sp], #32
+ e5c:	autiasp
+ e60:	ret
+
+Disassembly of section .plt:
+
+0000000000000000 <.plt>:
+	...
+
+Disassembly of section .init.plt:
+
+0000000000000000 <.init.plt>:
+	...
+
+Disassembly of section .text.ftrace_trampoline:
+
+0000000000000000 <.text.ftrace_trampoline>:
+	...
+
+Disassembly of section .init.text:
+
+0000000000000000 <init_module-0x4>:
+   0:	.word	0x36b1c5a6
+
+0000000000000004 <init_module>:
+   4:	paciasp
+   8:	stp	x29, x30, [sp, #-16]!
+   c:	mov	x29, sp
+  10:	adrp	x0, 0 <init_module-0x4>
+			10: R_AARCH64_ADR_PREL_PG_HI21	.data+0x20
+  14:	add	x0, x0, #0x0
+			14: R_AARCH64_ADD_ABS_LO12_NC	.data+0x20
+  18:	adrp	x1, 0 <init_module-0x4>
+			18: R_AARCH64_ADR_PREL_PG_HI21	__this_module
+  1c:	add	x1, x1, #0x0
+			1c: R_AARCH64_ADD_ABS_LO12_NC	__this_module
+  20:	bl	0 <__platform_driver_register>
+			20: R_AARCH64_CALL26	__platform_driver_register
+  24:	ldp	x29, x30, [sp], #16
+  28:	autiasp
+  2c:	ret
+
+Disassembly of section .exit.text:
+
+0000000000000000 <cleanup_module-0x4>:
+   0:	.word	0xa540670c
+
+0000000000000004 <cleanup_module>:
+   4:	paciasp
+   8:	stp	x29, x30, [sp, #-16]!
+   c:	mov	x29, sp
+  10:	adrp	x0, 0 <cleanup_module-0x4>
+			10: R_AARCH64_ADR_PREL_PG_HI21	.data+0x20
+  14:	add	x0, x0, #0x0
+			14: R_AARCH64_ADD_ABS_LO12_NC	.data+0x20
+  18:	bl	0 <platform_driver_unregister>
+			18: R_AARCH64_CALL26	platform_driver_unregister
+  1c:	ldp	x29, x30, [sp], #16
+  20:	autiasp
+  24:	ret

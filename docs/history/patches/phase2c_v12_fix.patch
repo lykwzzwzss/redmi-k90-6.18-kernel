@@ -1,0 +1,36 @@
+--- a/kgsl/adreno_gen8_hwsched_hfi.c
++++ b/kgsl/adreno_gen8_hwsched_hfi.c
+@@ -1431,7 +1431,7 @@
+ 	return gen8_hfi_send_generic_req(adreno_dev, &cmd, sizeof(cmd));
+ }
+ 
+-static int __maybe_unused send_start_msg(struct adreno_device *adreno_dev)
++static int send_start_msg(struct adreno_device *adreno_dev)
+ {
+ 	struct gen8_gmu_device *gmu = to_gen8_gmu(adreno_dev);
+ 	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
+@@ -2750,14 +2750,17 @@
+ 		goto err;
+ 
+ 	/*
+-	 * Stock 6.6 never executes a normal H2F_MSG_START on cold boot: its only
+-	 * H2F_MSG_START is the RECORD_NOP message sent below for warmboot replay
+-	 * (record + nop bits set, matching 0x000c000a in the stock binary).  The
+-	 * firmware's normal H2F_MSG_START path re-enters GX power-on immediately
+-	 * before the default perf vote; that leaves RSCC GX frequency at 0 and
+-	 * makes ResMgrCalibrateDcvsLvl fail with error 115/1232.  Keep the
+-	 * recorded NOP start, but do not execute the normal start message.
++	 * Stock 6.6 sends the normal H2F_MSG_START here, before the recorded
++	 * NOP start.  The GMU firmware initializes the HWSCHED queues on this
++	 * path; it is required before H2F_MSG_ISSUE_CMD_RAW / CP initialization.
++	 * v9 removed this call based on a misread of the stock binary and the
++	 * first CP init command then wrote through a NULL queue base in the
++	 * firmware copy path.  Keep the normal start ahead of the warmboot
++	 * request, matching stock.
+ 	 */
++	ret = send_start_msg(adreno_dev);
++	if (ret)
++		goto err;
+ 
+ 	/*
+ 	 * Send this additional start message on cold boot if warmboot is enabled.

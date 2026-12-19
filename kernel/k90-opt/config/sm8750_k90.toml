@@ -1,0 +1,117 @@
+# Redmi K90 (annibale / SM8750 / 骁龙 8 Elite) 联合优化配置文件
+# 仅包含 SM8750 硬件公开/实测频点与自建初始参数（100% 独立原创配置）
+
+[device]
+codename = "annibale"
+soc = "sm8750"
+kernel_min = "6.18"
+# 不干预屏幕刷新率，完全交由系统 LTPO 自适应接管
+touch_refresh_rate = false
+
+[topology]
+# Oryon 2+6 全大核，各自共享 12MB L2
+perf_cpus = [0, 1, 2, 3, 4, 5]     # policy0: Phoenix-M (实测最低 556800 kHz)
+prime_cpus = [6, 7]                # policy6: Phoenix-L (实测最低 1017600 kHz, 最高 4320000 kHz)
+bg_cpuset = "0-3"                  # 后台/系统后台限制在 0-3，避免打扰前台与 Prime 核
+fg_cpuset = "0-7"
+
+[freq_profiles_khz]
+# 对齐 SM8750 硬件离散频点（后续按本机实测能效曲线进一步校准）
+perf_min_real = 556800
+prime_min_real = 1017600
+
+# 1. 日用省电 (V8 思路：压低顶频，静置休眠 Prime)
+powersave_perf_max = 1996800
+powersave_prime_max = 2438400
+
+# 2. 日用均衡 (V10 思路：流畅与续航兼顾)
+balance_perf_max = 2745600
+balance_prime_max = 3283200
+
+# 3. 游戏性能 (Performance)
+performance_perf_max = 2918400
+performance_prime_max = 3513600
+
+# 4. 游戏极速 (Fast / Pedestal)
+fast_perf_max = 3072000
+fast_prime_max = 4089600
+pedestal_perf_max = 3321600
+pedestal_prime_max = 4320000
+
+[uclamp]
+# 参考真机调优：日常关闭触控 boost 省电，游戏内自动开启保证跟手
+daily_touch_boost = false
+game_touch_boost = true
+touch_boost_ms = 80
+touch_boost_min = 256              # 0..1024 尺度
+background_max = 128               # 压住后台，严防唤醒 Prime 核
+
+[fas]
+# 初始功耗与控制参数（后续按本机实测校准）
+enabled = true
+games_list_file = "config/games.list"
+target_fps_default = 60
+min_power_w = 6.2
+max_power_w = 9.0
+fast_down_always = true
+variance_adjust = true
+control_interval_ms = 100
+
+[freezer]
+enabled = true
+freeze_delay_sec = 30
+cgroup_root = "/sys/fs/cgroup"
+# 永不冻结白名单（系统关键、输入法、音频、导航、通信等）
+whitelist = [
+    "com.android.systemui",
+    "com.android.phone",
+    "com.tencent.mm",
+]
+
+[memory]
+enabled = true
+reclaim_on_freeze_mb = 32          # 冻结后台 App 时顺手温和压入 ZRAM 的冷内存
+psi_some_avg10_trigger = 15.0      # PSI 压力触发阈值 (%)
+
+[thermal]
+# 初始电池与 SoC 温控区间（后续按本机实测校准）
+enabled = true
+bat_temp_warn_mc = 40000           # 40.0°C 开始收紧后台与温和控温
+bat_temp_max_mc = 46000            # 46.0°C 进入强降载保护
+soc_temp_warn_mc = 70000           # 70.0°C
+soc_temp_max_mc = 87000            # 87.0°C
+# 联合降载优先级：1.先降充电电流 -> 2.收紧后台 -> 3.阶梯柔化 CPU/GPU 上限
+throttle_charge_first = true
+
+[gpu]
+# Adreno 830 (kgsl) 温控/FAS 联动：只写 max_pwrlevel 或 devfreq/max_freq，不触碰原厂 governor。
+# 真实档位从 kgsl gpu_available_frequencies 读取；这里提供 160--1100 MHz 的 14 档回退表。
+enabled = true
+cap_method = "auto"
+kgsl_path = "/sys/class/kgsl/kgsl-3d0"
+devfreq_path = "/sys/class/devfreq/3d00000.qcom,kgsl-3d0"
+freqs_khz = [1100000, 920000, 840000, 780000, 720000, 660000, 607000, 550000, 484000, 422000, 354000, 274000, 202000, 160000]
+sweet_spot_khz = 550000            # FAS 满帧富余时锁定的甜点档，由 05_gpu_energy_curve.sh 校准
+thermal_start_throttle = 0.10      # 温控 PID 超过该油门后才开始封顶 GPU
+thermal_max_khz = 1100000
+thermal_min_khz = 160000
+fas_surplus_pct = 20.0             # 平均帧时间低于预算 20% 以上视为满帧富余
+fas_confirm_windows = 2
+fas_jank_max = 0.02
+busy_high_pct = 85.0               # GPU busy 高 + 帧时间吃紧时立即放开甜点档
+frame_tight_pct = 5.0
+restore_on_exit = true
+
+[ebpf]
+# 默认关闭：首启必须保持纯用户态安全模式；确认 6.18 内核 BTF/sched_ext 后可显式开启。
+enabled = false
+scx_object = "ebpf/scx_sm8750.bpf.o"
+binder_object = "ebpf/binder_monitor.bpf.o"
+btf_path = "/sys/kernel/btf/vmlinux"
+sched_ext_root = "/sys/kernel/sched_ext"
+vip_include_ui = true
+ui_packages = ["com.android.systemui"]
+binder_unfreeze_grace_ms = 3000
+binder_refreeze_grace_ms = 2000
+binder_debounce_ms = 250
+vip_refresh_ms = 1000

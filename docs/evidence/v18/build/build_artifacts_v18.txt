@@ -1,0 +1,8 @@
+build_rc=0
+target=//common:kernel_aarch64_dist
+config=/home/kokomi/kernel_work/android17-6.18/bazel-bin/common/kernel_aarch64_config/out_dir/.config
+config_sha256=002ced95d9c3c5cd7d36adc5dcf7360ef1a1ebb93d2b002b6561e75df8964c9e
+image_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+image_size=44075520
+vmlinux_sha256=ed096363ca6aee84a5b5cfb781c07622e233a9942d6118208158daa93d137dd6
+system_map_sha256=12b8043fcb0211e4886353c44c8364f8ab03e5e4f5288614154174701d39c75b

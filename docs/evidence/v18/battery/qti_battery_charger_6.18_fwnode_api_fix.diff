@@ -1,0 +1,16 @@
+--- a/soc-repo/drivers/power/supply/qti_battery_charger.c
++++ b/soc-repo/drivers/power/supply/qti_battery_charger.c
+@@ -1449,7 +1449,12 @@
+ 	int rc;
+ 
+ 	psy_cfg.drv_data = bcdev;
+-	psy_cfg.of_node = bcdev->dev->of_node;
++	/* 6.18: struct power_supply_config no longer has of_node; use the
++	 * canonical fwnode field so the supply still inherits the device's
++	 * firmware node.  This is a compile-only API migration and changes no
++	 * charging policy or parameters.
++	 */
++	psy_cfg.fwnode = dev_fwnode(bcdev->dev);
+ 	bcdev->psy_list[PSY_TYPE_USB].psy =
+ 		devm_power_supply_register(bcdev->dev, &usb_psy_desc, &psy_cfg);
+ 	if (IS_ERR(bcdev->psy_list[PSY_TYPE_USB].psy)) {

@@ -1,0 +1,6 @@
+ffffffc08009eef4 T ksu_handle_setresuid
+ffffffc0810b2760 T ksu_handle_umount
+ffffffc0810b2a60 T ksu_handle_faccessat_sucompat
+ffffffc0810b2d80 T ksu_handle_execve_sucompat
+ffffffc0810b3268 T ksu_lsm_hook
+ffffffc0810bb3a4 T ksu_handle_execveat_ksud

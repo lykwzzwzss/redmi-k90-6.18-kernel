@@ -1,0 +1,18 @@
+--- out_phase2_boot/phase2c_v18/evidence/pre_v18/kernel_aarch64.config	2026-12-17 16:20:34.746230741 +0800
++++ /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/common/kernel_aarch64_config/out_dir/.config	2026-12-17 16:22:23.767089844 +0800
+@@ -7575,6 +7575,15 @@
+ # CONFIG_PECI is not set
+ # CONFIG_HTE is not set
+ # CONFIG_CDX_BUS is not set
++
++#
++# KernelSU
++#
++CONFIG_KSU=y
++# CONFIG_KSU_DEBUG is not set
++# CONFIG_KSU_DISABLE_MANAGER is not set
++# CONFIG_KSU_DISABLE_POLICY is not set
++# end of KernelSU
+ # end of Device Drivers
+ 
+ #

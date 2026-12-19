@@ -1,0 +1,6 @@
+id=k90_opt
+name=K90-Opt (SM8750 + Linux 6.18 Unified Optimizer)
+version=v0.3.0
+versionCode=3
+author=kokomi
+description=100% open-source unified uclamp/FAS/cgroup v2 freezer/MGLRU+PSI/thermal PID optimizer for SM8750 on Linux 6.18. First boot runs in safe dry-run mode.

@@ -1,0 +1,300 @@
+{
+  "_comment": "MiTEE legacy TEE UAPI ABI lock spec. Values proven from vendor mitee_dlkm.ko/vendor HAL disassembly and documented in re_drivers/mitee/SPEC.md §4.3/§4.4 and HAL_CROSSCHECK.md. Legacy subset of Linux 6.18 include/uapi/linux/tee.h used by the clean-room driver.",
+  "source": [
+    "re_drivers/mitee/SPEC.md§4.3-§4.4",
+    "re_drivers/HAL_CROSSCHECK.md",
+    "re_drivers/mitee/decompiled/mitee_dlkm.disasm.txt"
+  ],
+  "header_include": "mitee_uapi.h",
+  "ioctls": [
+    {
+      "name": "TEE_IOC_VERSION",
+      "expected_cmd": "0x800ca400"
+    },
+    {
+      "name": "TEE_IOC_SHM_ALLOC",
+      "expected_cmd": "0xc010a401"
+    },
+    {
+      "name": "TEE_IOC_OPEN_SESSION",
+      "expected_cmd": "0x8010a402"
+    },
+    {
+      "name": "TEE_IOC_INVOKE",
+      "expected_cmd": "0x8010a403"
+    },
+    {
+      "name": "TEE_IOC_CANCEL",
+      "expected_cmd": "0x8008a404"
+    },
+    {
+      "name": "TEE_IOC_CLOSE_SESSION",
+      "expected_cmd": "0x8004a405"
+    },
+    {
+      "name": "TEE_IOC_SUPPL_RECV",
+      "expected_cmd": "0x8010a406"
+    },
+    {
+      "name": "TEE_IOC_SUPPL_SEND",
+      "expected_cmd": "0x8010a407"
+    },
+    {
+      "name": "TEE_IOC_SHM_REGISTER",
+      "expected_cmd": "0xc018a409"
+    }
+  ],
+  "structs": [
+    {
+      "name": "struct tee_ioctl_version_data",
+      "expected_size": 12,
+      "fields": [
+        {
+          "name": "impl_id",
+          "expected_offset": 0,
+          "expected_size": 4
+        },
+        {
+          "name": "impl_caps",
+          "expected_offset": 4,
+          "expected_size": 4
+        },
+        {
+          "name": "gen_caps",
+          "expected_offset": 8,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_shm_alloc_data",
+      "expected_size": 16,
+      "fields": [
+        {
+          "name": "size",
+          "expected_offset": 0,
+          "expected_size": 8
+        },
+        {
+          "name": "flags",
+          "expected_offset": 8,
+          "expected_size": 4
+        },
+        {
+          "name": "id",
+          "expected_offset": 12,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_buf_data",
+      "expected_size": 16,
+      "fields": [
+        {
+          "name": "buf_ptr",
+          "expected_offset": 0,
+          "expected_size": 8
+        },
+        {
+          "name": "buf_len",
+          "expected_offset": 8,
+          "expected_size": 8
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_param",
+      "expected_size": 32,
+      "fields": [
+        {
+          "name": "attr",
+          "expected_offset": 0,
+          "expected_size": 8
+        },
+        {
+          "name": "a",
+          "expected_offset": 8,
+          "expected_size": 8
+        },
+        {
+          "name": "b",
+          "expected_offset": 16,
+          "expected_size": 8
+        },
+        {
+          "name": "c",
+          "expected_offset": 24,
+          "expected_size": 8
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_open_session_arg",
+      "expected_size": 56,
+      "fields": [
+        {
+          "name": "uuid",
+          "expected_offset": 0,
+          "expected_size": 16
+        },
+        {
+          "name": "clnt_uuid",
+          "expected_offset": 16,
+          "expected_size": 16
+        },
+        {
+          "name": "clnt_login",
+          "expected_offset": 32,
+          "expected_size": 4
+        },
+        {
+          "name": "cancel_id",
+          "expected_offset": 36,
+          "expected_size": 4
+        },
+        {
+          "name": "session",
+          "expected_offset": 40,
+          "expected_size": 4
+        },
+        {
+          "name": "ret",
+          "expected_offset": 44,
+          "expected_size": 4
+        },
+        {
+          "name": "ret_origin",
+          "expected_offset": 48,
+          "expected_size": 4
+        },
+        {
+          "name": "num_params",
+          "expected_offset": 52,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_invoke_arg",
+      "expected_size": 24,
+      "fields": [
+        {
+          "name": "func",
+          "expected_offset": 0,
+          "expected_size": 4
+        },
+        {
+          "name": "session",
+          "expected_offset": 4,
+          "expected_size": 4
+        },
+        {
+          "name": "cancel_id",
+          "expected_offset": 8,
+          "expected_size": 4
+        },
+        {
+          "name": "ret",
+          "expected_offset": 12,
+          "expected_size": 4
+        },
+        {
+          "name": "ret_origin",
+          "expected_offset": 16,
+          "expected_size": 4
+        },
+        {
+          "name": "num_params",
+          "expected_offset": 20,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_cancel_arg",
+      "expected_size": 8,
+      "fields": [
+        {
+          "name": "cancel_id",
+          "expected_offset": 0,
+          "expected_size": 4
+        },
+        {
+          "name": "session",
+          "expected_offset": 4,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_close_session_arg",
+      "expected_size": 4,
+      "fields": [
+        {
+          "name": "session",
+          "expected_offset": 0,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_ioctl_shm_register_data",
+      "expected_size": 24,
+      "fields": [
+        {
+          "name": "addr",
+          "expected_offset": 0,
+          "expected_size": 8
+        },
+        {
+          "name": "length",
+          "expected_offset": 8,
+          "expected_size": 8
+        },
+        {
+          "name": "flags",
+          "expected_offset": 16,
+          "expected_size": 4
+        },
+        {
+          "name": "id",
+          "expected_offset": 20,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_iocl_supp_recv_arg",
+      "expected_size": 8,
+      "fields": [
+        {
+          "name": "func",
+          "expected_offset": 0,
+          "expected_size": 4
+        },
+        {
+          "name": "num_params",
+          "expected_offset": 4,
+          "expected_size": 4
+        }
+      ]
+    },
+    {
+      "name": "struct tee_iocl_supp_send_arg",
+      "expected_size": 8,
+      "fields": [
+        {
+          "name": "ret",
+          "expected_offset": 0,
+          "expected_size": 4
+        },
+        {
+          "name": "num_params",
+          "expected_offset": 4,
+          "expected_size": 4
+        }
+      ]
+    }
+  ]
+}

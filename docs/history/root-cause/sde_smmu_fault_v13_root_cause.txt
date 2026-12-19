@@ -1,0 +1,1101 @@
+K90 / Android 17 / 6.18.39 — vendor_boot_618_phase2c_v13_avb.img / vendor_boot_618_phase2c_v14_avb.img
+首帧送显 SMMU Fault 根因调查与 v14 修复实施报告
+更新：2026-12-16（离线分析，已整合三份独立审计；未连接设备；v14 修复镜像与离线验证结果已附，见 8.5）
+
+======================================================================
+0. 结论摘要（先看这里）
+======================================================================
+
+[根因 A：首帧 SMMU Fault，0xe9100000~0xea100000]
+  6.18 display 驱动把 6.6 原厂驱动里的 4 处
+      iommu_present(&platform_bus_type)
+  机械替换成了
+      device_iommu_mapped(dev->dev)。
+  本机 display master 是 ae00000.qcom,mdss_mdp，它本身没有 iommu group；
+  真正的 SMMU 是独立的组件设备 soc:qcom,smmu_sde_unsec_cb（iommu group 15）。
+  因此 device_iommu_mapped(master)==false，display 驱动误判为“没有 IOMMU”：
+    - msm_init_vram() 走 !device_iommu_mapped 分支，用 dma_alloc_attrs() 分配
+      16 MiB VRAM carveout，物理地址正好是 0xe9100000~0xea100000；
+    - msm_gem_new() 走 !device_iommu_mapped 分支，把 GEM 的 NULL-aspace vma
+      IOVA 直接设为该 VRAM 的物理地址（physaddr()）；
+    - msm_gem_smmu_address_space_get()（msm_drv.c:2266）对 master 也返回
+      -ENODEV；regdma/DSI 随后以 aspace=NULL 调 msm_gem_get_iova()，
+      命中对象的 VRAM vma，拿到 VRAM paddr；
+    - 首帧 commit 的 LUTDMA/reg-dma 取指（VBIF Client:7，DT xin-id 7）
+      把这个 paddr 当作 SMMU IOVA 去读，SMMU 没有映射，产生读翻译 fault；
+      正常 plane 路径走 KMS aspace，不是本 fault 的直接来源。
+  原厂 6.6 源码/模块使用的是 iommu_present(&platform_bus_type)；在 platform bus
+  存在 IOMMU 时不会走上述 no-IOMMU/VRAM 路径。6.18 内核里已经不再有
+  iommu_present（本次在 common 的 iommu 源码/头文件和 GKI Module.symvers 中未找到），
+  所以不能只做字面回退；正确做法是恢复“display 存在 SMMU”这一语义。
+  第 8.1 保留两个候选方案：A-1 在 msm_smmu_bind() 中记录 priv->has_smmu，
+  并让 4 处检查该标志；A-2 是三份审计推荐的 per-site KMS aspace 判断
+  （msm_init_vram 用 flag/DT 检测）。v14 实际采用 A-1（四处 has_smmu）
+  加 A2a（删除 getter 早期 device_iommu_mapped 判断，仅在 get_address_space
+  取不到 aspace 时返回 -ENODEV）；A-2b/2c/2d 未采用。实际实施与验证见 8.5。
+
+  故障 IOVA 0xe91x 的物理身份也确认了：
+    - 不是 bootloader cont_splash 的物理帧缓冲。DTB splash_region 是
+      0xfc800000~0xff2fffff（44,032 KiB），日志里 cont_splash enabled，
+      SMMU earlymap 表也包含 0xfc800000/0x2b00000；故障不在这个范围。
+    - 不是 display SMMU IOVA 池分配出来的普通 GEM/DMA-BUF IOVA。
+    - 也不是 qcom,display dma-heap 的 buffer。该 heap 使用
+      non_secure_display_region = 0xc5000000~0xd4bfffff。
+    - 它是 msm_drm 驱动自己的 16 MiB VRAM carveout（从 linux,cma
+      0xe8400000~0xea7fffff 内 dma_alloc_attrs 得到的物理地址）。
+      驱动/regdma 错误地把它当成 IOVA 交给 SDE。
+
+[根因 B：get vmid list failure, ret:-22 —— 独立的 build 配置回归]
+  v13 的 msm_drm.ko 编译时没有启用 CONFIG_QCOM_MEM_BUF_DEV，
+  soc-repo/include/linux/mem-buf.h 走的是 static inline stub，
+  无条件返回 -EINVAL。结果是 msm_gem_prime_import() 对所有走到 vmid 查询的
+  dma-buf（包括 HWC 的外部 buffer）都在该阶段失败，直接 dma_buf_put() 返回 -22，
+  既不 dma_buf_attach() 也不做 SMMU map。
+  原厂 6.6 msm_drm.ko 有 U mem_buf_dma_buf_copy_vmperm，
+  并且真实调用了它；v13 的 msm_drm.ko 完全没有这个未解析符号。
+  构建根因是 display 的 ddk_module 没有传 vendor config
+  （//soc-repo:sun_perf_config），其 autoconf 实际用 GKI base kernel
+  （//common:kernel_aarch64）。v14 尝试给 ddk_module 增加 vendor config
+  时构建失败（额外 feature 触发 modpost 未解析符号，见 8.2/8.5）；
+  最终改用 targets/sun.bzl 的 CONFIG_QCOM_MEM_BUF_DEV local define +
+  msm_drm submodule 的 mem_buf_dev dep，使模块真实引用 mem_buf API。
+  这是“HWC buffer 无法导入”的直接原因，但不是 0xe91x 地址的来源：
+  导入失败的 HWC buffer 根本没有进入 SMMU map，而且其 dma-heap 在 0xc5x。
+  它最多是间接诱因（使首帧无法使用 HWC imported FB，可能落入本地
+  GEM/modeset 路径）；直接 fault 来源是根因 A 的 aspace/VRAM 回归。
+
+[根因 C：panic 是次生结果]
+  68.491860 起 8 次 SMMU fault 是 non-fatal 读翻译 fault（flags=0x24，
+  含 IOMMU_FAULT_TRANSACTION_STALLED）；LUTDMA 读不到 regdma buffer，
+  DSI bridge enable 等待 framedone 超时，68.972913 由 sde_dbg_dump()
+  路径触发 vpanic。panic 不是 SMMU 硬件把内核打崩，而是显示管线
+  stall 之后的 framedone timeout 主动 panic。
+
+[没有 FSR/FAR/SID/CB 硬件寄存器日志的原因]
+  arm-smmu 只有在 client fault handler 返回 -ENOSYS 时才打印
+  “Unhandled context fault / FSR / FAR / SID / CB”。
+  msm_smmu_fault_handler() 最终返回 -EINVAL（源码 int rc = -EINVAL；
+  v13 和 6.6 stock 反汇编都返回 -22），所以 arm-smmu 只清 FSR 并继续，
+  不打印硬件 fault 寄存器。日志里只有 client handler 打印的
+  iova/flags/device 是符合预期的，不是“没有 SMMU fault”。
+
+[v14 修复镜像已生成并离线验证]
+  用户上一条消息在步骤 3 第 3 问处被截断，v14 的完整验收标准、
+  镜像打包方式、hash/模块约束尚未收到。为完成“明确最小修复后交付 v14”
+  的目标，本轮按 v13 normal 模式打包了 v14 normal 镜像（未做 capture 变体），
+  并完成离线验证；完整验收/打包要求请补发确认。
+  v14 final: out_phase2_boot/vendor_boot_618_phase2c_v14_avb.img
+      sha256 2ec5fa369ae682c09b11e7beb343218e72ba81eea98b5cd590c3061530f5b279
+      100,663,296 bytes；AVB Algorithm NONE；verify_image PASS
+  v14 pure: out_phase2_boot/phase2c_v14/vendor_boot_618_phase2c_v14.img
+      sha256 b1664fe8360e724ff487de05df4f2d8c23b4d9a7a6b7b57bb5a92c4bdd468aab
+      11,390,976 bytes
+  v14 msm_drm.ko: sha256 048f7c02a3e78d6d1c21600484b27dfe2adc40941d2d5d239c26c494bfc365d1
+      Build ID 3aba45628ec576c81e75a730fddb0e8452d33897；fops 偏移 0x59328，flags 0x20
+  离线验证：standalone closure 187 / merged closure 190 均 PASS；QEMU 187 模块 smoke PASS；
+  定向 DRM fops（good open + bad EINVAL）PASS；详见 8.5 与
+  final_verification_phase2c_v14.txt。设备首帧 SMMU 路径仍待真机验证。
+
+
+======================================================================
+1. 证据文件与提取范围
+======================================================================
+
+原始现场：
+  out_phase2_boot/phase2c_v13/rawdump_v13.bin
+    64 MiB，67,108,864 字节；包含多份 RAM dump / log 拷贝。
+  out_phase2_boot/phase2c_v13/rawdump_v13_strings.txt
+    35,136 行；本次分析使用它的两个覆盖范围。
+  out_phase2_boot/phase2c_v13/evidence/dmesg_v13_console_boot_to_panic.txt
+    11,220 行，约 1.19 MB；来自 raw strings 第 21738~32957 行；
+    从 “Booting Linux” 开始到 “Kernel panic - not syncing:
+    _sde_encoder_phys_cmd_handle_framedone_timeout” 行为止。
+    这份拷贝最完整（包含 boot 阶段的 arm-smmu / smmu bind /
+    cont_splash / VRAM / mdp aspace 日志），但很多行没有内核时间戳，
+    而且 strings 提取在相邻重复区有字符重复伪影。
+  out_phase2_boot/phase2c_v13/evidence/dmesg_v13_ring_0_to_panic.txt
+    2,299 行；来自 raw strings 第 3227~5525 行；
+    从 [0.000000] Linux version 到 68.972913 panic，带内核时间戳。
+    它是最现成的 kmsg ring 拷贝，但缺少部分早期 boot 日志
+    （例如 splash/cont_splash、VRAM 行不在这个拷贝里）。
+  out_phase2_boot/phase2c_v13/evidence/dmesg_v13_ring_panic_stack.txt
+    本轮新增，112 行；从 raw strings 第 5525~5636 行提取的带时间戳
+    panic 调用栈 / vpanic / kgsl notifier / watchdog 行。
+
+raw strings 里还有多个 “Booting Linux”（例如第 16731、21738 行）
+和多个 panic 拷贝（第 5525、32957 行）。不能把 strings 行号当成一份
+连续日志。本报告的“完整 boot 日志”使用 console 拷贝；
+“精确时间”使用 ring 拷贝；panic 调用栈使用 ring 拷贝（有 T260 时间戳）。
+
+重要：console 拷贝里多次出现重复字符的提取伪影，例如
+  ret:-2222（ring/raw 为 ret:-22）
+  flags=0x2424（ring 为 flags=0x24）
+  SMMU device:...cbcb（ring 为 ...cb）
+本报告以 ring 拷贝 / 原始字节对应的值为准，不把伪影当作真实值。
+
+
+======================================================================
+2. 完整时间线（带时间戳部分来自 ring 拷贝）
+======================================================================
+
+[boot 1.27s~1.42s：SMMU、splash、VRAM 初始化]
+  1.276539 T129  arm-smmu 3da0000.kgsl-smmu: SMMUv2 with:
+                  ... preserved 0 boot mappings
+  1.311605 T129  arm-smmu 15000000.apps-smmu: SMMUv2 with:
+                  stage 1 translation / coherent table walk
+                  stream matching with 127 register groups
+                  83 context banks (0 stage-2 only)
+                  Stage-1: 36-bit VA -> 36-bit IPA
+  1.312592 T129  arm-smmu 15000000.apps-smmu: preserved 0 boot mappings
+                  （console 第 2070~2078 行）
+  1.3s 附近     platform soc:qcom,smmu_sde_unsec_cb: Adding to iommu group 15
+                  （console 第 2090 行）
+                注：master ae00000.qcom,mdss_mdp 没有被加入 iommu group；
+                DTB 里 master 也没有 iommus/iommu-map/memory-region。
+  1.4s 附近     msm_drm ae00000.qcom,mdss_mdp: bound
+                soc:qcom,smmu_sde_unsec_cb (ops msm_smmu_comp_ops [msm_drm])
+                （console 第 2180 行）
+  1.4s 附近     [drm] cont_splash enabled in 1 of 1 display(s)
+                （console 第 2406 行）
+  1.412430 T129  [drm] using 0x1000000 VRAM carveout
+                （console 第 2194 行；该行无时间戳，时间来自 raw strings 第 18948 行）
+  1.412430 T129  msm_drm ae00000.qcom,mdss_mdp: VRAM: e9100000->ea100000
+                （console 第 2214 行；raw strings 第 18948/23951 行）
+  1.412xxx     [drm] mapped mdp address space @...
+                （console 第 2215 行）
+  1.42s 附近    drm_bridge_attach refcount WARN（bridge refcount 问题，见第 3.7 节）
+
+[68.48s：HWC 首批 buffer 导入 + 第一次 commit]
+  68.484001 T1547  [drm:msm_gem_prime_import [msm_drm]] *ERROR*
+                   get vmid list failure, ret:-22
+  68.484205 T1547  [drm:msm_gem_prime_import [msm_drm]] *ERROR*
+                   get vmid list failure, ret:-22
+                   （ring 2260~2261；console 10706~10707 的 -2222 是伪影）
+  同一时段（console 10710~10720）:
+    [mi_disp:_sde_kms_drm_check_dpms] conn34 early_trigger:1
+        (power mode 1->2, fps 0->120)
+    [drm] HFC plane not set  (两次)
+    dsi_display_set_mode: hactive=1156 vactive=2510 fps=120
+    dsi_display_enable: [qcom,mdss_dsi_p11_42_0d_0a_dsc_cmd]
+        DSI display read panel build id failed
+  说明：两条 get vmid 失败是 HWC 的 dma-buf 导入；HFC plane 未设置、
+  display enable 正常进入第一次 commit 等待。
+
+[68.491~68.494s：首帧 SMMU fault]
+  68.491860 T224  trigger dump, iova=0xe91b8000, flags=0x24
+  68.492081 T224  SMMU device:soc:qcom,smmu_sde_unsec_cb
+  68.492309 T224  trigger dump, iova=0xe9128000, flags=0x24
+  68.492706 T224  trigger dump, iova=0xe912b100, flags=0x24
+  68.493102 T224  trigger dump, iova=0xe9153000, flags=0x24
+  68.493499 T224  trigger dump, iova=0xe912b000, flags=0x24
+  68.493894 T224  trigger dump, iova=0xe9156000, flags=0x24
+  68.494326 T224  trigger dump, iova=0xe912e000, flags=0x24
+  68.494736 T224  trigger dump, iova=0xe9156100, flags=0x24
+                   （ring 2264~2279；console 10730~10747）
+  8 个地址全部落在 0xe9100000~0xea100000（16 MiB VRAM）。
+  flags=0x24 = IOMMU_FAULT_READ + IOMMU_FAULT_TRANSLATION(1<<2)
+              + IOMMU_FAULT_TRANSACTION_STALLED(1<<5)。
+  没有 Unhandled context fault / FSR / FAR / FSYNR0 / SID / CB 行。
+
+[68.798~68.972s：framedone timeout -> vpanic]
+  68.798600 T260  [drm:_sde_encoder_phys_cmd_handle_framedone_timeout:934]
+                  [sde error] enc33 intf1 pp:0 kickoff timed out ctl 0 koff_cnt 1
+  68.920847 T260  msm_drm: pp0 0x384 31 0 0xaa25
+  68.920893 T260  msm_drm: xbar 0x384 0 0 0x0
+  68.921155 T260  msm_drm: xin halt:0xffff0000, pnd err:0x80, src err:0x80
+  68.921161 T260  msm_drm: Client:7, errinfo=0x40187, errinfo1=0x0
+  68.972913 T260  Kernel panic - not syncing:
+                  _sde_encoder_phys_cmd_handle_framedone_timeout
+  调用栈（ring stack 文件）：
+    vpanic -> _sde_dump_array -> sde_dbg_dump
+      -> _sde_encoder_phys_cmd_wait_for_idle
+      -> sde_encoder_phys_cmd_wait_for_tx_complete
+      -> sde_encoder_wait_for_event
+      -> sde_connector_helper_bridge_enable
+      -> dsi_bridge_enable
+      -> drm_atomic_bridge_chain_enable
+      -> complete_commit
+      -> _msm_drm_commit_work_cb
+      -> kthread_worker_fn
+  所以 panic 发生在第一次 complete_commit 的 bridge enable /
+  wait_for_tx_complete 等待首帧完成的路径上；SMMU 读 fault 先导致
+  管线 stall，随后 framedone timeout 由 sde_dbg_dump 触发 panic。
+
+  raw strings 在 panic 之后还记录了 sde_dbg dump 的耗时：
+    debug-bus logging time start_us:68861837 end_us:68970724
+    ctx:0, reg-dump logging time start_us:68970738 end_us:68970738
+    debug-bus logging time start_us:68970739 end_us:68970739
+  但 register dump 的实际 register/value 没有打印到 dmesg；
+  dmesg 中只有这些耗时和 Client:7 错误摘要。
+
+
+======================================================================
+3. arm-smmu / msm_smmu / cont_splash / handoff / early_wakeup /
+   mem_buf / qcom_dma_heaps 日志核对
+======================================================================
+
+3.1 arm-smmu（apps-smmu）
+  - 15000000.apps-smmu 正常 probe：SMMUv2、stage 1 translation、
+    127 register groups、83 context banks、36-bit VA->IPA。
+  - 关键行：preserved 0 boot mappings（1.312592）。
+    该行来自 arm_smmu_rmr_install_bypass_smr（arm-smmu.c:3478-3525，
+    在 3662 调用），统计的是 IORT RMR bypass SMR 数量；本平台走 DT、
+    没有 IORT RMR，所以 0 是正常值，与 earlymap/boot 映射丢失无关。
+  - DTB apps-smmu 节点有 qcom,handoff-smrs = <0x800 0x02>；
+    arm_smmu_handoff_cbs（arm-smmu.c:3035-3138）会解析它并 pin 住 cbndx，
+    日志中没有 handoff 错误。该属性是否实际匹配成功没有 dev_dbg 日志，
+    不能 100% 证明；能确认的是 SID 0x800 的 fault 被 smmu_sde_unsec_cb
+    context bank 捕获。
+  - 日志中没有 “Unhandled context fault”、FSR/FAR/FSYNR/SID/CB 等硬件
+    fault 寄存器行（原因见 3.6）。
+  - 16f2000.anoc_1_qtb: TBU failed probe, QSMMUV500 cannot continue!
+    这是另一个 QSMMUV500 TBU 的问题，不是 soc:qcom,smmu_sde_unsec_cb；
+    与本次 0xe91x fault 无直接关系。
+  - earlymap 时序本身正常：qcom,iommu-earlymap 在 DTB 的
+    smmu_sde_unsec_cb/sec_cb 上；arm-smmu.c:2014 设置
+    delayed_s1_trans_enable，SCTLR.M 在 arm_smmu_enable_s1_translation
+    （arm-smmu.c:2842-2875）之前保持关闭；sde_kms.c:4794-4799 在 splash
+    映射后调用 enable_smmu_translations()，msm_smmu.c:135-149 转发到
+    qcom_iommu_enable_s1_translation。v13 没有
+    “splash memory smmu map failed” / “failed to enable_s1_translations”，
+    且 fault 是 translation fault（说明翻译已启用、缺的是页表映射），
+    所以 earlymap 没有失效。
+
+3.2 msm_smmu（display SMMU 组件）
+  - platform soc:qcom,smmu_sde_unsec_cb: Adding to iommu group 15。
+  - msm_drm ae00000.qcom,mdss_mdp: bound soc:qcom,smmu_sde_unsec_cb
+    (ops msm_smmu_comp_ops [msm_drm])；
+    另一条 bound soc:qcom,smmu_sde_sec_cb。
+  - 两条 fault 日志的 SMMU device 都是 soc:qcom,smmu_sde_unsec_cb。
+  - master mdss_mdp 没有 iommu group；这直接导致 device_iommu_mapped()
+    对 master 返回 false。
+
+3.3 cont_splash / splash_region
+  - DTB splash_region（label cont_splash_region）:
+    0xfc800000 + 0x2b00000 = 0xfc800000~0xff2fffff，44,032 KiB，
+    non-reusable。boot 日志 OF: reserved mem 第 98 行：
+    “0x00000000fc800000..0x00000000ff2fffff (44032 KiB) map
+    non-reusable splash_region”。
+  - [drm] cont_splash enabled in 1 of 1 display(s)（console 2406）。
+  - smmu_sde_unsec 的 iommu-addresses（smmu_sde_iommu_region_partition）：
+      0x00      0x60000
+      0xd4e23000 0x2dd000
+      0xd2880000 0x5780000
+      0xa3500000 0x2c80000
+      0xfc800000 0x2b00000   ← splash
+    还包含 sec_cb 的 0x0 0x20000。
+    0xe9100000 不在这张 earlymap 表里。
+  - 所以首帧 fault 不是 splash 映射失败：splash 的 IOVA 是 0xfc800000，
+    不在 0xe91x；0xe91x 是另外分配的 VRAM。
+
+3.4 handoff / early_wakeup
+  - 完整 console 和带时间戳 ring 中都没有 “handoff” 或
+    “early_wakeup / early wake / early-wakeup” 日志。
+  - 相关证据只有 DTB qcom,handoff-smrs 和 earlymap 属性/源码时序；
+    “preserved 0 boot mappings” 是 IORT RMR 计数（见 3.1），不是
+    handoff 丢失的证据。
+  - 不存在可以证明 bootloader 把 0xe9100000 交给内核的日志。
+
+3.5 mem_buf / qcom_dma_heaps
+  - 启动脚本按 modules.load 顺序加载：
+      mem_buf_dev.ko（modules.load 第 88 行）
+      mem_buf_msgq.ko（第 89 行）
+      mem_buf.ko（第 90 行）
+      msm_drm.ko（第 115 行）
+    日志确认 Loaded mem_buf_dev.ko / mem_buf_msgq.ko / mem_buf.ko。
+  - 关键符号 mem_buf_dma_buf_copy_vmperm 是由 mem_buf_dev.ko 导出的
+    （v13 镜像里 nm 的 T 符号，地址 0x2100），不是 mem_buf.ko。
+    v13 的加载顺序满足依赖。
+  - qcom_dma_heaps.ko 正常加载；qcom,display heap 绑定的是
+    non_secure_display_region = 0xc5000000~0xd4bfffff（258,048 KiB）。
+    日志第 1521 行 assigned reserved memory node non_secure_display_region，
+    第 1528 行 DMA-BUF Heap: Created qcom,display（有提取伪影）。
+  - 因此 HWC 的 qcom display dma-buf 在 0xc5x，不在 0xe91x。
+    68.484 的两个 get vmid 失败对应的 HWC buffer 不是首帧 fault 地址。
+  - mem_buf_dev 已经加载且导出真实函数；v13 的 -22 不是 mem_buf 运行时
+    找不到符号，而是 display 模块编译期选择了 mem-buf.h 的 stub。
+
+3.6 为什么没有 FSR/FAR（源码 + 反汇编确认）
+  - msm_smmu.c:464-488 msm_smmu_fault_handler():
+      int rc = -EINVAL;  ...  return rc;
+    注释说 “return -ENOSYS to allow smmu driver to dump out useful
+    debug info”，但代码从未把 rc 改为 -ENOSYS。
+  - arm-smmu.c:998-1005 report_iommu_fault_helper() 的返回处理：
+      ret = report_iommu_fault_helper(...);
+      if (ret == -ENOSYS) { print_fault_regs(...); ... }
+      if (ret != -EBUSY) { 清 FSR; 如果 stalled 则 RESUME; }
+    所以返回 -EINVAL 时不会打印 FSR/FAR，但会清 FSR 并继续。
+  - 6.6 stock msm_drm.ko 的 msm_smmu_fault_handler 反汇编在结尾同样
+    执行 mov w0, #0xffffffea（-22），与 v13 一致。
+    这不是 6.18 的回归，也不是“没有 fault”的证据。
+  - flags=0x24 的 fault 是读翻译 fault + transaction stalled；DT 的
+    qcom,iommu-faults="non-fatal" 且没有 stall-disable，SCTLR.CFCFG=1，
+    stall-on-fault 生效。handler 返回 -EINVAL 后，arm-smmu 清 FSR 并写
+    CB_RESUME=TERMINATE（arm-smmu.c:1006-1017），事务被终止，首帧无法完成。
+    SMMU 侧实际有 fault，只是 client handler 选择了 -EINVAL 的返回语义。
+
+3.7 其他非根因日志
+  - dsi_display_dev_probe 在 boot 阶段多次 rc=-517（-EPROBE_DEFER），
+    后续绑定成功；不是最终失败。
+  - dsi_display_enable: read panel build id failed；仍继续 enable，
+    未阻止 commit；不是 SMMU fault 的原因。
+  - 1.42s 左右的 refcount_t: addition on 0 / saturated 警告来自：
+      drm_bridge_attach -> dsi_drm_bridge_init ->
+      _sde_kms_hw_init_blocks -> msm_drm_bind
+    这是单独的 drm_bridge refcount 问题（此前已做过独立审计），
+    造成 taint 中的 W，但不是本次 0xe91x SMMU fault 的原因。
+  - kgsl_panic_notifier_callback 的 “snapshot: device is powered off”
+    警告发生在 panic 之后，是 panic notifier 的次生警告。
+
+
+======================================================================
+4. 0xe9100000~0xea100000 到底是什么内存
+======================================================================
+
+4.1 直接证据
+  - console 第 2194 行：[drm] using 0x1000000 VRAM carveout。
+    这来自 msm_drv.c:595-669 msm_init_vram() 的 else if 分支：
+      } else if (!device_iommu_mapped(dev->dev)) {
+          ... size = memparse(vram) / qcom,vram-size;
+          DRM_INFO("using 0x%lx VRAM carveout\n", size);
+      }
+    16 MiB 是模块参数 vram 的默认值 “16m”（msm_drv.c:195）。
+  - console 第 2214 行：msm_drm ae00000.qcom,mdss_mdp: VRAM:
+    e9100000->ea100000。这来自 msm_drv.c:666 的
+    dev_info(dev->dev, "VRAM: %08x->%08x\n",
+             (uint32_t)priv->vram.paddr, paddr+size)。
+    所以 0xe9100000 是 dma_alloc_attrs() 返回的 priv->vram.paddr。
+  - console 第 2215 行：[drm] mapped mdp address space @...
+    （sde_kms.c:5190，msm_smmu/SDE KMS aspace 的初始化日志）。
+
+4.2 与各候选地址空间对照
+  DTB splash_region:
+    0xfc800000~0xff2fffff（0x2b00000 = 44,032 KiB）
+    → 不在 0xe91x。
+  display SMMU earlymap（smmu_sde_iommu_region_partition）:
+    0xfc800000/0x2b00000 等，见 3.3
+    → 不包含 0xe9100000。
+  qcom,display dma-heap（non_secure_display_region）:
+    0xc5000000~0xd4bfffff
+    → 不在 0xe91x。
+  linux,cma:
+    DTB size=0x2400000（36 MiB），boot 日志给出的实际区间为
+    0xe8400000~0xea7fffff
+    → 0xe9100000~0xea100000 在 CMA 内部。
+  结论：0xe9100000 是 display 驱动的 dma_alloc_attrs() 从 linux,cma
+  分配出来的 16 MiB VRAM 的物理起始地址；
+  它不是 SMMU IOVA 分配器分配的虚拟地址，也不是 splash 或
+  qcom display heap 的地址。
+
+4.3 为什么显示硬件会把它当作 IOVA
+  6.18 v13 msm_gem_new()（msm_gem.c:1064-1119）：
+      bool use_vram = false;
+      ...
+      if (!device_iommu_mapped(dev->dev))
+          use_vram = true;
+      else if ((flags & (MSM_BO_STOLEN | MSM_BO_SCANOUT)) &&
+               priv->vram.size)
+          use_vram = true;
+      ...
+      if (use_vram) {
+          vma = add_vma(obj, NULL);
+          to_msm_bo(obj)->vram_node = &vma->node;
+          ...
+          vma->iova = physaddr(obj);
+      }
+  physaddr() 返回 priv->vram.paddr + (vram_node->start << PAGE_SHIFT)，
+  是物理地址。当前 master mdss_mdp 的 device_iommu_mapped()==false，
+  所以所有 GEM 都会进入 use_vram=true，并且 NULL-aspace vma 的 iova
+  直接是物理地址。
+  SDE 的显示管线把该物理地址作为 SMMU IOVA 发起读操作；
+  显示 SMMU 没有 0xe9100000 的映射，于是产生 8 次读翻译 fault。
+
+4.4 首帧实际取指/扫描的 buffer（结合三份独立审计）
+  结论（证据最强）：
+    - 首帧 SMMU fault 的直接取指 master 是 LUTDMA（reg-dma / demura/color-proc
+      路径），不是 HWC imported FB，也不是 bootloader splash。
+    - 直接证据：
+        VBIF 错误摘要 Client:7（ring 2292~2295；console 11201~11205）；
+        DTB qcom,sde-reg-dma-xin-id = <0x07>（fdt.dts:34426）；
+        SSPP xin id {0,4,8,12,1,5,9,13,14,15}（fdt.dts:34527）和
+        WB {0x0a,0x06}（fdt.dts:34558）都不含 7；
+        sde_hw_catalog.h:1881 注释 “VBIF xin client-id for LUTDMA”；
+        console 10711~10712 两条 “[drm] HFC plane not set” 来自
+        sde_hw_reg_dma_v1_color_proc.c:7048~7055（demura/HFC 校验），
+        说明本次 commit 走到 regdma/color-proc 的 LUTDMA 路径。
+    - 机制：
+        msm_gem_smmu_address_space_get()（msm_drv.c:2254-2281，line 2266）
+        对 master mdss_mdp 返回 -ENODEV；
+        sde_hw_reg_dma_v1.c:1247-1304 的 reg-dma buffer 在 hw_init 时用
+        msm_gem_new(..., MSM_BO_UNCACHED) 分配；aspace=NULL 时
+        msm_gem_get_iova(buf, NULL, ...) 命中对象已有的 NULL-aspace VRAM vma，
+        返回 VRAM physaddr；sde_hw_reg_dma_v1.c:741-750 把 dma_buf->iova
+        写入寄存器供 LUTDMA 取指；
+        DSI tx_cmd_buf 在 getter -ENODEV 时也会回退 VRAM physaddr
+        （dsi_display.c:653-675、dsi_ctrl.c:2078-2102）。
+        首帧 dsi_display_enable/pre_enable 后，regdma/DSI 内部 DMA 取指
+        读到 0xe91x；显示 SMMU 没有该映射。
+    - 8 个 fault IOVA 全部在 16MiB VRAM 内；目前不能把 8 个地址逐一绑定
+      到具体 regdma/DSI buffer（缺少 sde_dbg register dump / evtlog）。
+      +0x100 的页内偏移只能推断为同一 buffer 内取指偏移，不能证明具体对象。
+  另外可以确定：
+    - 不是 splash_region 的 0xfc800000（splash 有 identity 映射，且本次
+      commit 前未释放；cont_splash_config 只做状态 handoff，不新建 FB、
+      不改扫描地址）；
+    - 不是 68.484 两个 get vmid 失败后根本没有导入成功的 HWC buffer
+      （失败路径直接返回，不产生 GEM handle / attach / map，不会有 0xe91x
+      的 plane 地址）；
+    - 不是 qcom display heap 的 0xc5000000 buffer；
+    - 正常 plane 扫描路径（sde_plane_prepare_fb -> msm_framebuffer_prepare
+      -> msm_gem_get_iova，使用 kms->aspace）会建立 SMMU 映射；但 v13 的
+      mem_buf stub 让所有 HWC imported FB 都无法导入，所以首帧不可能真正
+      扫描 HWC imported FB。首帧可能是 modeset-only/部分 plane 提交
+      （HFC plane not set 只说明 demura 的 skip-blend plane 未配置，不能
+      证明全部 plane 为空），但没有 imported FB 是确定的。
+  因此：
+    - “首帧 fault 的取指源” = 内部 regdma/LUTDMA（以及可能的 DSI cmd）
+      的 VRAM 物理地址，aspace=NULL；
+    - “首帧 plane 的 scanned FB” = 没有成功导入的 HWC buffer；现有日志
+      无法证明 plane 的 SSPP 扫描取指也在 8 个 fault 中，且正常 plane 路径
+      会走 KMS aspace，不是本 fault 的直接来源。
+    之前基于“可能是 fbdev/内部 fallback”的猜测应降级；综合三份独立审计，
+    最强结论指向 LUTDMA/regdma。vmid 审计也确认 8 个 IOVA 在 VRAM，
+    但明确表示无法 100% 点名每个 buffer 对象。
+    要逐一绑定 buffer 仍需 sde_dbg register dump / SDE_EVT32 evtlog 或
+    运行时打印 dma_buf->iova。
+
+
+======================================================================
+5. get vmid -22：精确来源、失败后行为、6.6 对比
+======================================================================
+
+5.1 源码调用链（6.18 vendor display driver）
+  vendor/qcom/opensource/display-drivers/msm/msm_gem_prime.c:
+    - msm_gem_prime_get_vmid_flags()（约 119-161 行）：
+        ret = mem_buf_dma_buf_copy_vmperm(dma_buf, &vmid_list,
+                                          &perms_list, &nelems);
+        if (ret) {
+            DRM_ERROR("get vmid list failure, ret:%d", ret);
+            return ret;
+        }
+    - msm_gem_prime_import()（约 163 行起）：
+        ret = msm_gem_prime_get_vmid_flags(...);
+        if (ret)
+            goto fail_put;
+        ...
+      fail_put:
+        dma_buf_put(dma_buf);
+        return ERR_PTR(ret);
+  因此 ret=-22 时，import 在 get vmid 阶段就失败，
+  不会执行 dma_buf_attach()/dma_buf_map_attachment()，
+  也不会建立该 buffer 的 SMMU 映射，直接返回 -EINVAL 给上层。
+  这正是日志中 T1547 两次失败的行为。
+
+5.2 为什么 mem_buf_dma_buf_copy_vmperm 返回 -EINVAL
+  - soc-repo/include/linux/mem-buf.h 第 100 行：
+      #if IS_ENABLED(CONFIG_QCOM_MEM_BUF_DEV)
+          int mem_buf_dma_buf_copy_vmperm(...);
+      #else
+          static inline int mem_buf_dma_buf_copy_vmperm(...)
+          { return -EINVAL; }
+      #endif
+  - v13 的 display 模块编译时没有定义 CONFIG_QCOM_MEM_BUF_DEV，
+    所以选择 stub；并不是 dma-buf 的 vmperm 查询在运行时返回了 -EINVAL。
+  - 证据：
+      nm -u v13 msm_drm.ko | grep mem_buf  → 空
+      nm -u 6.6 stock msm_drm.ko | grep mem_buf →
+          U mem_buf_dma_buf_copy_vmperm
+      v13 msm_drm.ko 的 msm_gem_prime_import 只有 0x174 字节，
+      反汇编中直接有 mov w1,#0xffffffea 后调用 __drm_err；
+      6.6 stock 的 msm_gem_prime_import 是 0x4ec 字节，
+      在 0x189c98 真实 call mem_buf_dma_buf_copy_vmperm（符号存在）。
+  - v13 镜像里的 mem_buf_dev.ko 有 T mem_buf_dma_buf_copy_vmperm
+    （0x2100），并且 modules.load 顺序 88（mem_buf_dev）< 115（msm_drm），
+    所以一旦 display 模块启用真实 API，运行时符号可用。
+
+5.3 为什么 display 模块的 CONFIG_QCOM_MEM_BUF_DEV 没生效（v13 历史基线；v14 已修，见 8.2/8.5）
+  - vendor/qcom/opensource/display-drivers/targets/sun.bzl 的
+    config_options 只列出了 display 自身的 bring-up 选项：
+      CONFIG_DRM_MSM_SDE / CONFIG_SYNC_FILE / CONFIG_DRM_MSM_DSI /
+      CONFIG_DSI_PARSER / CONFIG_DRM_SDE_RSC / CONFIG_DRM_SDE_CESTA /
+      CONFIG_QCOM_CRM_V2 / CONFIG_QCOM_MDSS_PLL / CONFIG_THERMAL_OF /
+      MI_DISPLAY_MODIFY
+    没有 CONFIG_QCOM_MEM_BUF_DEV。
+  - display_driver_build.bzl:
+      77-79: kernel_build = target_variant；
+             kernel_build_label = //soc-repo:<target_variant>_base_kernel
+      94-100: ddk_submodule(..., local_defines = options.keys())
+    也就是说，display 模块编译时能看到的是上面 config_options 列表的
+    local defines，以及 base kernel 的 autoconf；不是 sun_perf_config
+    里的 CONFIG_QCOM_MEM_BUF_DEV。
+  - cquery 结果（vmid-import-audit）:
+      //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers_config
+        只有 kernel_build = //soc-repo:sun_perf_base_kernel 和 module_deps，
+        没有 parent 字段；
+      //soc-repo:sun_perf_base_kernel 是 alias → //soc-repo:msm_kernel_build；
+      //soc-repo:msm_kernel_build 是 label_flag，默认 //common:kernel_aarch64；
+      即显示模块实际使用的是 GKI base kernel 配置，而不是 vendor
+      sun_perf_config。
+      display_driver_build.bzl:104-108 的 ddk_module() 只传 kernel_build/deps，
+      没有 config；vendor 模块在 modules_register.bzl:133-136 都显式传了
+      config = :{target}_config。
+  - soc-repo/configs/sun_perf.bzl 的 CONFIG_QCOM_MEM_BUF_DEV="m" 只存在于
+    vendor sun_perf_config（.config 9365-9370）；display 模块的生成配置中
+    grep QCOM_MEM_BUF 无结果。
+  - 这一“模块配置没带上 vendor config”的缺口，是 v13 所有走 vmid 查询的
+    外部 dma-buf 导入失败的原因。
+
+5.4 与 6.6 stock 的差异
+  - 6.6 stock msm_drm.ko（vendor_boot 路径）：
+      U mem_buf_dma_buf_copy_vmperm
+    msm_gem_prime_import 真实调用该函数。
+  - v13 msm_drm.ko：没有这个符号，路径是 static inline stub。
+  - 因此 6.6 的 HWC buffer 能完成 vmid 查询并进入 attach/map；
+    v13 的 HWC buffer 在 get vmid 阶段即失败。
+  - 注意：即使修好 mem_buf，msm_gem_prime_import 随后还会执行
+    !device_iommu_mapped(dev->dev) 分支，先把 attach_dev 设为默认
+    dev->dev，而不是 SMMU context bank（见第 4 节的同一个 IOMMU 误判）。
+    msm_gem_get_iova_locked()（msm_gem.c:461-507）有 reattach 到真正
+    SMMU 设备的补救路径，因此这个分支不必然等于“永远不映射”；但它
+    仍让初始 attach 走错设备，且与 VRAM/aspace 误判同源。正确修复应
+    同时修正该判断；只修 mem_buf 不可取。
+
+
+======================================================================
+6. 6.6 stock vs 6.18 v13（v14 已修改；以下为历史 v13 基线）：IOMMU 判断的 4 处系统性替换
+======================================================================
+
+6.6 原厂源码在 /home/kokomi/kernel_work/display-annibale/msm/：
+  msm_drv.c:633    } else if (!iommu_present(&platform_bus_type)) {
+  msm_gem.c:1072   if (!iommu_present(&platform_bus_type))
+  msm_gem_prime.c:228  } else if (!iommu_present(&platform_bus_type) ||
+  msm_drv.c:2255   if (!iommu_present(&platform_bus_type))
+
+6.18 v13 源码对应位置全部变成了 device_iommu_mapped(dev->dev)：
+  msm_drv.c:633    } else if (!device_iommu_mapped(dev->dev)) {
+  msm_gem.c:1071   if (!device_iommu_mapped(dev->dev))
+  msm_gem_prime.c:228  } else if (!device_iommu_mapped(dev->dev) || ...)
+  msm_drv.c:2266   if (!device_iommu_mapped(dev->dev))
+
+反汇编交叉验证：
+  - 6.6 stock msm_drm.ko 的 msm_gem_new（0x189170）在 0x1891a4
+    调用的是 iommu_present；v13 msm_gem_new（0x12c194）在 0x12c1cc
+    读取 dev->iommu_group（device_iommu_mapped 的内联结果）。
+  - 6.6 stock msm_drm_bind（0x186a6c）在 0x186c64 调用 iommu_present，
+    对应内联的 msm_init_vram 分支；v13 的 msm_drm_component_init 中
+    对应逻辑变成了 device_iommu_mapped。
+  - 6.6 stock msm_gem_smmu_address_space_get（0x184e70）在 0x184e90
+    调用 iommu_present；v13 msm_drv.c:2266 变成了 device_iommu_mapped，
+    而且这次 check 还被移到了 dev 有效性检查之前。
+  - 6.6 stock msm_gem_prime_import（0x189bd8）在 0x189e10 调用
+    iommu_present；v13 msm_gem_prime.c:228 变成了 device_iommu_mapped。
+
+语义差异：
+  iommu_present(&platform_bus_type) 是“platform bus 上是否存在 IOMMU”的
+  平台级判断；在 display 驱动这种 master 不直接挂 IOMMU、由独立
+  smmu_sde_*_cb 组件提供 SMMU 的架构里，这个判断为 true。
+  device_iommu_mapped(dev->dev) 是“当前这个 struct device 是否已映射
+  IOMMU”；master mdss_mdp 不满足，返回 false。
+  6.18 的机械替换把这个平台级判断变成了对 master 设备级的判断，
+  这是首帧 VRAM/IOMMU 误判的直接根因。
+
+6.18 内核 API 变化：
+  本次在 common/drivers/iommu、common/include、soc-repo 中没有找到
+  iommu_present 的定义/导出，k90_aarch64/Module.symvers 也没有该符号。
+  6.6 stock 模块需要该符号；6.18 的内核已经移除了这个旧 API。
+  因此不能只把 4 处文本替换回 iommu_present；需要找一个在 6.18 上
+  可编译、且能表达“display 有 SMMU”的等价检查。
+  最直接的等价物是 display SMMU 组件本身：msm_smmu_bind() 被调用过，
+  就说明 display 的 SMMU 存在。
+
+
+======================================================================
+7. 最终根因判断（v14 实际修复见 8.5）
+======================================================================
+
+7.1 首帧 SMMU fault 的根因（问题 1/2/3 的最终答案）
+  根因是 display driver 的 IOMMU 存在性判断从 6.6 的
+  iommu_present(platform_bus_type) 被机械替换成
+  device_iommu_mapped(dev->dev)。由于 master mdss_mdp 不在 IOMMU
+  group 中、真正的 SMMU 是 smmu_sde_unsec_cb 组件，
+  driver 误判“无 IOMMU”并：
+    1) 在 msm_init_vram() 分配 16 MiB VRAM（物理 0xe9100000）；
+    2) 在 msm_gem_new() 把 NULL-aspace GEM 的 vma->iova 设为物理地址；
+    3) 在 msm_gem_smmu_address_space_get() 返回 -ENODEV；这是本次
+       LUTDMA fault 的直接触发点：regdma/DSI 因此以 aspace=NULL 调
+       msm_gem_get_iova()，命中 VRAM vma，拿到 paddr；
+    4) 在 msm_gem_prime_import() 中（若 vmid 检查通过）会走 default
+       drm device 的 attach 路径；v13 因 mem_buf stub 在更早处失败，
+       但修好 mem_buf 后会踩到这个分支（后续有 reattach 补救，见 5.4）。
+  首帧 commit 的 LUTDMA/reg-dma 取指（VBIF Client:7，DT xin-id 7）从
+  0xe91x 的 VRAM paddr 发起 SMMU 读，产生 8 次 flags=0x24 的读翻译
+  fault；arm-smmu 因 handler 返回 -EINVAL 清 FSR 并 TERMINATE 事务；
+  显示管线 stall，framedone timeout，最终 sde_dbg_dump 触发 vpanic。
+  正常 plane 路径走 KMS aspace，不是本 fault 的直接来源；但 v13 的
+  mem_buf stub 让 HWC imported FB 无法导入，所以首帧 plane 也没有
+  可用的 imported FB。
+
+7.2 get vmid -22 的根因（问题 3）
+  这是另一个独立回归：display 模块编译时未获得
+  CONFIG_QCOM_MEM_BUF_DEV，mem-buf.h 选 stub，
+  msm_gem_prime_import() 在 vmid 查询阶段无条件返回 -EINVAL。
+  它导致 HWC 的 dma-buf 无法导入，但不是 0xe91x SMMU fault 的
+  地址来源。HWC 的 buffer 在 qcom display heap 0xc5x；
+  失败的 buffer 从未进入 map，不可能产生 0xe91x 的 plane 读。
+  它最多是间接诱因：导入失败使首帧无法使用 HWC imported FB，
+  可能把首帧推向本地 GEM/modeset 路径；当前没有用户态 fallback
+  日志能证明这一点，直接机制仍是 7.1 的 aspace/VRAM 回归。
+
+7.3 与 6.6 stock 的完整差异链
+  6.6：iommu_present true → 不分配 VRAM、不用 VRAM 物理 IOVA；
+       mem_buf 真实 API → HWC buffer 可导入；IOMMU attach 用 SMMU CB。
+  6.18 v13：device_iommu_mapped false → 分配 VRAM、使用物理 IOVA；
+       mem_buf stub → HWC buffer 导入失败；若 vmid 通过，IOMMU attach
+       也先走默认设备（后续有 reattach 补救）。
+  两条链路共同造成“明明首帧应该显示，但 LUTDMA/regdma 一读就 fault，
+  且 HWC buffer 还进不来”的现象。
+
+7.4 不是根因的项（已排除）
+  - splash_region / earlymap 没有映射 0xe9100000 并不是错误，
+    因为 0xe9100000 本来就不该是显示 SMMU 的 IOVA；
+    修复后它不会再被分配/使用。
+  - 不是 bootloader 没交接 splash。splash 0xfc800000 已由 earlymap
+    和 msm_smmu 配置；0xe91x 与此无关。
+  - 不是 preserved 0 boot mappings 导致 earlymap 丢失；该行是
+    IORT RMR bypass SMR 计数（见 3.1），earlymap 时序和 S1 翻译正常，
+    故障是 translation fault（缺页表映射），不是未启用翻译。
+  - 不是 arm-smmu 硬件没有 fault 或 fault 未上报。fault 已上报给
+    msm_smmu_fault_handler；只是 client handler 返回 -EINVAL，
+    arm-smmu 按约定不打印 FSR/FAR。
+  - 不是 dsi panel build id 读失败、不是 refcount bridge WARN、
+    不是 TBU anoc_1_qtb、不是 kgsl panic notifier。
+
+
+======================================================================
+8. 最小精准修复方案（历史候选）与 v14 实际实施结果（见 8.5）
+======================================================================
+
+8.1 修复 A：恢复 display SMMU 存在性判断（解决首帧 SMMU fault；v14 已实施 A-1 + A2a）
+  直接触发点（smmu-iova-audit / frame-mapping-audit 一致确认）：
+    msm_drv.c:2266 msm_gem_smmu_address_space_get() 在 master
+    mdss_mdp 未 device_iommu_mapped 时提前返回 -ENODEV；KMS 的
+    sde_kms->aspace[UNSECURE] 实际已经创建（日志 mapped mdp address
+    space）。regdma/DSI 因此 aspace=NULL，用 msm_gem_get_iova(NULL)
+    拿到 VRAM paddr。修复首先要让这个函数在 KMS aspace 存在时返回它，
+    而不是提前 -ENODEV——这是本次 LUTDMA fault 的直接触发点。
+
+  方案 A-1（最小 all-in-one；可作为快速修复候选）：
+    A1. 在 struct msm_drm_private（msm_drv.h，约 1206 行）增加
+          bool has_smmu;
+    A2. 在 msm_smmu.c 的 msm_smmu_bind()（约 497 行）中：
+          struct drm_device *ddev = data;
+          if (ddev && ddev->dev_private)
+              ((struct msm_drm_private *)ddev->dev_private)->has_smmu = true;
+        msm_smmu_bind 是 component_bind_all(dev, ddev) 的一部分；
+        当前顺序在 msm_drv.c:938 component_bind_all 之后、
+        msm_drv.c:946 msm_init_vram 之前，因此 msm_init_vram 能看到标志；
+        这避开了“msm_init_vram 时 KMS aspace 尚未创建”的时序问题。
+    A3. 将 4 处判断改为基于 priv->has_smmu：
+          msm_drv.c:633  msm_init_vram：
+              } else if (!priv->has_smmu) {
+          msm_gem.c:1071 msm_gem_new：
+              if (!priv->has_smmu)
+          msm_gem.c:1077 的 WARN_ON/use_vram 逻辑保持不变；
+              由于 msm_init_vram 在 has_smmu 时不再分配 VRAM，
+              priv->vram.size 为 0，scanout 也不会走 VRAM。
+          msm_gem_prime.c:228：
+              } else if (!priv->has_smmu || vmid_flags.is_tvm || ...) {
+          msm_drv.c:2266 msm_gem_smmu_address_space_get：
+              if (!priv->has_smmu) return ERR_PTR(-ENODEV);
+        （实现时保持 dev/dev_private 的有效性检查，顺序可与 stock 对齐。）
+    A4. 不改动 v13 已上机验证的 fops 修复；不改 GPU/GMU/msm_kgsl。
+
+  方案 A-2（三份审计推荐，语义最精确；v14 未整体采用，仅 A2a 并入实际实现）：
+    A2a. msm_gem_smmu_address_space_get：删除 device_iommu_mapped 提前返回，
+         改为 priv->kms 存在时调用 funcs->get_address_space(priv->kms, domain)；
+         只有取不到 aspace 才返回 -ENODEV。
+    A2b. msm_gem_new：用 priv->kms / kms->aspace[MSM_SMMU_DOMAIN_UNSECURE]
+         是否存在决定是否走 VRAM；不要只看 master 的 iommu_group。
+    A2c. msm_gem_prime_import：用 kms->funcs->get_address_space_device(
+         MSM_SMMU_DOMAIN_UNSECURE) 或 KMS aspace 判断；取不到才回退
+         dev->dev（后续 reattach 补救见 5.4）。
+    A2d. msm_init_vram：KMS aspace 此时尚未初始化，不能靠 KMS 判断；
+         用 display SMMU 的 DT 节点（qcom,smmu_sde_unsec / qcom,smmu_sde_sec）
+         存在性检测，或采用 A-1 的 has_smmu 标志。
+    审计意见：只改 getter（A2a）大概率能消掉本次 fault，但会留下 16 MiB
+    VRAM 和所有 GEM 走 VRAM 的隐患；四处一起改才完整恢复 6.6 语义。
+
+  方案 A-3（不推荐）：
+    - 字面恢复 iommu_present：6.18 无此符号，且 bus_type 不再有 iommu_ops。
+    - 强行把 VRAM one-to-one map 进 SMMU：可以消除 fault，但保留
+      no-IOMMU 误判、VRAM 占用、import 走默认设备等问题，不是根因修复。
+
+  验收（离线）：
+    - 新 msm_drm.ko 构建通过；
+    - 下一版 boot 日志不再出现 “using 0x1000000 VRAM carveout”，
+      不再出现 “VRAM: e9100000->ea100000”；
+    - msm_gem_smmu_address_space_get 不再因 master iommu_group 为空返回 -ENODEV；
+    - 首帧无 0xe91x SMMU fault；LUTDMA/regdma 能拿到 KMS aspace 的 SMMU IOVA；
+    - 如果首帧仍失败，再打开 sde_dbg 的 register dump / 打印 dma_buf->iova。
+
+8.2 修复 B：让 display 模块启用 mem_buf 真实 API（解决 get vmid -22；v14 已实施，vendor config 方案失败）
+  根因（cquery 证据）：
+    - 显示模块 top-level ddk_module 在 display_driver_build.bzl:104-108
+      只传 kernel_build/deps，没有传 config；其 config 默认继承
+      kernel_build（//soc-repo:sun_perf_base_kernel -> alias ->
+      //soc-repo:msm_kernel_build -> 默认 //common:kernel_aarch64），
+      所以 autoconf 是 GKI 配置，不含 CONFIG_QCOM_MEM_BUF_DEV。
+    - vendor 模块在 modules_register.bzl:133-136 都显式传了
+      config = :{target}_config；display 模块没有。
+  原始推荐方案（vendor config；v14 尝试构建失败，未作为最终方案）：
+    - 在 display_driver_build.bzl 的 ddk_module() 增加：
+          config = "//soc-repo:{}_config".format(kernel_build),
+      对 sun_perf 即 //soc-repo:sun_perf_config；display 模块的 autoconf
+      将包含 CONFIG_QCOM_MEM_BUF_DEV=m。
+    - ddk_module 含 ddk_submodule deps 时允许 config（Kleaf
+      makefiles.bzl:152-189 / ddk_module.bzl:622-626）。
+    - 现有 targets/sun.bzl 的 config_options/local_defines 先保留作为显示
+      bring-up 选项；换成 vendor config 后检查重复/冲突（vendor
+      sun_perf_config 可能已包含一部分），构建验证后再决定是否精简。
+    - 若构建系统限制不能加 config，退而求其次在 config_options 增加
+      CONFIG_QCOM_MEM_BUF_DEV（-DNAME -> 1，IS_ENABLED 理论为真）；但这只是
+      局部宏，不是配置系统的一致修复，必须用构建产物验证。
+  v14 实际结果：先尝试 vendor config 路径，构建失败（额外 feature 触发
+  modpost 未解析 llcc_*、panel_event_notification_trigger 等符号；日志
+  out_phase2_boot/phase2c_v14_build_attempt1_vendor_config.log）；最终采用
+  上述 fallback：targets/sun.bzl 增加 CONFIG_QCOM_MEM_BUF_DEV local define，
+  并在 display_driver_build.bzl 的 msm_drm submodule deps 追加 mem_buf_dev。
+  验证（离线）：
+    - 重新 cquery/构建显示模块，确认生成的 autoconf 含
+      CONFIG_QCOM_MEM_BUF_DEV_MODULE 1 或 CONFIG_QCOM_MEM_BUF_DEV 1；
+    - nm -u msm_drm.ko | grep mem_buf_dma_buf_copy_vmperm 命中；
+    - msm_gem_prime_import 恢复完整 attach/map 路径（0x4ec 级别，含
+      dma_buf_attach/map_attachment 重定位）；
+    - modules.load 中 mem_buf_dev.ko(88) 在 msm_drm.ko(115) 前，符号可解析；
+      新模块 depends 可能新增 mem_buf_dev/mem_buf，需补 modules.dep 依赖行，
+      并核对打包脚本对 187 模块/其他 186 模块不变的校验口径；
+    - 下一版 boot 不再出现 get vmid list failure -22；HWC 首帧导入成功。
+  注意：
+    - v13 的 -22 是 stub 常量，不是“非 mem_buf dma-buf”的证据；真实
+      mem_buf 的 -EINVAL 分支（to_mem_buf_vmperm ops->attach 不匹配）在 v13
+      中根本没有编译进去。
+    - 6.18 mem_buf/qcom_dma_heaps 的包装行为与 6.6 一致，问题不在
+      exporter/heap 类型。
+    - v14 已按 v13 normal 模式打包（未做 capture 变体）；完整验收/打包要求
+      仍待用户补发确认。
+
+8.3 可选诊断增强（未加入 v14）
+  把 msm_smmu_fault_handler() 的返回值从 -EINVAL 改为 -ENOSYS（或在
+  fault 日志前读取/打印 FSR/FAR），可以让 arm-smmu 打印 FSR/FAR/FSYNR/SID。
+  但它是诊断改动，不是根因修复；6.6 stock 也没这样做。
+  若用户要 v14 更强的证据链，可以单独加入并明确它只用于诊断。
+
+8.4 明确不做的项
+  - 不改 16f2000.anoc_1_qtb/QSMMUV500 的 TBU 问题；
+  - 不改 preserved 0 boot mappings / IORT RMR 相关代码（3.1 已确认正常）；
+  - 不回头改 drm_bridge refcount（此前已有独立审计）；
+  - 不改 GPU/GMU/msm_kgsl；
+  - 不回退 v13 的 fops 修复（v13 package log:
+    MSM_DRM_FOP_UNSIGNED_OFFSET=PASS, new_bit5=1）；
+  - 不覆盖任何历史镜像（v13 及更早、vendor_dlkm_618_v7.img）；v14 作为新镜像新增。
+
+
+8.5 v14 实际实施与离线验证结果（2026-12-16）
+  8.5.1 实际源码修改（叠加在 v13 fops 修复之上）
+    - msm/msm_drv.h：struct msm_drm_private 增加 bool has_smmu;（偏移 0x10）。
+    - msm/msm_smmu.c：msm_smmu_bind() 在 client->host_dev = master 后，若
+      ddev && ddev->dev_private，则设置
+        ((struct msm_drm_private *)ddev->dev_private)->has_smmu = true;
+      并补充 #include <drm/drm_device.h>。
+    - msm/msm_drv.c：msm_init_vram() 的 !device_iommu_mapped(dev->dev)
+      改为 !priv->has_smmu；msm_gem_smmu_address_space_get() 删除早期
+      if (!device_iommu_mapped(dev->dev)) return -ENODEV;，保留
+      dev/dev_private/kms/funcs 检查，funcs->get_address_space 为空时
+      才返回 -ENODEV（A2a）。
+    - msm/msm_gem.c：msm_gem_new() 的 !device_iommu_mapped(dev->dev)
+      改为 !priv->has_smmu。
+    - msm/msm_gem_prime.c：msm_gem_prime_import() 的同条件判断改为
+      !priv->has_smmu。
+    - display_driver_build.bzl：在 ddk_submodule 循环中仅对 msm_drm
+      子模块追加
+        //soc-repo:{kernel_build}/drivers/soc/qcom/mem_buf/mem_buf_dev
+      到 deps；顶层 ddk_module deps 保持 all_module_rules。
+    - targets/sun.bzl：config_options 增加 CONFIG_QCOM_MEM_BUF_DEV，
+      通过 local_defines 让 mem-buf.h 走真实 API。
+    - 未采用 vendor config = //soc-repo:sun_perf_config 作为最终方案。
+    - 未回退 v13 的 .fop_flags = FOP_UNSIGNED_OFFSET；不改 GPU/GMU，
+      不改 bridge refcount，不动 TBU/IORT RMR，不修改 modules_register.bzl
+      （无残留 diff）。
+
+  8.5.2 构建与静态验证
+    - 构建：与 v13 相同命令，--lto=none --jobs=2；最终日志
+      out_phase2_boot/phase2c_v14_build.log，BUILD_RC=0。
+    - 尝试 1（vendor config 路径）失败，日志
+      out_phase2_boot/phase2c_v14_build_attempt1_vendor_config.log；
+      额外 feature 触发 llcc_*/panel_event_notification_trigger 等未解析
+      符号，最终改用 8.5.1 的 local define + submodule dep。
+    - v14 msm_drm.ko：4,172,624 bytes；
+      sha256 048f7c02a3e78d6d1c21600484b27dfe2adc40941d2d5d239c26c494bfc365d1；
+      Build ID 3aba45628ec576c81e75a730fddb0e8452d33897。
+    - .modinfo depends=qcom-scm,pinctrl-msm,clk-qcom,crm-v2,mem_buf_dev,
+      qcom_iommu_util,pm8941-pwrkey（v13 无 mem_buf_dev）。
+    - nm -u 相对 v13 仅新增 mem_buf_dma_buf_copy_vmperm；
+      mem_buf_dev.ko 导出 T mem_buf_dma_buf_copy_vmperm。
+    - 反汇编确认：msm_gem_smmu_address_space_get 不再有早期 iommu_group
+      判断；msm_gem_new 读取 [priv+0x10]（has_smmu）；msm_smmu_bind 写入 1；
+      msm_gem_prime_import 大小 0x4fc（v13 为 0x174），包含真实
+      mem_buf/attach/map 路径；反汇编存档
+      out_phase2_boot/phase2c_v14/evidence/v14_smmu_disasm.txt。
+    - fops：v14 偏移 0x59328，flags 0x20（bit5=1）；v13 偏移 0x59290，
+      flags 0x20；MSM_DRM_FOP_UNSIGNED_OFFSET=PASS（v13 修复保留）。
+
+  8.5.3 打包（按 v13 normal 模式；未做 capture 变体）
+    - 以 v13 normal 的 187 模块 ramdisk 为底；
+      changed_files=2：lib/modules/msm_drm.ko 和 lib/modules/modules.dep。
+    - modules.load、modules.load.recovery、modules.alias、modules.softdep
+      与 v13 逐字节一致；modules.load 顺序 mem_buf_dev(88) < msm_drm(115)。
+    - modules.dep 仅一行变化：msm_drm.ko 依赖行加入
+      /lib/modules/mem_buf_dev.ko（按字母序在 crm-v2 之后）；
+      modules_dep_lines=187；其余 186 个模块不变。
+    - DTB 与 stock 一致；bootconfig 与 v13 一致（7 行，末行
+      androidboot.selinux=permissive）；fstab 与 v13 一致；
+      k90_kmsg_ro/k90_boot_dumper 均不存在；RAMDISK_HASH_VERIFY=PASS。
+    - 纯 vendor_boot：out_phase2_boot/phase2c_v14/vendor_boot_618_phase2c_v14.img
+      sha256 b1664fe8360e724ff487de05df4f2d8c23b4d9a7a6b7b57bb5a92c4bdd468aab
+      11,390,976 bytes。
+    - 最终 96 MiB AVB：out_phase2_boot/vendor_boot_618_phase2c_v14_avb.img
+      sha256 2ec5fa369ae682c09b11e7beb343218e72ba81eea98b5cd590c3061530f5b279
+      100,663,296 bytes；Algorithm NONE；partition vendor_boot；
+      fingerprint 与 v13 相同；verify_image PASS。
+    - v13 final（c53d72f7…）和 v13 pure（21506c52…）未变；
+      v14 打包前 33 个历史镜像（含 v13 final/v13 pure/vendor_dlkm）
+      sha256 全部校验 OK；
+    - patch：phase2c_v14_fix.patch（以 pre-v13 工作基线累计；基线已含更早
+      v3/v5 display 改动；包含 v13 fops，sha256
+      d90c1e0c47b3af0bc2731b2f89f03d11ce67bd783bc2ecd81771846647129ce2）
+      和 phase2c_v14_delta_from_v13.patch（仅 v13→v14 增量，不包含 fops，
+      sha256 291c776983e956d4cf280351d9975e2e49fc164fb534f47e4322f2eab63818a2）；
+      两者均通过 patch -p1 实际应用并逐文件比对当前源码；
+      记录见 out_phase2_boot/phase2c_v14/evidence/v14_patch_apply.txt。
+
+  8.5.4 离线验证
+    - standalone closure 187：UNRESOLVED=0、CRC_MISMATCH=0、BAD_VERMAGIC=0、
+      UNDEF_NO_VERSION=0、DUPLICATE_EXPORTS=0；final_modules 与 v14
+      payload 完全一致，msm_drm.ko=048f7c02…；
+      STANDALONE_CLOSURE_V14=PASS。
+    - merged closure 190（187 vendor_boot + 3 vendor_dlkm）：同样全 0，
+      final_modules 与 v14 payload + vendor_dlkm 完全一致；
+      MERGED_CLOSURE_V14=PASS。
+    - QEMU 187 模块 smoke：VERDICT PASS，Modules PASS=187，FAIL=0，
+      Kernel findings=0；[SMOKE_MOD] PASS /modules/msm_drm.ko 和
+      /modules/mem_buf_dev.ko；QEMU_187_SMOKE=PASS。
+    - QEMU 定向 DRM fops 回归（187 normal + drm_fop_test.ko）：
+      QEMU_DRM_FOP_TEST=PASS；normal_module_pass=187、fail=0；
+      good open/VERSION/GET_UNIQUE PASS；bad fops open EINVAL；
+      expected_warn_count=1；QEMU_DRM_FOP_REGRESSION=PASS。
+    - vendor_dlkm_618_v7.img 未变、内容/3 模块校验通过；
+      GKI Image、boot_618_avb.img 未变；v14 最终验证重新执行了内核
+      drm_open_helper 的 FOP_UNSIGNED_OFFSET 静态检查并 PASS（内核未变）。
+
+  8.5.5 限制与未完成
+    - 全程离线，未连接设备、未刷机；QEMU 没有该 display SMMU 硬件，
+      因此 v14 的真机首帧 SMMU 路径/显示管线/“无 get vmid -22”
+      仍需用户刷入后验证；离线验证覆盖的是构建、closure、模块加载、
+      DRM fops 和依赖一致性，不等同于真机首帧验证。
+    - 用户 v14 完整验收/打包要求仍未补发；本轮按 v13 normal 模式
+      打包，未做 capture/其他变体；modules.dep 主动改为一行（见上），
+      若要求“只替换 msm_drm.ko”需确认后回退重打包。
+    - 可选 FSR/FAR 诊断、sde_dbg register dump 解析未加入。
+    - 最终验证汇总见 final_verification_phase2c_v14.txt
+      （sha256 bbb5f36ebb377dcf090644a73677a1acca72d6765c334532996e3b09c53c7b89；
+      脚本 out_phase2_boot/scripts/final_verification_phase2c_v14.sh，
+      sha256 fe87803b5fc1d5c71c356aacaf062718eb944d296022b8168cf7bf0ad9823f0e）；
+      打包日志见 out_phase2_boot/phase2c_v14_package.log。
+
+
+======================================================================
+9. 待用户补发 / 未决项
+======================================================================
+
+1) 用户上一条消息在步骤 3 第 3 问处截断；v14 的完整验收标准、镜像打包
+   要求、是否要求固定 hash/模块数量、是否需要 capture/其他变体、以及
+   是否要求同时保留/增强 FSR/FAR 诊断，至今未收到。请补发。
+   本轮在缺少要求的情况下按 v13 normal 模式完成了 v14 normal 镜像，
+   未做 capture 变体；如验收/打包口径不同，请告知。
+2) v14 实际采用的修复 A：A-1（has_smmu flag）+ A2a（删除 getter 早期
+   device_iommu_mapped 判断，get_address_space 为空才返回 -ENODEV）；
+   A-2b/2c/2d 未采用。若用户要求三份审计推荐的 per-site KMS aspace
+   检查或指定修复位置，需按该要求重新构建验证。
+3) v14 实际采用的修复 B：vendor config 路径已尝试但构建失败（modpost
+   未解析符号），最终用 targets/sun.bzl 的 CONFIG_QCOM_MEM_BUF_DEV
+   local define + msm_drm submodule 的 mem_buf_dev dep。该方案已在
+   v14 模块中生效（nm -u 有 mem_buf_dma_buf_copy_vmperm；closure 通过）。
+   如果用户坚持 vendor config 或要求精简 targets/sun.bzl，请确认。
+4) v14 在 ramdisk 中同步改了 modules.dep 一行（msm_drm.ko 依赖行
+   加入 mem_buf_dev.ko），故 changed_files=2（msm_drm.ko + modules.dep）；
+   modules.load/load.recovery/alias/softdep 未变，modules.load 顺序仍为
+   mem_buf_dev(88) 在 msm_drm(115) 之前。若要求“只替换 msm_drm.ko”
+   或模块数量/依赖行必须与 v13 完全一致，请确认；可回退该行并重打包。
+5) 设备首帧 SMMU fault/显示管线路径没有真机验证（约束：不连接设备、
+   不刷机）。离线验证覆盖：v14 模块构建、closure、QEMU 187 模块加载、
+   DRM fops 定向回归；QEMU 没有该 display SMMU 硬件，因此真机首帧
+   仍需用户刷入 v14 后验证。请勿把离线验证当成真机首帧验证。
+6) 可选诊断增强（msm_smmu_fault_handler 返回 -ENOSYS/打印 FSR/FAR）未加入
+   v14；sde_dbg register dump 仍未解析；如需要可另做诊断版本。
+
+======================================================================
+10. 关键文件与行号索引
+======================================================================
+
+现场/日志：
+  out_phase2_boot/phase2c_v13/rawdump_v13.bin
+  out_phase2_boot/phase2c_v13/rawdump_v13_strings.txt
+  out_phase2_boot/phase2c_v13/evidence/dmesg_v13_console_boot_to_panic.txt
+      line 98    splash_region reserved mem
+      line 2194  using 0x1000000 VRAM carveout
+      line 2214  VRAM: e9100000->ea100000
+      line 2215  mapped mdp address space
+      line 2406  cont_splash enabled
+      line 2180/2184 bound smmu_sde_unsec/sec_cb
+      line 2090  smmu_sde_unsec_cb Adding to iommu group 15
+      line 10706/10707 get vmid -2222（伪影，真实 -22）
+      line 10710~10720 early_trigger / HFC plane not set / dsi enable
+      line 10730~10747 SMMU faults
+      line 11220 panic
+  out_phase2_boot/phase2c_v13/evidence/dmesg_v13_ring_0_to_panic.txt
+      line 227/234 3da0000.kgsl-smmu preserved 0 boot mappings
+      line 239~246 apps-smmu SMMUv2 / 83 cbs / preserved 0
+      line 2260/2261 get vmid -22
+      line 2264~2279 SMMU faults
+      line 2291 framedone timeout
+      line 2295 Client:7 errinfo
+      line 2299 panic
+  out_phase2_boot/phase2c_v13/evidence/dmesg_v13_ring_panic_stack.txt
+      line 1 panic, line 2~? CPU/call trace, vpanic/sde_dbg_dump
+
+DTB（k90_annibale_dump/info/fdt.dts）：
+  line 726 附近 splash_region: 0xfc800000 0x2b00000
+  line 635 linux,cma 节点（size 0x2400000）
+  line 663 non_secure_display_region 节点
+  line 17792 qcom,dma-heaps；17796 qcom,display
+  line 24385 附近 apps-smmu@15000000（qcom,handoff-smrs）
+  line 26515~26520 只有 PCIe 的 iommu-map（不是 display）
+  line 34402 qcom,mdss_mdp@ae00000（无 iommus/iommu-map/memory-region）
+  line 34426 qcom,sde-reg-dma-xin-id = <0x07>（LUTDMA xin-id 7）
+  line 34527 SSPP xin id 列表、34558 WB xin id 列表（都不含 7）
+  line 41407 附近 smmu_sde_iommu_region_partition（earlymap 地址表）
+  line 41412 附近 qcom,smmu_sde_unsec_cb
+      qcom,iommu-earlymap / qcom,iommu-faults="non-fatal" /
+      memory-region=<0x75a> / iommus=<0x7c 0x800 0x02>
+
+6.6 stock 源码/模块：
+  /home/kokomi/kernel_work/display-annibale/msm/msm_drv.c:633
+  /home/kokomi/kernel_work/display-annibale/msm/msm_gem.c:1072
+  /home/kokomi/kernel_work/display-annibale/msm/msm_gem_prime.c:228
+  /home/kokomi/kernel_work/display-annibale/msm/msm_drv.c:2255
+  k90_annibale_dump/modules/vendor_boot/lib/modules/msm_drm.ko
+      sha256 f497b25341f13ada47c905e956ea2eaf53aa8e6672b5809e75b343cf642802bd
+      U mem_buf_dma_buf_copy_vmperm
+      msm_gem_new 0x189170，iommu_present call 0x1891a4
+      msm_drm_bind 0x186a6c，iommu_present call 0x186c64
+      msm_gem_smmu_address_space_get 0x184e70，call 0x184e90
+      msm_gem_prime_import 0x189bd8，call 0x189e10
+      mem_buf call 0x189c98；attach 0x189e74/0x189ee0；map 0x189f44
+      msm_gem_prime_import 大小 0x4ec
+      msm_smmu_fault_handler 返回 -22
+
+6.18 v13 源码/模块：
+  /home/kokomi/kernel_work/android17-6.18/vendor/qcom/opensource/display-drivers/msm/
+      msm_drv.c:633, msm_drv.c:2266
+      msm_gem.c:1071, msm_gem.c:1118
+      msm_gem_prime.c:119-161, 163-... (失败路径 208-210/310-313)
+      msm_smmu.c:464-488, msm_smmu.c:497
+      msm_drv.h:1206（struct msm_drm_private）
+      targets/sun.bzl:18-31（config_options）
+      display_driver_build.bzl:77-107（ddk_submodule/local_defines）
+      display_driver_build.bzl:104-108（ddk_module 未传 config）
+      modules_register.bzl:133-136（vendor 模块传 config）
+  /home/kokomi/kernel_work/android17-6.18/soc-repo/include/linux/mem-buf.h:100
+  /home/kokomi/kernel_work/android17-6.18/soc-repo/configs/sun_perf.bzl:185
+  /home/kokomi/kernel_work/android17-6.18/soc-repo/configs/sun_perf.bzl 对应
+      sun_perf_config（.config 9365-9370 有 CONFIG_QCOM_MEM_BUF_DEV=m）
+  cquery:
+      //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers_config
+      无 parent；sun_perf_base_kernel -> //soc-repo:msm_kernel_build ->
+      //common:kernel_aarch64
+  v13 其余源码（路径前缀 vendor/qcom/opensource/display-drivers/msm/）:
+      msm_gem.c:461-507（reattach）
+      msm_gem_vma.c:290-298（无 aspace map 返回 -EINVAL）
+      sde_hw_reg_dma_v1.c:741-750, 1247-1304（LUTDMA）
+      sde_hw_reg_dma_v1_color_proc.c:7048-7055（HFC plane not set）
+      dsi_display.c:653-675、dsi_ctrl.c:2078-2102（DSI cmd buffer）
+      sde_hw_catalog.h:1881（VBIF xin client-id for LUTDMA）
+      sde_encoder_phys_cmd.c:951-955、sde_encoder_phys.h:27（250ms）
+      sde_dbg.c:1416-1417（panic(name)）
+  /home/kokomi/kernel_work/android17-6.18/soc-repo/drivers/iommu/arm/arm-smmu/
+      arm-smmu.c:842-867（fault flags）、998-1018（-ENOSYS/TERMINATE）、
+      3478-3525/3662（preserved 0 来自 IORT RMR）、2842-2875（S1 enable）、
+      3035-3138（handoff-smrs）
+  /home/kokomi/kernel_work/android17-6.18/common/include/linux/device.h:793
+      （device_iommu_mapped 只检查 dev->iommu_group）；6.18 无 iommu_present
+  v13 msm_drm.ko（镜像内）:
+      sha256 c22abaf8bafdd8a7e6e5425426321e9f6915e48c33e6432861c6a09192b9e0ce
+      msm_gem_new 0x12c194，读 dev->iommu_group 0x12c1cc
+      msm_gem_smmu_address_space_get 0x127e54 起，0x127e64 检查 iommu_group
+      后返回 -ENODEV
+      msm_gem_prime_import 0x12ccf4，大小 0x174，无 dma_buf_attach/
+      map_attachment 重定位
+      无 mem_buf_dma_buf_copy_vmperm 未解析符号
+
+v13 镜像基线：
+  out_phase2_boot/vendor_boot_618_phase2c_v13_avb.img
+      sha256 c53d72f72cd94883c97e3826eb191639c1523132ccc11e14e136e9384be9ac81
+      96 MiB，AVB verify PASS，187 modules
+      fops 修复已验证（msm_drm fops 偏移 0x59290, bit5=1）
+  out_phase2_boot/phase2c_v13_package.log
+      RAMDISK_HASH_VERIFY=PASS, MODULE_DELTA=PASS,
+      MSM_DRM_FOP_UNSIGNED_OFFSET=PASS
+
+v14 修复/验证（2026-12-16）：
+  out_phase2_boot/vendor_boot_618_phase2c_v14_avb.img
+      sha256 2ec5fa369ae682c09b11e7beb343218e72ba81eea98b5cd590c3061530f5b279
+      100,663,296 bytes；AVB Algorithm NONE；verify PASS
+  out_phase2_boot/phase2c_v14/vendor_boot_618_phase2c_v14.img
+      sha256 b1664fe8360e724ff487de05df4f2d8c23b4d9a7a6b7b57bb5a92c4bdd468aab
+      11,390,976 bytes
+  out_phase2_boot/phase2c_v14/work/ramdisk/lib/modules/msm_drm.ko
+      sha256 048f7c02a3e78d6d1c21600484b27dfe2adc40941d2d5d239c26c494bfc365d1
+      4,172,624 bytes；Build ID 3aba45628ec576c81e75a730fddb0e8452d33897
+      fops 0x59328 flags 0x20；U mem_buf_dma_buf_copy_vmperm
+  out_phase2_boot/phase2c_v14/work/ramdisk/lib/modules/modules.dep
+      msm_drm.ko 依赖行加入 /lib/modules/mem_buf_dev.ko（仅此一行变化）
+  out_phase2_boot/phase2c_v14_package.log
+      changed_files=2；MODULE_DELTA=PASS；RAMDISK_HASH_VERIFY=PASS；
+      MSM_DRM_FOP_UNSIGNED_OFFSET=PASS；PHASE2C_V14_PACKAGE=PASS
+  out_phase2_boot/phase2c_v14/evidence/
+      prior_images.sha256（33 项）、image_v14.txt、avb.info.final.txt、
+      avb.verify.final.txt、module_hash_verify.txt、fops_check.txt、
+      undefined_symbol_diff.txt、phase2c_validation.txt、
+      pre_v14/（v14 前源码快照）、msm_drv.c.pre_v13.orig、
+      msm_drv.c.v14.patched、
+      standalone_closure_v14/、merged_closure_v14/、
+      qemu_phase2c_v14_187.log、qemu_drm_fop/、
+      qemu_phase2c_v14_187.run.txt、qemu_drm_fop_v14.run.txt、
+      v14_patch_apply.txt、v14_smmu_disasm.txt、
+      final_verification_phase2c_v14.txt（与根目录同 hash）、final_verify/
+  phase2c_v14_fix.patch（以 pre-v13 工作基线累计；基线含更早 v3/v5
+      display 改动；含 v13 fops）
+      sha256 d90c1e0c47b3af0bc2731b2f89f03d11ce67bd783bc2ecd81771846647129ce2
+  phase2c_v14_delta_from_v13.patch（增量；不含 fops）
+      sha256 291c776983e956d4cf280351d9975e2e49fc164fb534f47e4322f2eab63818a2
+  out_phase2_boot/scripts/package_phase2c_v14.sh
+  out_phase2_boot/scripts/final_verification_phase2c_v14.sh
+      sha256 fe87803b5fc1d5c71c356aacaf062718eb944d296022b8168cf7bf0ad9823f0e
+  final_verification_phase2c_v14.txt
+      sha256 bbb5f36ebb377dcf090644a73677a1acca72d6765c334532996e3b09c53c7b89
+  构建日志：out_phase2_boot/phase2c_v14_build.log
+      失败尝试：out_phase2_boot/phase2c_v14_build_attempt1_vendor_config.log
+
+======================================================================
+结束
+======================================================================

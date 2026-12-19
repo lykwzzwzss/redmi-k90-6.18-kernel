@@ -1,0 +1,3027 @@
+diff -ruN a/mitee/include_compat/linux/gunyah/gh_common.h b/mitee/include_compat/linux/gunyah/gh_common.h
+--- a/mitee/include_compat/linux/gunyah/gh_common.h	2026-12-17 14:26:37.794155673 +0800
++++ b/mitee/include_compat/linux/gunyah/gh_common.h	1970-01-01 08:00:00.000000000 +0800
+@@ -1,47 +0,0 @@
+-/* SPDX-License-Identifier: GPL-2.0-only */
+-/*
+- * Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
+- * Copyright (c) 2023, 2025 Qualcomm Innovation Center, Inc. All rights reserved.
+- *
+- */
+-
+-#ifndef __GH_COMMON_H
+-#define __GH_COMMON_H
+-
+-#include <linux/types.h>
+-
+-/* Common Gunyah types */
+-typedef u16 gh_vmid_t;
+-typedef u32 gh_rm_msgid_t;
+-typedef u32 gh_virq_handle_t;
+-typedef u32 gh_label_t;
+-typedef u32 gh_memparcel_handle_t;
+-typedef u64 gh_capid_t;
+-typedef u64 gh_dbl_flags_t;
+-typedef u32 gh_heap_handle_t;
+-
+-struct gh_vminfo {
+-	u8 *guid;
+-	char *uri;
+-	char *name;
+-	char *sign_auth;
+-};
+-
+-/* Common Gunyah macros */
+-#define GH_CAPID_INVAL	U64_MAX
+-#define GH_VMID_INVAL	U16_MAX
+-
+-enum gh_vm_names {
+-	/*
+-	 * GH_SELF_VM is an alias for VMID 0. Useful for RM APIs which allow
+-	 * operations on current VM such as console
+-	 */
+-	GH_SELF_VM,
+-	GH_PRIMARY_VM,
+-	GH_TRUSTED_VM,
+-	GH_CPUSYS_VM,
+-	GH_OEM_VM,
+-	GH_VM_MAX
+-};
+-
+-#endif
+diff -ruN a/mitee/include_compat/linux/gunyah/gh_msgq.h b/mitee/include_compat/linux/gunyah/gh_msgq.h
+--- a/mitee/include_compat/linux/gunyah/gh_msgq.h	2026-12-17 14:26:37.794241522 +0800
++++ b/mitee/include_compat/linux/gunyah/gh_msgq.h	1970-01-01 08:00:00.000000000 +0800
+@@ -1,114 +0,0 @@
+-/* SPDX-License-Identifier: GPL-2.0-only */
+-/*
+- * Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+- *
+- */
+-
+-#ifndef __GH_MSGQ_H
+-#define __GH_MSGQ_H
+-
+-#include <linux/types.h>
+-#include <linux/platform_device.h>
+-
+-#include "gh_common.h"
+-
+-#ifdef CONFIG_QTVM_WITH_AVF
+-#define GUNYAH_QCOM_MIN_MSGQ		0x101
+-#else
+-#define GUNYAH_QCOM_MIN_MSGQ		0x1
+-#endif
+-
+-enum gh_msgq_label {
+-	GH_MSGQ_LABEL_RM,
+-	GH_MSGQ_LABEL_MEMBUF = GUNYAH_QCOM_MIN_MSGQ,
+-	GH_MSGQ_LABEL_DISPLAY,
+-	GH_MSGQ_LABEL_VSOCK,
+-	GH_MSGQ_LABEL_TEST_TUIVM,
+-	GH_MSGQ_LABEL_TEST_OEMVM,
+-	GH_MSGQ_LABEL_MMRM,
+-	GH_MSGQ_LABEL_EVA,
+-	GH_MSGQ_VCPU_SCHED_TEST,
+-	GH_MSGQ_VCPU_SCHED_TEST_OEMVM,
+-	GH_MSGQ_LABEL_SMMU_PROXY,
+-	GH_MSGQ_LABEL_RESOURCE_REQUEST,
+-	GH_MSGQ_LABEL_MEMBUF_OEMVM,
+-	GH_MSGQ_LABEL_DMABUF_TEST_TUIVM,
+-	GH_MSGQ_LABEL_DMABUF_TEST_OEMVM,
+-	GH_MSGQ_LABEL_MAX
+-};
+-
+-#define GH_MSGQ_MAX_MSG_SIZE_BYTES 240
+-
+-#define GH_MSGQ_DIRECTION_TX	0
+-#define GH_MSGQ_DIRECTION_RX	1
+-
+-/* Possible flags to pass for Tx or Rx */
+-#define GH_MSGQ_TX_PUSH		BIT(0)
+-#define GH_MSGQ_NONBLOCK	BIT(32)
+-
+-#if IS_ENABLED(CONFIG_GH_MSGQ)
+-void *gh_msgq_register(int label);
+-int gh_msgq_unregister(void *msgq_client_desc);
+-int gh_msgq_send(void *msgq_client_desc,
+-			void *buff, size_t size, unsigned long flags);
+-int gh_msgq_recv(void *msgq_client_desc,
+-			void *buff, size_t buff_size,
+-			size_t *recv_size, unsigned long flags);
+-int gh_msgq_recv_killable(void *msgq_client_desc,
+-			void *buff, size_t buff_size,
+-			size_t *recv_size, unsigned long flags);
+-
+-int gh_msgq_populate_cap_info(int label, u64 cap_id,
+-				int direction, int irq);
+-int gh_msgq_probe(struct platform_device *pdev, int label);
+-int gh_msgq_reset_cap_info(enum gh_msgq_label label, int direction, int *irq);
+-#else
+-static inline void *gh_msgq_register(int label)
+-{
+-	return ERR_PTR(-ENODEV);
+-}
+-
+-static inline int gh_msgq_unregister(void *msgq_client_desc)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_msgq_send(void *msgq_client_desc,
+-			void *buff, size_t size, unsigned long flags)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_msgq_recv(void *msgq_client_desc,
+-			void *buff, size_t buff_size,
+-			size_t *recv_size, unsigned long flags)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_msgq_recv_killable(void *msgq_client_desc,
+-			void *buff, size_t buff_size,
+-			size_t *recv_size, unsigned long flags)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_msgq_populate_cap_info(int label, u64 cap_id,
+-					    int direction, int irq)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline
+-int gh_msgq_reset_cap_info(enum gh_msgq_label label, int direction, int *irq)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_msgq_probe(struct platform_device *pdev, int label)
+-{
+-	return -ENODEV;
+-}
+-#endif
+-#endif
+diff -ruN a/mitee/include_compat/linux/gunyah/gh_rm_drv.h b/mitee/include_compat/linux/gunyah/gh_rm_drv.h
+--- a/mitee/include_compat/linux/gunyah/gh_rm_drv.h	2026-12-17 14:26:37.795015909 +0800
++++ b/mitee/include_compat/linux/gunyah/gh_rm_drv.h	1970-01-01 08:00:00.000000000 +0800
+@@ -1,832 +0,0 @@
+-/* SPDX-License-Identifier: GPL-2.0-only */
+-/*
+- * Copyright (c) 2020-2021, The Linux Foundation. All rights reserved.
+- * Copyright (c) 2022-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+- *
+- */
+-
+-#ifndef __GH_RM_DRV_H
+-#define __GH_RM_DRV_H
+-
+-#include <linux/types.h>
+-#include <linux/notifier.h>
+-#include <linux/fwnode.h>
+-#include <linux/gunyah.h>
+-#include <linux/range.h>
+-#include <linux/firmware/qcom/qcom_scm.h>
+-
+-#include "gh_common.h"
+-
+-/*
+- * IDs for QTVMs vs non-QTVMs
+- */
+-#define QCOM_SCM_RM_MANAGED_VMID 0x3A
+-#define QCOM_SCM_MAX_MANAGED_VMID 0x3F
+-
+-/* Notification type Message IDs */
+-/* Memory APIs */
+-#define GH_RM_NOTIF_MEM_SHARED		0x51100011
+-#define GH_RM_NOTIF_MEM_RELEASED	0x51100012
+-#define GH_RM_NOTIF_MEM_ACCEPTED	0x51100013
+-
+-#define GH_RM_MEM_TYPE_NORMAL	0
+-#define GH_RM_MEM_TYPE_IO	1
+-
+-#define GH_RM_TRANS_TYPE_DONATE	0
+-#define GH_RM_TRANS_TYPE_LEND	1
+-#define GH_RM_TRANS_TYPE_SHARE	2
+-
+-#define GH_RM_ACL_X		BIT(0)
+-#define GH_RM_ACL_W		BIT(1)
+-#define GH_RM_ACL_R		BIT(2)
+-
+-#define GH_RM_MEM_RELEASE_CLEAR BIT(0)
+-#define GH_RM_MEM_RECLAIM_CLEAR BIT(0)
+-
+-#define GH_RM_MEM_ACCEPT_VALIDATE_SANITIZED	BIT(0)
+-#define GH_RM_MEM_ACCEPT_VALIDATE_ACL_ATTRS	BIT(1)
+-#define GH_RM_MEM_ACCEPT_VALIDATE_LABEL		BIT(2)
+-#define GH_RM_MEM_ACCEPT_MAP_IPA_CONTIGUOUS	BIT(4)
+-#define GH_RM_MEM_ACCEPT_SANITIZE_ON_RELEASE	BIT(5)
+-#define GH_RM_MEM_ACCEPT_DONE			BIT(7)
+-/* linux driver flag - not passed to gunyah */
+-#define GH_RM_MEM_ACCEPT_NO_SANITIZE_ON_RELEASE	BIT(31)
+-
+-#define GH_RM_MEM_SHARE_SANITIZE		BIT(0)
+-#define GH_RM_MEM_SHARE_APPEND			BIT(1)
+-#define GH_RM_MEM_LEND_SANITIZE			BIT(0)
+-#define GH_RM_MEM_LEND_APPEND			BIT(1)
+-#define GH_RM_MEM_DONATE_SANITIZE		BIT(0)
+-#define GH_RM_MEM_DONATE_APPEND			BIT(1)
+-
+-#define GH_RM_MEM_APPEND_END			BIT(0)
+-
+-#define GH_RM_MEM_NOTIFY_RECIPIENT_SHARED	BIT(0)
+-#define GH_RM_MEM_NOTIFY_RECIPIENT	GH_RM_MEM_NOTIFY_RECIPIENT_SHARED
+-#define GH_RM_MEM_NOTIFY_OWNER_RELEASED		BIT(1)
+-#define GH_RM_MEM_NOTIFY_OWNER		GH_RM_MEM_NOTIFY_OWNER_RELEASED
+-#define GH_RM_MEM_NOTIFY_OWNER_ACCEPTED		BIT(2)
+-
+-/* Support may vary across hardware platforms */
+-#define GH_RM_IPA_RESERVE_ECC			BIT(0)
+-#define GH_RM_IPA_RESERVE_MEMTAG		BIT(1)
+-#define GH_RM_IPA_RESERVE_NORMAL		BIT(2)
+-#define GH_RM_IPA_RESERVE_IO			BIT(3)
+-/* BIT(4) and BIT(5) reserved */
+-/* The calling VM's default memory type */
+-#define GH_RM_IPA_RESERVE_DEFAULT		BIT(6)
+-#define GH_RM_IPA_RESERVE_VALID_FLAGS		(GENMASK(3, 0) | BIT(6))
+-
+-#define GH_RM_IPA_RESERVE_PLATFORM_ENCRYPTED		BIT(0)
+-#define GH_RM_IPA_RESERVE_PLATFORM_AUTHENTICATED	BIT(1)
+-#define GH_RM_IPA_RESERVE_PLATFORM_ANTI_ROLLBACK	BIT(2)
+-#define GH_RM_IPA_RESERVE_PLATFORM_VALID_FLAGS		GENMASK(2, 0)
+-
+-#define MAX_EXIT_REASON_SIZE			4
+-
+-/* Types of Hyp heap - Root and RM Heap */
+-enum gh_hyp_heap_label {
+-	GH_HYP_HEAP_ROOT = 0,
+-	GH_HYP_HEAP_RM,
+-	GH_HYP_HEAP_OBJ_MAX
+-};
+-
+-struct gh_rm_notif_mem_shared_payload {
+-	u32 mem_handle;
+-	u8 mem_type;
+-	u8 trans_type;
+-	u8 flags;
+-	u8 reserved1;
+-	u16 owner_vmid;
+-	u16 reserved2;
+-	u32 label;
+-	gh_label_t mem_info_tag;
+-	/* TODO: How to arrange multiple variable length struct arrays? */
+-} __packed;
+-
+-/* Compared with gh_sgl_desc, ipa_base field is not present */
+-struct gh_rm_notif_mem_shared_sgl_desc {
+-	u16 n_sgl_entries;
+-	u16 reserved;
+-	u64 size[];
+-} __packed;
+-
+-struct gh_rm_notif_mem_released_payload {
+-	u32 mem_handle;
+-	u16 participant_vmid;
+-	u16 reserved;
+-	gh_label_t mem_info_tag;
+-} __packed;
+-
+-struct gh_rm_notif_mem_accepted_payload {
+-	u32 mem_handle;
+-	u16 participant_vmid;
+-	u16 reserved;
+-	gh_label_t mem_info_tag;
+-} __packed;
+-
+-struct gh_acl_entry {
+-	u16 vmid;
+-	u8 perms;
+-	u8 reserved;
+-} __packed;
+-
+-struct gh_sgl_entry {
+-	u64 ipa_base;
+-	u64 size;
+-} __packed;
+-
+-struct gh_mem_attr_entry {
+-	u16 attr;
+-	u16 vmid;
+-} __packed;
+-
+-struct gh_acl_desc {
+-	u32 n_acl_entries;
+-	struct gh_acl_entry acl_entries[];
+-} __packed;
+-
+-struct gh_sgl_desc {
+-	u32 n_sgl_entries;
+-	u16 reserved;
+-	struct gh_sgl_entry sgl_entries[];
+-};
+-
+-struct gh_mem_attr_desc {
+-	u16 n_mem_attr_entries;
+-	u16 reserved;
+-	struct gh_mem_attr_entry attr_entries[];
+-} __packed;
+-
+-struct gh_notify_vmid_entry {
+-	u16 vmid;
+-	u16 reserved;
+-} __packed;
+-
+-struct gh_notify_vmid_desc {
+-	u16 n_vmid_entries;
+-	u16 reserved;
+-	struct gh_notify_vmid_entry vmid_entries[];
+-} __packed;
+-
+-/* VM APIs */
+-#define GH_RM_NOTIF_VM_EXITED		0x56100001
+-#define GH_RM_NOTIF_VM_SHUTDOWN		0x56100002
+-#define GH_RM_NOTIF_VM_STATUS		0x56100008
+-#define GH_RM_NOTIF_VM_IRQ_LENT		0x56100011
+-#define GH_RM_NOTIF_VM_IRQ_RELEASED	0x56100012
+-#define GH_RM_NOTIF_VM_IRQ_ACCEPTED	0x56100013
+-
+-/* AUTH mechanisms */
+-#define GH_VM_UNAUTH			0
+-#define GH_VM_AUTH_PIL_ELF		1
+-#define GH_VM_AUTH_ANDROID_PVM		2
+-
+-/* AUTH_PARAM_TYPE mechanisms */
+-#define GH_VM_AUTH_PARAM_PAS_ID		0 /* Used to pass peripheral auth id */
+-
+-#define GH_RM_VM_STATUS_NO_STATE	0
+-#define GH_RM_VM_STATUS_INIT		1
+-#define GH_RM_VM_STATUS_READY		2
+-#define GH_RM_VM_STATUS_RUNNING		3
+-#define GH_RM_VM_STATUS_PAUSED		4
+-#define GH_RM_VM_STATUS_LOAD		5
+-#define GH_RM_VM_STATUS_AUTH		6
+-/* 7 is reserved */
+-#define GH_RM_VM_STATUS_INIT_FAILED	8
+-#define GH_RM_VM_STATUS_EXITED		9
+-#define GH_RM_VM_STATUS_RESETTING	10
+-#define GH_RM_VM_STATUS_RESET		11
+-#define GH_RM_VM_STATUS_RESET_FAILED	12
+-
+-#define GH_RM_OS_STATUS_NONE		0
+-#define GH_RM_OS_STATUS_EARLY_BOOT	1
+-#define GH_RM_OS_STATUS_BOOT		2
+-#define GH_RM_OS_STATUS_INIT		3
+-#define GH_RM_OS_STATUS_RUN		4
+-
+-#define GH_RM_APP_STATUS_TUI_SERVICE_BOOT	1
+-
+-#define GH_RM_VM_STOP_FLAG_FORCE_STOP				0x01
+-
+-#define GH_RM_VM_EXIT_TYPE_VM_EXIT				0
+-#define GH_RM_VM_EXIT_TYPE_SYSTEM_OFF		1
+-#define GH_RM_VM_EXIT_TYPE_SYSTEM_RESET		2
+-#define GH_RM_VM_EXIT_TYPE_SYSTEM_RESET2	3
+-#define GH_RM_VM_EXIT_TYPE_WDT_BITE				4
+-#define GH_RM_VM_EXIT_TYPE_HYP_ERROR			5
+-#define GH_RM_VM_EXIT_TYPE_ASYNC_EXT_ABORT		6
+-#define GH_RM_VM_EXIT_TYPE_VM_STOP_FORCED		7
+-
+-/* GH_RM_VM_EXIT_TYPE_VM_EXIT */
+-struct gh_vm_exit_reason_vm_exit {
+-	u16 exit_flags;
+-	/* GH_VM_EXIT_EXIT_FLAG_* are bit representations */
+-#define GH_VM_EXIT_EXIT_FLAG_TYPE	0x1
+-#define GH_VM_EXIT_POWEROFF	0 /* Value at bit:0 */
+-#define GH_VM_EXIT_RESTART	1 /* Value at bit:0 */
+-#define GH_VM_EXIT_EXIT_FLAG_SYSTEM	0x2
+-#define GH_VM_EXIT_EXIT_FLAG_WARM	0x4
+-#define GH_VM_EXIT_EXIT_FLAG_DUMP	0x8
+-
+-	u8 exit_code;
+-	/* Exit codes */
+-#define GH_VM_EXIT_CODE_NORMAL	0
+-#define GH_VM_EXIT_SOFTWARE_ERR	1
+-#define GH_VM_EXIT_BUS_ERR		2
+-#define GH_VM_EXIT_DEVICE_ERR	3
+-
+-	u8 reserved;
+-} __packed;
+-
+-/* Reasons for VM_STOP */
+-#define GH_VM_STOP_SHUTDOWN					0
+-#define GH_VM_STOP_RESTART					1
+-#define GH_VM_STOP_CRASH					2
+-#define GH_VM_STOP_FORCE_STOP					3
+-#define GH_VM_STOP_MAX						4
+-struct gh_rm_notif_vm_exited_payload {
+-	gh_vmid_t vmid;
+-	u16 exit_type;
+-	u32 exit_reason_size;
+-	u32 exit_reason[0];
+-} __packed;
+-
+-struct gh_rm_notif_vm_shutdown_payload {
+-	u32 stop_reason;
+-} __packed;
+-
+-struct gh_rm_notif_vm_status_payload {
+-	gh_vmid_t vmid;
+-	u16 reserved;
+-	u8 vm_status;
+-	u8 os_status;
+-	u16 app_status;
+-} __packed;
+-
+-struct gh_rm_notif_vm_irq_lent_payload {
+-	gh_vmid_t owner_vmid;
+-	u16 reserved;
+-	gh_virq_handle_t virq_handle;
+-	gh_label_t virq_label;
+-} __packed;
+-
+-struct gh_rm_notif_vm_irq_released_payload {
+-	gh_virq_handle_t virq_handle;
+-} __packed;
+-
+-struct gh_rm_notif_vm_irq_accepted_payload {
+-	gh_virq_handle_t virq_handle;
+-} __packed;
+-
+-struct gh_vm_auth_param_entry {
+-	u32 auth_param_type;
+-	u32 auth_param;
+-} __packed;
+-
+-/* Arch specific APIs */
+-#if IS_ENABLED(CONFIG_GH_ARM64_DRV)
+-/* IRQ APIs */
+-int gh_get_irq(u32 virq, u32 type, struct fwnode_handle *handle);
+-int gh_put_irq(int irq);
+-int gh_get_virq(int base_virq, int virq);
+-int gh_put_virq(int irq);
+-int gh_arch_validate_vm_exited_notif(size_t payload_size,
+-	struct gh_rm_notif_vm_exited_payload *payload);
+-#else
+-static inline int gh_get_irq(u32 virq, u32 type,
+-					struct fwnode_handle *handle)
+-{
+-	return -EINVAL;
+-}
+-static inline int gh_put_irq(int irq)
+-{
+-	return -EINVAL;
+-}
+-static inline int gh_get_virq(int base_virq, int virq)
+-{
+-	return -EINVAL;
+-}
+-static inline int gh_put_virq(int irq)
+-{
+-	return -EINVAL;
+-}
+-static inline int gh_arch_validate_vm_exited_notif(size_t payload_size,
+-	struct gh_rm_notif_vm_exited_payload *payload)
+-{
+-	return -EINVAL;
+-}
+-#endif
+-/* VM Services */
+-#define GH_RM_NOTIF_VM_CONSOLE_CHARS	0X56100080
+-
+-struct gh_rm_notif_vm_console_chars {
+-	gh_vmid_t vmid;
+-	u16 num_bytes;
+-	u8 bytes[0];
+-} __packed;
+-
+-struct gh_vm_status {
+-	u8 vm_status;
+-	u8 os_status;
+-	u16 app_status;
+-} __packed;
+-
+-struct notifier_block;
+-
+-typedef int (*gh_virtio_mmio_cb_t)(gh_vmid_t peer, const char *vm_name,
+-	gh_label_t label, gh_capid_t cap_id, int linux_irq, u64 base, u64 size);
+-typedef int (*gh_wdog_manage_cb_t)(gh_vmid_t vmid, gh_capid_t cap_id, bool populate);
+-typedef int (*gh_vcpu_affinity_set_cb_t)(gh_vmid_t vmid, gh_label_t label,
+-						gh_capid_t cap_id, int linux_irq);
+-typedef int (*gh_vcpu_affinity_reset_cb_t)(gh_vmid_t vmid, gh_label_t label,
+-						gh_capid_t cap_id, int *linux_irq);
+-typedef int (*gh_vpm_grp_set_cb_t)(gh_vmid_t vmid, gh_capid_t cap_id, int linux_irq);
+-typedef int (*gh_vpm_grp_reset_cb_t)(gh_vmid_t vmid, int *linux_irq);
+-typedef void (*gh_all_res_populated_cb_t)(gh_vmid_t vmid, bool res_populated);
+-
+-#if IS_ENABLED(CONFIG_GH_RM_DRV)
+-/* RM client registration APIs */
+-int gh_rm_register_notifier(struct notifier_block *nb);
+-int gh_rm_unregister_notifier(struct notifier_block *nb);
+-
+-/* Client APIs for IRQ management */
+-int gh_rm_virq_to_irq(u32 virq, u32 type);
+-int gh_rm_irq_to_virq(int irq, u32 *virq);
+-
+-int gh_rm_vm_irq_lend(gh_vmid_t vmid,
+-		      int virq,
+-		      int label,
+-		      gh_virq_handle_t *virq_handle);
+-int gh_rm_vm_irq_lend_notify(gh_vmid_t vmid, gh_virq_handle_t virq_handle);
+-int gh_rm_vm_irq_accept(gh_virq_handle_t virq_handle, int virq);
+-int gh_rm_vm_irq_accept_notify(gh_vmid_t vmid, gh_virq_handle_t virq_handle);
+-int gh_rm_vm_irq_release(gh_virq_handle_t virq_handle);
+-int gh_rm_vm_irq_release_notify(gh_vmid_t vmid, gh_virq_handle_t virq_handle);
+-
+-
+-int gh_rm_vm_irq_reclaim(gh_virq_handle_t virq_handle);
+-
+-int gh_rm_set_virtio_mmio_cb(gh_virtio_mmio_cb_t fnptr);
+-void gh_rm_unset_virtio_mmio_cb(void);
+-int gh_rm_set_wdog_manage_cb(gh_wdog_manage_cb_t fnptr);
+-int gh_rm_set_vcpu_affinity_cb(gh_vcpu_affinity_set_cb_t fnptr);
+-int gh_rm_reset_vcpu_affinity_cb(gh_vcpu_affinity_reset_cb_t fnptr);
+-int gh_rm_set_vpm_grp_cb(gh_vpm_grp_set_cb_t fnptr);
+-int gh_rm_reset_vpm_grp_cb(gh_vpm_grp_reset_cb_t fnptr);
+-int gh_rm_all_res_populated_cb(gh_all_res_populated_cb_t fnptr);
+-
+-/* Client APIs for VM management */
+-int gh_rm_vm_alloc_vmid(enum gh_vm_names vm_name, int *vmid);
+-int gh_rm_vm_dealloc_vmid(gh_vmid_t vmid);
+-int gh_rm_vm_config_image(gh_vmid_t vmid, u16 auth_mech, u32 mem_handle,
+-	u64 image_offset, u64 image_size, u64 dtb_offset, u64 dtb_size);
+-int gh_rm_vm_auth_image(gh_vmid_t vmid, ssize_t n_entries,
+-				struct gh_vm_auth_param_entry *entry);
+-int ghd_rm_vm_init(gh_vmid_t vmid);
+-int ghd_rm_get_vmid(enum gh_vm_names vm_name, gh_vmid_t *vmid);
+-int gh_rm_get_vm_id_info(gh_vmid_t vmid);
+-int gh_rm_get_vm_name(gh_vmid_t vmid, enum gh_vm_names *vm_name);
+-int gh_rm_get_vminfo(enum gh_vm_names vm_name, struct gh_vminfo *vminfo);
+-int ghd_rm_vm_start(int vmid);
+-enum gh_vm_names gh_get_image_name(const char *str);
+-enum gh_vm_names gh_get_vm_name(const char *str);
+-int gh_rm_get_this_vmid(gh_vmid_t *vmid);
+-int ghd_rm_vm_stop(gh_vmid_t vmid, u32 stop_reason, u8 flags);
+-int ghd_rm_vm_reset(gh_vmid_t vmid);
+-
+-/* Client APIs for VM query */
+-int gh_rm_populate_hyp_res(gh_vmid_t vmid, const char *vm_name);
+-int gh_rm_unpopulate_hyp_res(gh_vmid_t vmid, const char *vm_name);
+-
+-/* Client APIs for VM Services */
+-struct gh_vm_status *gh_rm_vm_get_status(gh_vmid_t vmid);
+-int gh_rm_vm_set_status(struct gh_vm_status gh_vm_status);
+-int gh_rm_vm_set_vm_status(u8 vm_status);
+-int gh_rm_vm_set_os_status(u8 os_status);
+-int gh_rm_vm_set_app_status(u16 app_status);
+-int gh_rm_console_open(gh_vmid_t vmid);
+-int gh_rm_console_close(gh_vmid_t vmid);
+-int gh_rm_console_write(gh_vmid_t vmid, const char *buf, size_t size);
+-int gh_rm_console_flush(gh_vmid_t vmid);
+-int gh_rm_mem_qcom_lookup_sgl(u8 mem_type, gh_label_t label,
+-			      struct gh_acl_desc *acl_desc,
+-			      struct gh_sgl_desc *sgl_desc,
+-			      struct gh_mem_attr_desc *mem_attr_desc,
+-			      gh_memparcel_handle_t *handle);
+-int gh_rm_mem_release(gh_memparcel_handle_t handle, u8 flags);
+-int ghd_rm_mem_reclaim(gh_memparcel_handle_t handle, u8 flags);
+-struct gh_sgl_desc *gh_rm_mem_accept(gh_memparcel_handle_t handle, u8 mem_type,
+-				     u8 trans_type, u32 flags, gh_label_t label,
+-				     struct gh_acl_desc *acl_desc,
+-				     struct gh_sgl_desc *sgl_desc,
+-				     struct gh_mem_attr_desc *mem_attr_desc,
+-				     u16 map_vmid);
+-int ghd_rm_mem_share(u8 mem_type, u8 flags, gh_label_t label,
+-		    struct gh_acl_desc *acl_desc, struct gh_sgl_desc *sgl_desc,
+-		    struct gh_mem_attr_desc *mem_attr_desc,
+-		    gh_memparcel_handle_t *handle);
+-int ghd_rm_mem_lend(u8 mem_type, u8 flags, gh_label_t label,
+-		   struct gh_acl_desc *acl_desc, struct gh_sgl_desc *sgl_desc,
+-		   struct gh_mem_attr_desc *mem_attr_desc,
+-		   gh_memparcel_handle_t *handle);
+-int gh_rm_mem_donate(u8 mem_type, u8 flags, gh_label_t label,
+-		   struct gh_acl_desc *acl_desc, struct gh_sgl_desc *sgl_desc,
+-		   struct gh_mem_attr_desc *mem_attr_desc,
+-		   gh_memparcel_handle_t *handle);
+-int gh_rm_heap_query(u32 heap_handle, u8 type,
+-		void **response, size_t *resp_size);
+-int gh_rm_add_heap_memory(u32 heap_handle,
+-		gh_memparcel_handle_t memparcel_handle);
+-int gh_rm_remove_heap_memory(u32 heap_handle,
+-		gh_memparcel_handle_t memparcel_handle);
+-int gh_rm_mem_notify(gh_memparcel_handle_t handle, u8 flags,
+-		     gh_label_t mem_info_tag,
+-		     struct gh_notify_vmid_desc *vmid_desc);
+-int gh_rm_ipa_reserve(u64 size, u64 align, struct range limits, u32 generic_constraints,
+-		      u32 platform_constraints, u64 *ipa);
+-
+-/* API to set time base */
+-int gh_rm_vm_set_time_base(gh_vmid_t vmid);
+-
+-/* API to set debug */
+-int gh_rm_vm_set_debug(gh_vmid_t vmid);
+-
+-/* API for minidump support */
+-int gh_rm_minidump_get_info(void);
+-int gh_rm_minidump_register_range(phys_addr_t base_ipa, size_t region_size,
+-				  const char *name, size_t name_size);
+-int gh_rm_minidump_deregister_slot(uint16_t slot_num);
+-int gh_rm_minidump_get_slot_from_name(uint16_t starting_slot, const char *name,
+-				      size_t name_size);
+-bool gh_rm_needs_scm_assign(u64 *src, const struct qcom_scm_vmperm *newvm,
+-				unsigned int dest_cnt);
+-bool gh_rm_needs_hyp_assign(u32 *src_vm_list, int source_nelems,
+-				int *dst_vm_list, int dst_nelems);
+-#else
+-/* RM client register notifications APIs */
+-static inline int gh_rm_register_notifier(struct notifier_block *nb)
+-{
+-	return -ENODEV;
+-}
+-
+-static inline int gh_rm_unregister_notifier(struct notifier_block *nb)
+-{
+-	return -ENODEV;
+-}
+-
+-/* Client APIs for IRQ management */
+-static inline int gh_rm_virq_to_irq(u32 virq)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_irq_lend(gh_vmid_t vmid,
+-				    int virq,
+-				    int label,
+-				    gh_virq_handle_t *virq_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_irq_to_virq(int irq, u32 *virq)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_irq_lend_notify(gh_vmid_t vmid,
+-					   gh_virq_handle_t virq_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_irq_accept(gh_virq_handle_t virq_handle, int virq)
+-{
+-	return -EINVAL;
+-
+-}
+-
+-static inline int gh_rm_vm_irq_accept_notify(gh_vmid_t vmid,
+-					     gh_virq_handle_t virq_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_irq_release(gh_virq_handle_t virq_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_irq_release_notify(gh_vmid_t vmid,
+-					      gh_virq_handle_t virq_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_irq_reclaim(gh_virq_handle_t virq_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-/* Client APIs for VM management */
+-static inline int gh_rm_vm_alloc_vmid(enum gh_vm_names vm_name, int *vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_dealloc_vmid(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_config_image(gh_vmid_t vmid, u16 auth_mech,
+-		u32 mem_handle, u64 image_offset, u64 image_size,
+-		u64 dtb_offset, u64 dtb_size)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_auth_image(gh_vmid_t vmid, ssize_t n_entries,
+-				struct gh_vm_auth_param_entry *entry)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_vm_init(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_get_vmid(enum gh_vm_names vm_name, gh_vmid_t *vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_get_vm_name(gh_vmid_t vmid, enum gh_vm_names *vm_name)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_get_this_vmid(gh_vmid_t *vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_get_vminfo(enum gh_vm_names vm_name, struct gh_vminfo *vminfo)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_vm_start(int vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_get_vm_id_info(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_vm_stop(gh_vmid_t vmid, u32 stop_reason, u8 flags)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_vm_reset(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-/* Client APIs for VM query */
+-static inline int gh_rm_populate_hyp_res(gh_vmid_t vmid, const char *vm_name)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_unpopulate_hyp_res(gh_vmid_t vmid, const char *vm_name)
+-{
+-	return -EINVAL;
+-}
+-
+-/* Client APIs for VM Services */
+-static inline struct gh_vm_status *gh_rm_vm_get_status(gh_vmid_t vmid)
+-{
+-	return ERR_PTR(-EINVAL);
+-}
+-
+-static inline int gh_rm_vm_set_status(struct gh_vm_status gh_vm_status)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_set_vm_status(u8 vm_status)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_set_os_status(u8 os_status)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_vm_set_app_status(u16 app_status)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_console_open(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_console_close(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_console_write(gh_vmid_t vmid, const char *buf,
+-					size_t size)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_console_flush(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_mem_qcom_lookup_sgl(u8 mem_type, gh_label_t label,
+-			      struct gh_acl_desc *acl_desc,
+-			      struct gh_sgl_desc *sgl_desc,
+-			      struct gh_mem_attr_desc *mem_attr_desc,
+-			      gh_memparcel_handle_t *handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_mem_release(gh_memparcel_handle_t handle, u8 flags)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_mem_reclaim(gh_memparcel_handle_t handle, u8 flags)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline struct gh_sgl_desc *gh_rm_mem_accept(gh_memparcel_handle_t handle,
+-				     u8 mem_type,
+-				     u8 trans_type, u32 flags, gh_label_t label,
+-				     struct gh_acl_desc *acl_desc,
+-				     struct gh_sgl_desc *sgl_desc,
+-				     struct gh_mem_attr_desc *mem_attr_desc,
+-				     u16 map_vmid)
+-{
+-	return ERR_PTR(-EINVAL);
+-}
+-
+-static inline int ghd_rm_mem_share(u8 mem_type, u8 flags, gh_label_t label,
+-		    struct gh_acl_desc *acl_desc, struct gh_sgl_desc *sgl_desc,
+-		    struct gh_mem_attr_desc *mem_attr_desc,
+-		    gh_memparcel_handle_t *handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int ghd_rm_mem_lend(u8 mem_type, u8 flags, gh_label_t label,
+-		   struct gh_acl_desc *acl_desc, struct gh_sgl_desc *sgl_desc,
+-		   struct gh_mem_attr_desc *mem_attr_desc,
+-		   gh_memparcel_handle_t *handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_mem_donate(u8 mem_type, u8 flags, gh_label_t label,
+-		   struct gh_acl_desc *acl_desc, struct gh_sgl_desc *sgl_desc,
+-		   struct gh_mem_attr_desc *mem_attr_desc,
+-		   gh_memparcel_handle_t *handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_heap_query(u32 heap_handle, u8 type,
+-		void **response, size_t *resp_size)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_add_heap_memory(u32 heap_handle,
+-		gh_memparcel_handle_t memparcel_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_remove_heap_memory(u32 heap_handle,
+-		gh_memparcel_handle_t memparcel_handle)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_mem_notify(gh_memparcel_handle_t handle, u8 flags,
+-				   gh_label_t mem_info_tag,
+-				   struct gh_notify_vmid_desc *vmid_desc)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_set_virtio_mmio_cb(gh_virtio_mmio_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline void gh_rm_unset_virtio_mmio_cb(void)
+-{
+-
+-}
+-
+-static inline int gh_rm_set_wdog_manage_cb(gh_wdog_manage_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_set_vcpu_affinity_cb(gh_vcpu_affinity_set_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_reset_vcpu_affinity_cb(gh_vcpu_affinity_reset_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_set_vpm_grp_cb(gh_vpm_grp_set_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_reset_vpm_grp_cb(gh_vpm_grp_reset_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_all_res_populated_cb(gh_all_res_populated_cb_t fnptr)
+-{
+-	return -EINVAL;
+-}
+-
+-/* API to set time base */
+-static inline int gh_rm_vm_set_time_base(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-/* API to set debug */
+-static inline int gh_rm_vm_set_debug(gh_vmid_t vmid)
+-{
+-	return -EINVAL;
+-}
+-
+-/* API for minidump support */
+-static inline int gh_rm_minidump_get_info(void)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_minidump_register_range(phys_addr_t base_ipa,
+-					 size_t region_size, const char *name,
+-					 size_t name_size)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_minidump_deregister_slot(uint16_t slot_num)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_minidump_get_slot_from_name(uint16_t starting_slot,
+-						    const char *name,
+-						    size_t name_size)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline int gh_rm_ipa_reserve(u64 size, u64 align, struct range limits,
+-				    u32 generic_constraints, u32 platform_constraints,
+-				    u64 *ipa)
+-{
+-	return -EINVAL;
+-}
+-
+-static inline bool gh_rm_needs_scm_assign(u64 *src, const struct qcom_scm_vmperm *newvm,
+-				unsigned int dest_cnt)
+-{
+-	return true;
+-}
+-static inline bool gh_rm_needs_hyp_assign(u32 *src_vm_list, int source_nelems,
+-				int *dst_vm_list, int dst_nelems)
+-{
+-	return true;
+-}
+-#endif
+-#endif
+diff -ruN a/mitee/include_compat/soc/qcom/secure_buffer.h b/mitee/include_compat/soc/qcom/secure_buffer.h
+--- a/mitee/include_compat/soc/qcom/secure_buffer.h	2026-12-17 14:26:37.795135521 +0800
++++ b/mitee/include_compat/soc/qcom/secure_buffer.h	1970-01-01 08:00:00.000000000 +0800
+@@ -1,21 +0,0 @@
+-/* SPDX-License-Identifier: GPL-2.0-only */
+-/*
+- * Minimal offline-compile compatibility copy of
+- * soc-repo/include/soc/qcom/secure_buffer.h for check_module.sh.
+- * The real kernel build resolves the vendor header from the kernel tree.
+- */
+-#ifndef __QCOM_SECURE_BUFFER_H__
+-#define __QCOM_SECURE_BUFFER_H__
+-
+-#include <linux/scatterlist.h>
+-
+-#define PERM_READ                       0x4
+-#define PERM_WRITE                      0x2
+-#define PERM_EXEC                       0x1
+-
+-int hyp_assign_table(struct sg_table *table,
+-		     u32 *source_vm_list, int source_nelems,
+-		     int *dest_vmids, int *dest_perms,
+-		     int dest_nelems);
+-
+-#endif /* __QCOM_SECURE_BUFFER_H__ */
+diff -ruN a/mitee/src/mitee_core.c b/mitee/src/mitee_core.c
+--- a/mitee/src/mitee_core.c	2026-12-17 14:26:37.795458089 +0800
++++ b/mitee/src/mitee_core.c	2026-12-17 13:47:01.315553367 +0800
+@@ -162,15 +162,31 @@
+ /* ------------------------------------------------------------------ */
+ /* Shared memory objects (SPEC §4.10)                                  */
+ /* ------------------------------------------------------------------ */
++/* R-P0-02: a user SHM owns one reference on its context until the SHM
++ * itself is freed.  The TEE file's open reference is dropped when the file
++ * is released; ctx->shm_list is a non-owning index, so the SHM releases as
++ * soon as its last fd/VMA reference is closed.  Keeping the ctx reference
++ * makes the reverse order (ctx closed first, fd/VMA still open) safe too. */
++static void mitee_ctx_get(struct mitee_ctx *ctx)
++{
++	refcount_inc(&ctx->refs);
++}
++
++static void mitee_ctx_put(struct mitee_ctx *ctx)
++{
++	if (refcount_dec_and_test(&ctx->refs))
++		kfree(ctx);
++}
++
+ static struct mitee_shm *mitee_shm_alloc_common(struct mitee_ctx *ctx,
+ 						size_t size, u32 flags,
+-						bool from_pool)
++						bool from_pool, bool kernel)
+ {
+ 	struct mitee_dev *dev = ctx->dev;
+ 	struct mitee_shm *shm;
+ 	u32 pgs;
+ 	u32 i;
+-	int id;
++	int id = -1;
+ 	int ret;
+ 	void *va;
+ 
+@@ -180,7 +196,10 @@
+ 	if (!shm)
+ 		return ERR_PTR(-ENOMEM);
+ 	shm->dev = dev;
+-	shm->ctx = ctx;
++	/* Kernel (firmware-owned) SHM belongs to the device, not to the
++	 * calling context: the firmware may keep it after ctx closes. */
++	shm->ctx = kernel ? NULL : ctx;
++	shm->kernel = kernel;
+ 	shm->flags = flags;
+ 	shm->size = size;
+ 	shm->alloc_size = size;
+@@ -234,35 +253,62 @@
+ 	}
+ 
+ add_id:
+-	mutex_lock(&dev->shm_lock);
+-	id = idr_alloc(&dev->shm_idr, shm, 1, 0, GFP_KERNEL);
+-	if (id < 0) {
++	/* Only user SHM pins its context; kernel SHM is firmware-owned and has
++	 * no ctx pointer (M-P0-05).  Take the reference before the object becomes
++	 * visible through the idr or the ctx list. */
++	if (!kernel)
++		mitee_ctx_get(ctx);
++	/* Only flags with bit 1 get an idr-visible id (M-P0-03 flags). */
++	if (shm->flags & 0x2) {
++		mutex_lock(&dev->shm_lock);
++		id = idr_alloc(&dev->shm_idr, shm, 1, 0, GFP_KERNEL);
+ 		mutex_unlock(&dev->shm_lock);
+-		if (shm->from_pool)
+-			gen_pool_free(dev->pool, (unsigned long)shm->kaddr, size);
+-		else {
+-			mitee_shm_rm_unregister(shm);
+-			vfree(shm->kaddr);
++		if (id < 0) {
++			if (shm->from_pool) {
++				gen_pool_free(dev->pool,
++					      (unsigned long)shm->kaddr, size);
++			} else {
++				mitee_shm_rm_unregister(shm);
++				vfree(shm->kaddr);
++			}
++			kfree(shm->pages);
++			kfree(shm);
++			if (!kernel)
++				mitee_ctx_put(ctx);
++			return ERR_PTR(id);
+ 		}
+-		kfree(shm->pages);
+-		kfree(shm);
+-		return ERR_PTR(id);
++		shm->id = id;
+ 	}
+-	shm->id = id;
+-	mutex_unlock(&dev->shm_lock);
+ 
+-	mutex_lock(&ctx->lock);
+-	list_add_tail(&shm->node, &ctx->shm_list);
+-	mutex_unlock(&ctx->lock);
++	if (kernel) {
++		mutex_lock(&dev->shm_lock);
++		list_add_tail(&shm->node, &dev->kshm_list);
++		mutex_unlock(&dev->shm_lock);
++	} else {
++		mutex_lock(&ctx->lock);
++		list_add_tail(&shm->node, &ctx->shm_list);
++		mutex_unlock(&ctx->lock);
++	}
+ 	return shm;
+ }
+ 
+ struct mitee_shm *mitee_shm_alloc(struct mitee_ctx *ctx, size_t size, u32 flags)
+ {
+-	/* Ordinary allocations live in the cmd-10 shared pool. */
+-	if (flags == 0x23)
+-		return mitee_shm_alloc_common(ctx, size, flags, true);
+-	return mitee_shm_alloc_common(ctx, size, flags, false);
++	bool from_pool = false;
++
++	/* Ordinary allocations live in the cmd-10 shared pool.  Kernel RPC
++	 * SHM uses flags 0x81/0x83; tee_shm_alloc() turns those into the
++	 * 0xa1/0xa3 values reported to clients.  The initial SHM reference is
++	 * returned to the caller; ioctl transfers it to the new fd, so the SHM
++	 * is freed when the last file/VMA reference is gone.  ctx->shm_list is
++	 * only an index: the SHM keeps its own reference on the context. */
++	if (flags == 0x23) {
++		from_pool = true;
++	} else if (flags == 0x81 || flags == 0x83) {
++		flags |= 0x20;
++		from_pool = true;
++	}
++	return mitee_shm_alloc_common(ctx, size, flags, from_pool, false);
+ }
+ 
+ struct mitee_shm *mitee_shm_register(struct mitee_ctx *ctx, u64 uaddr,
+@@ -296,6 +342,8 @@
+ 	shm->alloc_size = size;
+ 	shm->id = -1;
+ 	refcount_set(&shm->refs, 1);
++	/* Like mitee_shm_alloc(), the initial SHM reference is returned to the
++	 * caller and ctx->shm_list does not own it. */
+ 	shm->pages = kcalloc(nr_pages, sizeof(*shm->pages), GFP_KERNEL);
+ 	if (!shm->pages) {
+ 		kfree(shm);
+@@ -319,6 +367,9 @@
+ 		return ERR_PTR(ret);
+ 	}
+ 
++	/* Keep the context alive until this registered SHM is freed; the list
++	 * entry is non-owning and is removed by mitee_shm_free(). */
++	mitee_ctx_get(ctx);
+ 	mutex_lock(&dev->shm_lock);
+ 	id = idr_alloc(&dev->shm_idr, shm, 1, 0, GFP_KERNEL);
+ 	if (id < 0) {
+@@ -327,6 +378,7 @@
+ 		unpin_user_pages(shm->pages, nr_pages);
+ 		kfree(shm->pages);
+ 		kfree(shm);
++		mitee_ctx_put(ctx);
+ 		return ERR_PTR(id);
+ 	}
+ 	shm->id = id;
+@@ -337,14 +389,17 @@
+ 	return shm;
+ }
+ 
+-struct mitee_shm *mitee_shm_get_from_id(struct mitee_dev *dev, int id)
++struct mitee_shm *mitee_shm_get_from_id(struct mitee_ctx *ctx, int id)
+ {
++	struct mitee_dev *dev = ctx->dev;
+ 	struct mitee_shm *shm;
+ 
+ 	mutex_lock(&dev->shm_lock);
+ 	shm = idr_find(&dev->shm_idr, id);
+-	if (shm)
+-		refcount_inc(&shm->refs);
++	/* M-P0-06: ids are only valid for the context that owns the shm.
++	 * refcount_inc_not_zero() closes the lookup-vs-last-put race. */
++	if (shm && (shm->ctx != ctx || !refcount_inc_not_zero(&shm->refs)))
++		shm = NULL;
+ 	mutex_unlock(&dev->shm_lock);
+ 	return shm;
+ }
+@@ -352,76 +407,50 @@
+ static struct mitee_shm *mitee_shm_alloc_kernel(struct mitee_ctx *ctx,
+ 						size_t size, bool with_id)
+ {
+-	struct mitee_dev *dev = ctx->dev;
+-	struct mitee_shm *shm;
+-	void *va;
+-	int id = -1;
+-
+-	if (!size)
++	if (!size || size > SIZE_MAX - PAGE_SIZE)
+ 		return ERR_PTR(-EINVAL);
+-	shm = kzalloc(sizeof(*shm), GFP_KERNEL);
+-	if (!shm)
+-		return ERR_PTR(-ENOMEM);
+-	va = alloc_pages_exact(size, GFP_KERNEL | __GFP_ZERO);
+-	if (!va) {
+-		kfree(shm);
+-		return ERR_PTR(-ENOMEM);
+-	}
+-	shm->dev = dev;
+-	shm->ctx = ctx;
+-	shm->kernel = true;
+-	shm->flags = with_id ? 0xa3 : 0xa1;
+-	shm->size = size;
+-	shm->alloc_size = size;
+-	shm->kaddr = va;
+-	shm->paddr = virt_to_phys(va);
+-	shm->id = -1;
+-	refcount_set(&shm->refs, 1);
+-	if (with_id) {
+-		mutex_lock(&dev->shm_lock);
+-		id = idr_alloc(&dev->shm_idr, shm, 1, 0, GFP_KERNEL);
+-		mutex_unlock(&dev->shm_lock);
+-		if (id < 0) {
+-			free_pages_exact(va, size);
+-			kfree(shm);
+-			return ERR_PTR(id);
+-		}
+-		shm->id = id;
+-	}
+-	mutex_lock(&dev->shm_lock);
+-	list_add_tail(&shm->node, &dev->kshm_list);
+-	mutex_unlock(&dev->shm_lock);
+-	return shm;
++
++	/* M-P0-03: kernel RPC SHM must come from the cmd-10 shared pool so
++	 * that the address handed to the firmware is inside the pool that
++	 * MiTEE has mapped.  Final flags are 0xa1 (type 1) / 0xa3 (type 2). */
++	return mitee_shm_alloc_common(ctx, size, with_id ? 0xa3 : 0xa1,
++				      true, true);
+ }
+ 
+ static void mitee_shm_free(struct mitee_shm *shm)
+ {
+ 	struct mitee_dev *dev = shm->dev;
++	struct mitee_ctx *ctx = NULL;
+ 
+ 	if (shm->id >= 0) {
+ 		mutex_lock(&dev->shm_lock);
+ 		idr_remove(&dev->shm_idr, shm->id);
+ 		mutex_unlock(&dev->shm_lock);
+ 	}
+-	if (shm->ctx) {
+-		struct mitee_ctx *ctx = shm->ctx;
+-
+-		mutex_lock(&ctx->lock);
+-		if (!list_empty(&shm->node))
+-			list_del_init(&shm->node);
+-		mutex_unlock(&ctx->lock);
+-		shm->ctx = NULL;
+-	}
+-	mitee_shm_rm_unregister(shm);
+ 	if (shm->kernel) {
+ 		mutex_lock(&dev->shm_lock);
+ 		if (!list_empty(&shm->node))
+ 			list_del_init(&shm->node);
+ 		mutex_unlock(&dev->shm_lock);
+-		free_pages_exact(shm->kaddr, shm->alloc_size);
+-	} else if (shm->from_pool) {
++	} else {
++		ctx = shm->ctx;
++		if (ctx) {
++			mutex_lock(&ctx->lock);
++			if (!list_empty(&shm->node))
++				list_del_init(&shm->node);
++			shm->ctx = NULL;
++			mutex_unlock(&ctx->lock);
++		}
++	}
++	/* M-P1-06: send the vendor cmd 5 while the SHM still has a live context
++	 * (kernel SHMs pass ctx==NULL and skip it).  Must happen before reclaim. */
++	mitee_shm_rm_notify_free(shm, ctx);
++	mitee_shm_rm_unregister(shm);
++	if (shm->from_pool) {
+ 		gen_pool_free(dev->pool, (unsigned long)shm->kaddr,
+ 			      shm->alloc_size);
++	} else if (shm->kernel) {
++		free_pages_exact(shm->kaddr, shm->alloc_size);
+ 	} else if (shm->pinned) {
+ 		unpin_user_pages(shm->pages, shm->nr_pages);
+ 	} else if (shm->vmalloc) {
+@@ -429,6 +458,11 @@
+ 	}
+ 	kfree(shm->pages);
+ 	kfree(shm);
++	/* R-P0-02: the SHM is now gone; release the context pin it held.  This
++	 * is deliberately after the ctx list removal and after the SHM itself is
++	 * freed, so the last SHM may free its already-released ctx here. */
++	if (ctx)
++		mitee_ctx_put(ctx);
+ }
+ 
+ void mitee_shm_put(struct mitee_shm *shm)
+@@ -443,13 +477,14 @@
+ {
+ 	struct mitee_shm *shm, *tmp;
+ 
++	/* R-P0-02: ctx->shm_list is a non-owning index.  Detach every member
++	 * while holding ctx->lock; a concurrent SHM fd close waits on the same
++	 * lock before unlinking/freeing, and each live SHM holds a ctx reference
++	 * so this ctx (and its lock) cannot go away underneath us.  The SHMs
++	 * themselves stay alive until their last fd/file/VMA reference closes. */
+ 	mutex_lock(&ctx->lock);
+ 	list_for_each_entry_safe(shm, tmp, &ctx->shm_list, node) {
+ 		list_del_init(&shm->node);
+-		shm->ctx = NULL;
+-		mutex_unlock(&ctx->lock);
+-		mitee_shm_put(shm);
+-		mutex_lock(&ctx->lock);
+ 	}
+ 	mutex_unlock(&ctx->lock);
+ }
+@@ -458,6 +493,8 @@
+ {
+ 	int fd;
+ 
++	/* The reference added here is owned by the new fd and is dropped by
++	 * mitee_shm_release() when the last file/VMA reference is closed. */
+ 	refcount_inc(&shm->refs);
+ 	fd = anon_inode_getfd("tee_shm", &mitee_shm_fops, shm, O_RDWR);
+ 	if (fd < 0)
+@@ -519,11 +556,17 @@
+ 				rc = -EINVAL;
+ 				goto err;
+ 			}
+-			shm = mitee_shm_get_from_id(ctx->dev, (int)up.c);
++			shm = mitee_shm_get_from_id(ctx, (int)up.c);
+ 			if (!shm) {
+ 				rc = -EINVAL;
+ 				goto err;
+ 			}
++			/* M-P0-06: user memrefs may never reference kernel SHM. */
++			if (shm->kernel) {
++				mitee_shm_put(shm);
++				rc = -EINVAL;
++				goto err;
++			}
+ 			if (up.a > shm->size || up.b > shm->size - up.a) {
+ 				mitee_shm_put(shm);
+ 				rc = -EINVAL;
+@@ -567,12 +610,10 @@
+ 	}
+ }
+ 
+-static u64 mitee_shm_sec_handle(struct mitee_shm *shm)
++static u64 mitee_shm_paddr(struct mitee_shm *shm)
+ {
+ 	if (!shm)
+ 		return 0;
+-	if (shm->sec_handle)
+-		return shm->sec_handle;
+ 	if (shm->paddr)
+ 		return shm->paddr;
+ 	if (shm->pages)
+@@ -589,10 +630,23 @@
+ 		u32 type = params[i].attr & 0xff;
+ 
+ 		if (type == 5 || type == 6 || type == 7) {
+-			mp[i].attr = type;
+-			mp[i].a = params[i].a;
+-			mp[i].b = params[i].b;
+-			mp[i].c = mitee_shm_sec_handle(params[i].shm);
++			struct mitee_shm *shm = params[i].shm;
++
++			if (shm && (shm->sec_handle || (shm->flags & 0x8))) {
++				/* Registered/shared SHM: memparcel handle form. */
++				mp[i].attr = params[i].attr;
++				mp[i].a = params[i].a;
++				mp[i].b = params[i].b;
++				mp[i].c = shm->sec_handle;
++			} else {
++				/* Ordinary pool SHM (and NULL): physical-address form.
++				 * attr is type+4 (9/10/11), a=paddr+offset, c=shm. */
++				mp[i].attr = params[i].attr + 4;
++				mp[i].a = (shm ? mitee_shm_paddr(shm) : 0) +
++					  (shm ? params[i].a : 0);
++				mp[i].b = params[i].b;
++				mp[i].c = (u64)(uintptr_t)shm;
++			}
+ 		} else {
+ 			mp[i].attr = params[i].attr;
+ 			mp[i].a = params[i].a;
+@@ -758,10 +812,12 @@
+ 	struct mitee_shm *shm;
+ 	bool found = false;
+ 
++	/* M-P0-04: the allocation reference (refs == 1) is owned by the
++	 * firmware object; the SHM_FREE handler drops it exactly once with
++	 * mitee_shm_put().  Do not take an extra temporary reference here. */
+ 	mutex_lock(&dev->shm_lock);
+ 	list_for_each_entry(shm, &dev->kshm_list, node) {
+ 		if ((u64)(uintptr_t)shm == key || (u64)shm->paddr == key) {
+-			refcount_inc(&shm->refs);
+ 			found = true;
+ 			break;
+ 		}
+@@ -783,8 +839,16 @@
+ 	}
+ 	type = p[0].a;
+ 	size = p[0].b;
++	if (type == 0) {
++		/* A2/M-P1-09: supplicant SHM allocation depends on the vendor
++		 * secmem/libpgtables path and is deliberately not enabled.  Tell
++		 * firmware explicitly that it is unsupported instead of reporting
++		 * a parameter error (0xffff0006). */
++		pr_warn_ratelimited("mitee: RPC SHM_ALLOC type 0 (supp) is not supported\n");
++		m->ret = 0xffff000a;
++		return;
++	}
+ 	if (type != 1 && type != 2) {
+-		/* UNVERIFIED: supp shm allocation (type 0) is not ported. */
+ 		m->ret = 0xffff0006;
+ 		return;
+ 	}
+@@ -812,6 +876,11 @@
+ 		return;
+ 	}
+ 	type = p[0].a;
++	if (type == 0) {
++		pr_warn_ratelimited("mitee: RPC SHM_FREE type 0 (supp) is not supported\n");
++		m->ret = 0xffff000a;
++		return;
++	}
+ 	if (type != 1 && type != 2) {
+ 		m->ret = 0xffff0006;
+ 		return;
+@@ -827,6 +896,26 @@
+ 	m->ret = 0;
+ }
+ 
++/* A2/M-P1-09 + A2/M-P1-03: vendor RPC callback 0x5a carries both secmem
++ * (id0=0, id1=0/1) and TUI (id0=1, id1=3) commands.  Both require runtime
++ * protocol details that are not verified offline (see SPEC U45/U46 and the
++ * TUI/secmem notes), so report TEE_ERROR_NOT_SUPPORTED and leave the caller's
++ * params untouched.  This is an explicit degradation, not an accidental
++ * BAD_PARAMETERS or a silent success. */
++static void mitee_handle_rpc_0x5a(struct mitee_msg_arg *m)
++{
++	struct mitee_msg_param *p = (struct mitee_msg_param *)(m + 1);
++	u32 id0 = 0, id1 = 0;
++
++	if (m->num_params >= 1) {
++		id1 = (u32)p[0].a;
++		id0 = (u32)p[0].b;
++	}
++	pr_warn_ratelimited("mitee: RPC callback 0x5a (id0=%u id1=%u) is not supported\n",
++			    id0, id1);
++	m->ret = 0xffff000a;
++}
++
+ /*
+  * Synchronous replacement for the vendor "task -> worker thread -> msgq"
+  * path.  The wire protocol (SPEC §5.3-§5.5) is preserved: TX slot type 1,
+@@ -834,63 +923,94 @@
+  * final result arrives with 0x80000001.
+  */
+ #define MITEE_RT_MAX_RETRY	1000000
++#define MITEE_POLL_DEADLINE_MS	30000
+ int mitee_do_call_with_arg(struct mitee_ctx *ctx, struct mitee_msg_arg *arg)
+ {
+ 	struct mitee_dev *dev = ctx->dev;
+ 	u8 cur[MITEE_ARG_MAX];
+ 	u8 rx[MITEE_ARG_MAX];
+-	u32 orig_len, task_id;
++	u32 caller_len, tx_len, req_task_id, rx_task_id;
++	unsigned long deadline;
+ 	u32 type = 1;
+ 	u32 i;
+ 	int rc;
+ 
+ 	if (!arg || arg->num_params > 6)
+ 		return -EINVAL;
+-	orig_len = 0x20 + arg->num_params * 0x20;
+-	if (orig_len > MITEE_ARG_MAX)
++	caller_len = 0x20 + arg->num_params * 0x20;
++	tx_len = caller_len;
++	if (caller_len > MITEE_ARG_MAX)
+ 		return -EINVAL;
+ 	if (!mitee_ipc_ready())
+ 		return -EAGAIN;
+ 
+-	task_id = (u32)atomic_inc_return(&dev->task_id);
++	deadline = jiffies + msecs_to_jiffies(MITEE_POLL_DEADLINE_MS);
+ 
+ 	mutex_lock(&dev->call_lock);
++	/* M-P1-07: allocate the task id under call_lock so the id order matches
++	 * the serialized queue order, and never hand out the reserved id 0. */
++	do {
++		req_task_id = (u32)atomic_inc_return(&dev->task_id);
++	} while (!req_task_id);
+ 	memset(cur, 0, sizeof(cur));
+-	memcpy(cur, arg, orig_len);
++	memcpy(cur, arg, caller_len);
+ 
+ 	for (;;) {
+ 		u64 rt[5] = { MITEE_RT_POLL, 0, 0, 0, 0 };
+ 		u32 rx_len, rpc_len;
+ 		struct mitee_msg_arg *rarg;
+ 
+-		rc = mitee_tx_enqueue(&dev->queue, task_id, type, cur,
+-				      orig_len);
++		/* M-P1-02: bound the polling loop at its checkpoints by a real
++		 * wall-clock deadline instead of only the per-round retry counter.
++		 * Each mitee_ipc_round_trip() still has its own 10 s wait, and the
++		 * RPC cmd5 handler's msleep_interruptible() is not bounded by this
++		 * deadline; this is not a hard upper bound on the whole call. */
++		if (time_after_eq(jiffies, deadline)) {
++			rc = -ETIMEDOUT;
++			goto out;
++		}
++		rc = mitee_tx_enqueue(&dev->queue, req_task_id, type, cur,
++				      tx_len);
+ 		if (rc) {
+ 			rc = -EIO;
+ 			goto out;
+ 		}
+-		for (i = 0; ; i++) {
+-			if (i >= MITEE_RT_MAX_RETRY) {
+-				rc = -ETIMEDOUT;
+-				goto out;
++		/* Wait for a queue response whose task_id matches this call.
++		 * Responses left over from an older timed-out call are discarded. */
++		for (;;) {
++			for (i = 0; ; i++) {
++				if (time_after_eq(jiffies, deadline)) {
++					rc = -ETIMEDOUT;
++					goto out;
++				}
++				if (i >= MITEE_RT_MAX_RETRY) {
++					rc = -ETIMEDOUT;
++					goto out;
++				}
++				rt[0] = MITEE_RT_POLL;
++				rc = mitee_ipc_round_trip(rt);
++				if (rc) {
++					rc = (rc == -ETIMEDOUT) ? -ETIMEDOUT : -EIO;
++					goto out;
++				}
++				mitee_memlog_note_activity();
++				if (rt[0] != MITEE_RT_POLL_ACK)
++					break;
++				cond_resched();
+ 			}
+-			rt[0] = MITEE_RT_POLL;
+-			rc = mitee_ipc_round_trip(rt);
++			memset(rx, 0, sizeof(rx));
++			rc = mitee_rx_dequeue(&dev->queue, rx, sizeof(rx),
++					      &rx_task_id, &type);
+ 			if (rc) {
+ 				rc = -EIO;
+ 				goto out;
+ 			}
+-			mitee_memlog_note_activity();
+-			if (rt[0] != MITEE_RT_POLL_ACK)
+-				break;
+-			cond_resched();
+-		}
+-		memset(rx, 0, sizeof(rx));
+-		rc = mitee_rx_dequeue(&dev->queue, rx, sizeof(rx), &task_id,
+-				      &type);
+-		if (rc) {
+-			rc = -EIO;
+-			goto out;
++			if (rx_task_id != req_task_id) {
++				pr_warn_ratelimited("mitee: dropping stale queue response task_id=0x%x (want 0x%x)\n",
++						    rx_task_id, req_task_id);
++				continue;
++			}
++			break;
+ 		}
+ 		rarg = (struct mitee_msg_arg *)rx;
+ 		if (rarg->num_params > 6) {
+@@ -899,11 +1019,11 @@
+ 		}
+ 		rx_len = 0x20 + rarg->num_params * 0x20;
+ 		if (type == MITEE_RX_STATUS_FINAL) {
+-			if (rx_len > orig_len) {
++			if (rx_len > caller_len) {
+ 				rc = -EIO;
+ 				goto out;
+ 			}
+-			memset(arg, 0, orig_len);
++			memset(arg, 0, caller_len);
+ 			memcpy(arg, rx, rx_len);
+ 			rc = 0;
+ 			goto out;
+@@ -942,11 +1062,7 @@
+ 				rarg->ret = 0xffff0006;
+ 			}
+ 		} else if (rarg->cmd == 0x5a) {
+-			/* UNVERIFIED U45: 0x5a firmware callbacks (TUI) are not
+-			 * dispatched; report NOT_SUPPORTED instead of silence.
+-			 */
+-			pr_warn_ratelimited("mitee: RPC callback 0x5a is not supported");
+-			rarg->ret = 0xffff000a;
++			mitee_handle_rpc_0x5a(rarg);
+ 		} else {
+ 			int sret = mitee_supp_thrd_req(ctx, rarg->cmd,
+ 						       rarg->num_params,
+@@ -970,7 +1086,7 @@
+ 		}
+ 		memset(cur, 0, sizeof(cur));
+ 		memcpy(cur, rx, rpc_len);
+-		orig_len = rpc_len;
++		tx_len = rpc_len;
+ 		type = 2;
+ 	}
+ out:
+@@ -1241,6 +1357,8 @@
+ 		return -EFAULT;
+ 	}
+ 	fd = mitee_shm_get_fd(shm);
++	/* Transfer the initial reference to the new fd (or release it if
++	 * get_fd() failed).  ctx->shm_list does not hold a SHM reference. */
+ 	mitee_shm_put(shm);
+ 	return fd;
+ }
+@@ -1266,6 +1384,7 @@
+ 		return -EFAULT;
+ 	}
+ 	fd = mitee_shm_get_fd(shm);
++	/* Same reference transfer as mitee_ioctl_shm_alloc(). */
+ 	mitee_shm_put(shm);
+ 	return fd;
+ }
+@@ -1391,6 +1510,7 @@
+ 	ctx = kzalloc(sizeof(*ctx), GFP_KERNEL);
+ 	if (!ctx)
+ 		return -ENOMEM;
++	refcount_set(&ctx->refs, 1);	/* the open file reference */
+ 	ctx->dev = dev;
+ 	mutex_init(&ctx->lock);
+ 	INIT_LIST_HEAD(&ctx->shm_list);
+@@ -1446,7 +1566,10 @@
+ 		list_del(&ctx->node);
+ 		mutex_unlock(&dev->ctx_lock);
+ 	}
+-	kfree(ctx);
++	/* R-P0-02: the file reference is now gone.  Live user SHMs may still
++	 * hold references (and survive through their fd/VMA); the last one frees
++	 * the context after removing its SHM from all lists. */
++	mitee_ctx_put(ctx);
+ 	return 0;
+ }
+ 
+@@ -1767,7 +1890,10 @@
+ 	mitee_memlog_exit();
+ 	mitee_ipc_exit();
+ 	mitee_pool_teardown(dev);
+-	mitee_queue_deinit(&dev->queue);
++	if (dev->queue_release_blocked)
++		pr_err("mitee_dlkm: refusing to free queue pages still shared with peer\n");
++	else
++		mitee_queue_deinit(&dev->queue);
+ 	mitee_tee_devs_destroy(dev);
+ 	idr_destroy(&dev->shm_idr);
+ 	mitee_global = NULL;
+diff -ruN a/mitee/src/mitee.h b/mitee/src/mitee.h
+--- a/mitee/src/mitee.h	2026-12-17 14:26:37.795858673 +0800
++++ b/mitee/src/mitee.h	2026-12-17 11:30:25.015961719 +0800
+@@ -119,9 +119,10 @@
+ struct mitee_ctx {
+ 	struct list_head node;
+ 	struct mitee_dev *dev;
++	refcount_t refs;		/* open file + one per live user SHM */
+ 	bool supp;
+ 	bool supp_nowait;
+-	struct list_head shm_list;
++	struct list_head shm_list;	/* non-owning index of live user SHMs */
+ 	struct list_head sess_list;
+ 	struct mutex lock;
+ };
+@@ -135,7 +136,7 @@
+ 	struct list_head node;		/* ctx->shm_list or dev->kshm_list */
+ 	struct list_head fd_node;	/* unused */
+ 	struct mitee_dev *dev;
+-	struct mitee_ctx *ctx;		/* NULL once detached */
++	struct mitee_ctx *ctx;		/* owning ctx, kept until this SHM is freed */
+ 	refcount_t refs;
+ 	int id;				/* -1 if no idr entry */
+ 	u32 flags;			/* flags reported to userspace */
+@@ -188,6 +189,7 @@
+ 	bool pool_ready;
+ 	struct mutex late_init_lock;	/* U53: serialise deferred cmd10/cmd11 init */
+ 	unsigned long late_init_next;	/* U53: retry throttle (jiffies) */
++	bool queue_release_blocked;	/* IPC queue pages still owned by peer */
+ 	bool tui_supported;
+ 	bool memlog_supported;
+ };
+@@ -199,7 +201,8 @@
+ 	u32 num_params;
+ 	struct mitee_msg_param *params;
+ 	u32 ret;
+-	bool in_flight;
++	bool completed;
++	bool abandoned;
+ 	struct completion done;
+ };
+ 
+@@ -222,11 +225,12 @@
+ /* Gunyah memparcel sharing for registered/vmalloc SHM (SPEC §6.9, U52) */
+ int mitee_shm_rm_register(struct mitee_shm *shm);
+ void mitee_shm_rm_unregister(struct mitee_shm *shm);
++void mitee_shm_rm_notify_free(struct mitee_shm *shm, struct mitee_ctx *ctx);
+ void mitee_shm_rm_cleanup(void);
+ 
+ /* Deferred pool (cmd10) / memlog (cmd11) init after the VM becomes ready (U53) */
+ void mitee_late_init(struct mitee_dev *dev);
+-struct mitee_shm *mitee_shm_get_from_id(struct mitee_dev *dev, int id);
++struct mitee_shm *mitee_shm_get_from_id(struct mitee_ctx *ctx, int id);
+ int mitee_supp_thrd_req(struct mitee_ctx *ctx, u32 cmd, u32 num_params,
+ 			struct mitee_msg_param *params);
+ void mitee_supp_release(struct mitee_dev *dev);
+diff -ruN a/mitee/src/mitee_ipc.c b/mitee/src/mitee_ipc.c
+--- a/mitee/src/mitee_ipc.c	2026-12-17 14:26:37.796200206 +0800
++++ b/mitee/src/mitee_ipc.c	2026-12-17 14:22:35.771450094 +0800
+@@ -17,13 +17,13 @@
+ #include <linux/kthread.h>
+ #include <linux/delay.h>
+ #include <linux/sched.h>
++#include <linux/build_bug.h>
+ #include <linux/firmware/qcom/qcom_scm.h>
+ #include <linux/gunyah/gh_msgq.h>
+ #include <linux/gunyah/gh_rm_drv.h>
+ 
+ #define MITEE_MSG_MAGIC		0x5147534d4f414958ULL	/* "XIAOMSGQ" */
+ #define MITEE_MSGQ_LABEL	5	/* hard-coded in vendor (UNVERIFIED U12) */
+-#define MITEE_RM_VM_STATUS_EVENT	0x56100008UL	/* UNVERIFIED U12 */
+ #define MITEE_IPC_TIMEOUT_JIFFIES	msecs_to_jiffies(10000)
+ #define MITEE_IPC_RING_SIZE	32
+ #define MITEE_IPC_RECV_BUF	0xf0
+@@ -39,11 +39,17 @@
+ 	u64 arg[5];
+ };
+ 
++static_assert(sizeof(struct mitee_ipc_msg) == 0x50,
++	      "mitee_ipc_msg wire size must be 0x50");
++static_assert(offsetof(struct mitee_ipc_msg, arg) == 0x28,
++	      "mitee_ipc_msg arg must start at offset 0x28");
++
+ struct mitee_resp_ring {
+ 	u64 entries[MITEE_IPC_RING_SIZE][5];
+ 	u32 head;
+ 	u32 tail;
+ 	u32 size;
++	u32 active_gen;		/* 0 when no ring round_trip is waiting */
+ 	spinlock_t lock;
+ 	struct completion comp;
+ };
+@@ -51,6 +57,7 @@
+ struct mitee_fastcall_state {
+ 	u64 val[5];
+ 	u32 flag;
++	u32 active_gen;		/* 0 when no fastcall round_trip is waiting */
+ 	spinlock_t lock;
+ 	struct completion comp;
+ };
+@@ -69,7 +76,9 @@
+ 	phys_addr_t res_end;
+ 	void *dma_va;
+ 	gh_memparcel_handle_t static_handle;
++	bool static_scm_restore_pending;	/* reclaim done, SCM restore retry pending */
+ 	u32 vm_state;
++	struct mutex state_lock;
+ 	struct notifier_block rm_nb;
+ 	bool nb_registered;
+ 	void *msgq_handle;
+@@ -78,9 +87,11 @@
+ 	struct mitee_resp_ring ring;
+ 	struct mitee_fastcall_state fastcall;
+ 	struct mutex rt_lock;
++	u32 next_gen;		/* request generation, only used under rt_lock */
+ 	u64 msgq_pa;
+ 	u64 msgq_size;
+ 	gh_memparcel_handle_t msgq_handle_id;
++	bool queue_scm_restore_pending;	/* reclaim done, SCM restore retry pending */
+ 	u32 msgq_label;
+ };
+ 
+@@ -118,6 +129,30 @@
+ 	return 0;
+ }
+ 
++/* Restore host-only ownership of a range that was shared with the peer. */
++static int mitee_ipc_restore_scm(struct mitee_ipc *ipc, phys_addr_t pa,
++				 size_t size)
++{
++	struct qcom_scm_vmperm dst;
++	u64 src;
++	int rc;
++
++	if (mitee_ipc_get_vmids(ipc)) {
++		dev_err(ipc->dev,
++			"mitee msgq: cannot resolve VMIDs, refusing to restore SCM permissions for %pa+%zu\n",
++			&pa, size);
++		return -EINVAL;
++	}
++	src = BIT_ULL(ipc->host_vmid) | BIT_ULL(ipc->peer_vmid);
++	dst.vmid = ipc->host_vmid;
++	dst.perm = 7;
++	rc = qcom_scm_assign_mem(pa, size, &src, &dst, 1);
++	if (rc)
++		dev_err(ipc->dev, "mitee msgq: SCM permission restore failed for %pa+%zu: %d\n",
++			&pa, size, rc);
++	return rc;
++}
++
+ /* Share a physically contiguous range with host+peer over Gunyah RM. */
+ static int mitee_ipc_share_mem(struct mitee_ipc *ipc, phys_addr_t pa,
+ 			       size_t size, gh_label_t label,
+@@ -129,9 +164,14 @@
+ 	u64 src;
+ 	int rc;
+ 
+-	if (mitee_ipc_get_vmids(ipc))
++	if (mitee_ipc_get_vmids(ipc)) {
++		dev_err(ipc->dev, "mitee msgq: cannot resolve VMIDs for sharing %pa+%zu\n",
++			&pa, size);
+ 		return -EINVAL;
+-	src = BIT_ULL(ipc->host_vmid) | BIT_ULL(ipc->peer_vmid);
++	}
++	/* M-P0-07: the initial handout source is host-only; only the
++	 * destination grants the peer read/write access. */
++	src = BIT_ULL(ipc->host_vmid);
+ 	dst[0].vmid = ipc->host_vmid;
+ 	dst[0].perm = GH_RM_ACL_R | GH_RM_ACL_W;
+ 	dst[1].vmid = ipc->peer_vmid;
+@@ -145,7 +185,8 @@
+ 	if (!acl || !sgl) {
+ 		kfree(acl);
+ 		kfree(sgl);
+-		return -ENOMEM;
++		rc = -ENOMEM;
++		goto err_restore;
+ 	}
+ 	acl->n_acl_entries = 2;
+ 	acl->acl_entries[0].vmid = ipc->host_vmid;
+@@ -159,26 +200,104 @@
+ 	rc = ghd_rm_mem_share(GH_RM_MEM_TYPE_NORMAL, 0, label, acl, sgl, NULL,
+ 			      handle);
+ 	if (rc) {
+-		/* Best effort: return the range to the host on failure. */
+-		src = BIT_ULL(ipc->host_vmid) | BIT_ULL(ipc->peer_vmid);
+-		dst[0].vmid = ipc->host_vmid;
+-		dst[0].perm = 7;
+-		rc = qcom_scm_assign_mem(pa, size, &src, dst, 1);
++		dev_err(ipc->dev, "mitee msgq: mem_share failed for %pa+%zu: %d\n",
++			&pa, size, rc);
+ 	}
+ 	kfree(acl);
+ 	kfree(sgl);
++	if (!rc)
++		return 0;
++
++err_restore:
++	{
++		int rrc = mitee_ipc_restore_scm(ipc, pa, size);
++
++		if (rrc)
++			dev_err(ipc->dev, "mitee msgq: sharing rollback failed: %d\n",
++				rrc);
++	}
+ 	return rc;
+ }
+ 
+ static int mitee_ipc_unshare_static(struct mitee_ipc *ipc)
+ {
+-	int rc = 0;
++	u64 src;
++	struct qcom_scm_vmperm dst;
++	int rrc;
+ 
++	if (!ipc->static_handle && !ipc->static_scm_restore_pending)
++		return 0;
++	if (mitee_ipc_get_vmids(ipc)) {
++		dev_err(ipc->dev,
++			"mitee msgq: cannot resolve VMIDs; refusing to reclaim static memory\n");
++		return -EINVAL;
++	}
+ 	if (ipc->static_handle) {
+-		rc = ghd_rm_mem_reclaim(ipc->static_handle, 0);
++		rrc = ghd_rm_mem_reclaim(ipc->static_handle, 0);
++		if (rrc) {
++			dev_err(ipc->dev, "mitee msgq: static mem_reclaim failed: %d\n", rrc);
++			return rrc;
++		}
+ 		ipc->static_handle = 0;
+ 	}
+-	return rc;
++	/* R-P1-01: the memparcel is gone, but the SCM permission restore is
++	 * a separate operation.  Remember that it is still pending so a later
++	 * call can retry the assign without trying to reclaim the dead handle. */
++	ipc->static_scm_restore_pending = true;
++	src = BIT_ULL(ipc->host_vmid) | BIT_ULL(ipc->peer_vmid);
++	dst.vmid = ipc->host_vmid;
++	dst.perm = 7;
++	rrc = qcom_scm_assign_mem(ipc->shared_pa, ipc->shared_size, &src, &dst, 1);
++	if (rrc) {
++		dev_err(ipc->dev, "mitee msgq: static SCM permission restore failed: %d\n",
++			rrc);
++		return rrc;
++	}
++	ipc->static_scm_restore_pending = false;
++	return 0;
++}
++
++static int mitee_ipc_unshare_queue(struct mitee_ipc *ipc)
++{
++	u64 src;
++	struct qcom_scm_vmperm dst;
++	int rrc;
++
++	if (!ipc->msgq_handle_id && !ipc->queue_scm_restore_pending)
++		return 0;
++	if (mitee_ipc_get_vmids(ipc)) {
++		dev_err(ipc->dev,
++			"mitee msgq: cannot resolve VMIDs; refusing to reclaim queue memory\n");
++		return -EINVAL;
++	}
++	if (ipc->msgq_handle_id) {
++		rrc = ghd_rm_mem_reclaim(ipc->msgq_handle_id, 0);
++		if (rrc) {
++			dev_err(ipc->dev, "mitee msgq: queue mem_reclaim failed: %d\n", rrc);
++			return rrc;
++		}
++		ipc->msgq_handle_id = 0;
++	}
++	if (ipc->msgq_pa && ipc->msgq_size) {
++		/* R-P1-01: see mitee_ipc_unshare_static(). */
++		ipc->queue_scm_restore_pending = true;
++		src = BIT_ULL(ipc->host_vmid) | BIT_ULL(ipc->peer_vmid);
++		dst.vmid = ipc->host_vmid;
++		dst.perm = 7;
++		rrc = qcom_scm_assign_mem(ipc->msgq_pa, ipc->msgq_size, &src, &dst, 1);
++		if (rrc) {
++			dev_err(ipc->dev, "mitee msgq: queue SCM permission restore failed: %d\n",
++				rrc);
++			return rrc;
++		}
++		ipc->queue_scm_restore_pending = false;
++	} else if (ipc->queue_scm_restore_pending) {
++		/* A previous attempt had a range and failed; without the range
++		 * we cannot safely finish the restore.  Keep the pending bit. */
++		dev_err(ipc->dev, "mitee msgq: queue range missing for pending SCM restore\n");
++		return -EINVAL;
++	}
++	return 0;
+ }
+ 
+ static void mitee_ipc_send_raw(struct mitee_ipc *ipc,
+@@ -199,6 +318,18 @@
+ 	gh_memparcel_handle_t handle = 0;
+ 	int rc;
+ 
++	if (ipc->msgq_handle_id || ipc->queue_scm_restore_pending) {
++		/* Never overwrite a stale queue handle: that would leak the old
++		 * memparcel and keep the peer's old mapping alive.  A pending
++		 * SCM restore from an earlier failed attempt is retried here. */
++		rc = mitee_ipc_unshare_queue(ipc);
++		if (rc) {
++			dev_err(ipc->dev,
++				"mitee msgq: stale queue share cleanup failed: %d\n",
++				rc);
++			return;
++		}
++	}
+ 	memset(&msg, 0, sizeof(msg));
+ 	msg.magic = MITEE_MSG_MAGIC;
+ 	msg.type = 2;
+@@ -230,7 +361,7 @@
+ 	msg.arg[2] = ipc->msgq_size;
+ 	msg.arg[3] = handle;
+ 	msg.arg[4] = 0;
+-	mitee_ipc_send_raw(ipc, &msg, 0x28);
++	mitee_ipc_send_raw(ipc, &msg, sizeof(msg));
+ }
+ 
+ /*
+@@ -281,25 +412,47 @@
+ 		}
+ 		switch (msg.type) {
+ 		case 0:
++			/* Serialize every state transition with the RM notifier so a
++			 * late VM event cannot race a handshake and jump the state
++			 * backwards.  Only accept the next expected message for the
++			 * current state, and never acknowledge before the static range
++			 * was actually shared. */
++			mutex_lock(&ipc->state_lock);
++			if (READ_ONCE(ipc->exiting))
++				goto unlock_handshake;
++			if (msg.len != 0) {
++				pr_err("mitee msgq: incorrect msg length");
++				goto unlock_handshake;
++			}
+ 			switch (msg.msg_id) {
+ 			case 0:
+-				if (msg.len != 0)
+-					pr_err("mitee msgq: incorrect msg length");
+-				if (ipc->vm_state > 1)
+-					pr_err("mitee msgq: msgq state error");
++				if (!ipc->static_handle ||
++				    READ_ONCE(ipc->vm_state) != 1) {
++					pr_err("mitee msgq: unexpected handshake msg_id 0 in state %u\n",
++					       READ_ONCE(ipc->vm_state));
++					break;
++				}
+ 				msg.flags |= 0x8000;
+ 				mitee_ipc_send_raw(ipc, &msg, 0x28);
+ 				WRITE_ONCE(ipc->vm_state, 2);
+ 				break;
+ 			case 1:
+-				if (msg.len != 0)
+-					pr_err("mitee msgq: incorrect msg length");
++				if (!ipc->static_handle ||
++				    READ_ONCE(ipc->vm_state) != 2) {
++					pr_err("mitee msgq: unexpected handshake msg_id 1 in state %u\n",
++					       READ_ONCE(ipc->vm_state));
++					break;
++				}
+ 				msg.flags |= 0x8000;
+ 				mitee_ipc_handshake_msg1(ipc);
+ 				break;
+ 			case 2:
+-				if (msg.len != 0)
+-					pr_err("mitee msgq: incorrect msg length");
++				if (!ipc->static_handle || !ipc->msgq_handle_id ||
++				    READ_ONCE(ipc->vm_state) != 2) {
++					pr_err("mitee msgq: unexpected handshake msg_id 2 in state %u\n",
++					       READ_ONCE(ipc->vm_state));
++					break;
++				}
+ 				WRITE_ONCE(ipc->vm_state, 3);
+ 				break;
+ 			default:
+@@ -307,6 +460,8 @@
+ 				       msg.msg_id);
+ 				break;
+ 			}
++unlock_handshake:
++			mutex_unlock(&ipc->state_lock);
+ 			break;
+ 		case 1:
+ 			pr_err("mitee msgq: warining, should not reach here ");
+@@ -321,6 +476,12 @@
+ 				break;
+ 			}
+ 			spin_lock_irqsave(&ipc->ring.lock, flags);
++			/* M-P1-02: no ring request is waiting, so this is a late
++			 * response (or an unsolicited one); drop it. */
++			if (!ipc->ring.active_gen) {
++				spin_unlock_irqrestore(&ipc->ring.lock, flags);
++				break;
++			}
+ 			head = ipc->ring.head;
+ 			tail = ipc->ring.tail;
+ 			if ((head + 1) % ipc->ring.size != tail) {
+@@ -345,6 +506,12 @@
+ 				break;
+ 			}
+ 			spin_lock_irqsave(&ipc->fastcall.lock, flags);
++			/* M-P1-02: drop a reply that arrives while no fastcall
++			 * request is outstanding. */
++			if (!ipc->fastcall.active_gen) {
++				spin_unlock_irqrestore(&ipc->fastcall.lock, flags);
++				break;
++			}
+ 			if (!ipc->fastcall.flag) {
+ 				memcpy(ipc->fastcall.val, msg.arg,
+ 				       sizeof(msg.arg));
+@@ -368,6 +535,131 @@
+ 	return 0;
+ }
+ 
++/* Drop all in-flight reply state after the peer VM reset.  Completing both
++ * waiters makes a waiting round_trip return immediately instead of sleeping
++ * until its timeout; active_gen==0 makes the stale completion fail. */
++static void mitee_ipc_reset_channels(struct mitee_ipc *ipc)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&ipc->ring.lock, flags);
++	ipc->ring.head = 0;
++	ipc->ring.tail = 0;
++	ipc->ring.active_gen = 0;
++	spin_unlock_irqrestore(&ipc->ring.lock, flags);
++	spin_lock_irqsave(&ipc->fastcall.lock, flags);
++	ipc->fastcall.flag = 0;
++	ipc->fastcall.active_gen = 0;
++	memset(ipc->fastcall.val, 0, sizeof(ipc->fastcall.val));
++	spin_unlock_irqrestore(&ipc->fastcall.lock, flags);
++	complete(&ipc->ring.comp);
++	complete(&ipc->fastcall.comp);
++}
++
++static void mitee_ipc_vm_down_locked(struct mitee_ipc *ipc)
++{
++	int rc;
++
++	rc = mitee_ipc_unshare_queue(ipc);
++	if (rc)
++		dev_err(ipc->dev, "mitee msgq: queue unshare failed: %d", rc);
++	rc = mitee_ipc_unshare_static(ipc);
++	if (rc)
++		dev_err(ipc->dev, "mitee msgq: static unshare failed: %d", rc);
++	WRITE_ONCE(ipc->vm_state, 0);
++	mitee_ipc_reset_channels(ipc);
++}
++
++/* Share the static range for a new VM instance and enter handshake state 1.
++ * A duplicate READY/RUNNING while a handshake is already established
++ * (state >= 1) is a no-op: re-sharing it would invalidate the live peer
++ * mapping.  A state-0 entry must still retry cleanup left by a previous
++ * failed unshare/reclaim before sharing the static range.
++ *
++ * R-P1-04: RM status events may only prepare static sharing.  They must not
++ * set vm_state 2/3: state 3 is reserved for the private msg_id 0/1/2
++ * handshake after both the static and queue memparcels were shared.  A late
++ * RUNNING observation therefore leaves the IPC fail-closed (not ready) until
++ * the firmware actually starts and completes the handshake. */
++static int mitee_ipc_vm_up_locked(struct mitee_ipc *ipc)
++{
++	u32 state;
++	int rc;
++
++	if (READ_ONCE(ipc->exiting))
++		return -ESHUTDOWN;
++	state = READ_ONCE(ipc->vm_state);
++	if (state >= 1)
++		return 0;
++	/* R-P1-01/R-P1-03: retry cleanup left by the previous VM instance, but
++	 * keep going if only the queue cleanup fails; the handshake retries it. */
++	if (ipc->msgq_handle_id || ipc->queue_scm_restore_pending) {
++		rc = mitee_ipc_unshare_queue(ipc);
++		if (rc)
++			dev_err(ipc->dev,
++				"mitee msgq: stale queue share cleanup failed: %d\n",
++				rc);
++	}
++	if (ipc->static_handle || ipc->static_scm_restore_pending) {
++		rc = mitee_ipc_unshare_static(ipc);
++		if (rc) {
++			dev_err(ipc->dev,
++				"mitee msgq: stale static share cleanup failed: %d\n",
++				rc);
++			return rc;
++		}
++	}
++	rc = mitee_ipc_share_mem(ipc, ipc->shared_pa, ipc->shared_size,
++				 ipc->label, &ipc->static_handle);
++	if (rc) {
++		dev_err(ipc->dev, "mitee msgq: failed to share memory: %d", rc);
++		return rc;
++	}
++	WRITE_ONCE(ipc->vm_state, 1);
++	return 0;
++}
++
++/* Query the current RM VM state on probe.  The notifier only delivers future
++ * transitions, so a module loaded after the VM booted would otherwise never
++ * share the static range.  R-P1-04: RUNNING is treated like READY here; only
++ * the private handshake may raise vm_state to 3. */
++static void mitee_ipc_query_vm_status(struct mitee_ipc *ipc)
++{
++	struct gh_vm_status *st;
++	int rc;
++
++	mutex_lock(&ipc->state_lock);
++	if (READ_ONCE(ipc->exiting) || mitee_ipc_get_vmids(ipc))
++		goto out_unlock;
++	st = gh_rm_vm_get_status(ipc->peer_vmid);
++	if (IS_ERR_OR_NULL(st)) {
++		rc = IS_ERR(st) ? PTR_ERR(st) : -ENODATA;
++		if (rc != -EOPNOTSUPP && rc != -ENODEV)
++			dev_warn(ipc->dev,
++				 "mitee msgq: vm status query failed: %d\n", rc);
++		goto out_unlock;
++	}
++	switch (st->vm_status) {
++	case GH_RM_VM_STATUS_READY:
++		mitee_ipc_vm_up_locked(ipc);
++		break;
++	case GH_RM_VM_STATUS_RUNNING:
++		/* R-P1-04: do not bypass msg_id 0/1/2 after a late load. */
++		mitee_ipc_vm_up_locked(ipc);
++		break;
++	case GH_RM_VM_STATUS_RESET:
++	case GH_RM_VM_STATUS_INIT_FAILED:
++	case GH_RM_VM_STATUS_EXITED:
++	case GH_RM_VM_STATUS_RESET_FAILED:
++		mitee_ipc_vm_down_locked(ipc);
++		break;
++	default:
++		break;
++	}
++out_unlock:
++	mutex_unlock(&ipc->state_lock);
++}
++
+ static int mitee_ipc_rm_notify(struct notifier_block *nb,
+ 			       unsigned long event, void *data)
+ {
+@@ -379,35 +671,35 @@
+ 		u8 os_status;
+ 		u16 app_status;
+ 	} st;
+-	u16 peer, host;
+-	int rc;
+ 
+-	if (event != MITEE_RM_VM_STATUS_EVENT || !data)
++	if (event != GH_RM_NOTIF_VM_STATUS || !data)
+ 		return NOTIFY_OK;
+ 	memcpy(&st, data, sizeof(st));
+-	memset(&peer, 0, sizeof(peer));
+-	memset(&host, 0, sizeof(host));
+-	if (ghd_rm_get_vmid(GH_PRIMARY_VM, &host) ||
+-	    ghd_rm_get_vmid((enum gh_vm_names)ipc->peer_name, &peer))
+-		return NOTIFY_OK;
+-	if (st.vmid != peer)
+-		return NOTIFY_OK;
+-	if (st.vm_status == 2) {
+-		if (READ_ONCE(ipc->exiting))
+-			return NOTIFY_OK;
+-		ipc->host_vmid = host;
+-		ipc->peer_vmid = peer;
+-		WRITE_ONCE(ipc->vm_state, 1);
+-		rc = mitee_ipc_share_mem(ipc, ipc->shared_pa, ipc->shared_size,
+-					 ipc->label, &ipc->static_handle);
+-		if (rc)
+-			dev_err(ipc->dev, "mitee msgq: failed to share memory: %d",
+-				rc);
+-	} else if (st.vm_status == 0x0b) {
+-		mitee_ipc_unshare_static(ipc);
+-		/* Clean fix: the vendor leaves vm_state stale. */
+-		WRITE_ONCE(ipc->vm_state, 0);
++	mutex_lock(&ipc->state_lock);
++	if (READ_ONCE(ipc->exiting))
++		goto out_unlock;
++	if (mitee_ipc_get_vmids(ipc) || st.vmid != ipc->peer_vmid)
++		goto out_unlock;
++	switch (st.vm_status) {
++	case GH_RM_VM_STATUS_READY:
++		mitee_ipc_vm_up_locked(ipc);
++		break;
++	case GH_RM_VM_STATUS_RUNNING:
++		/* R-P1-04: RUNNING may share static memory but never completes
++		 * the handshake or raises an in-progress handshake to 3. */
++		mitee_ipc_vm_up_locked(ipc);
++		break;
++	case GH_RM_VM_STATUS_RESET:
++	case GH_RM_VM_STATUS_INIT_FAILED:
++	case GH_RM_VM_STATUS_EXITED:
++	case GH_RM_VM_STATUS_RESET_FAILED:
++		mitee_ipc_vm_down_locked(ipc);
++		break;
++	default:
++		break;
+ 	}
++out_unlock:
++	mutex_unlock(&ipc->state_lock);
+ 	return NOTIFY_OK;
+ }
+ 
+@@ -418,7 +710,12 @@
+ 
+ bool mitee_ipc_ready(void)
+ {
+-	return g_ipc && g_ipc->present && READ_ONCE(g_ipc->vm_state) == 3;
++	/* R-P1-04: vm_state 3 is only reachable through the private msg_id
++	 * 0/1/2 handshake.  Also require both memparcel handles so a partial or
++	 * corrupted state can never open the TEE call gate. */
++	return g_ipc && g_ipc->present && READ_ONCE(g_ipc->vm_state) == 3 &&
++	       READ_ONCE(g_ipc->static_handle) &&
++	       READ_ONCE(g_ipc->msgq_handle_id);
+ }
+ 
+ int mitee_ipc_round_trip(u64 args[5])
+@@ -426,7 +723,7 @@
+ 	struct mitee_ipc *ipc = g_ipc;
+ 	struct mitee_ipc_msg msg;
+ 	unsigned long timeout;
+-	u32 cmd;
++	u32 cmd, gen;
+ 	int rc = 0;
+ 
+ 	if (!ipc || !ipc->present || !args)
+@@ -465,23 +762,39 @@
+ 
+ 		msg.type = 3;
+ 		memcpy(msg.arg, args, sizeof(msg.arg));
++		gen = ++ipc->next_gen;
++		if (!gen)
++			gen = ++ipc->next_gen;
++		/* M-P1-02: discard any stale replies and arm a new request
++		 * generation before sending. */
++		spin_lock_irqsave(&ipc->ring.lock, flags);
++		ipc->ring.head = 0;
++		ipc->ring.tail = 0;
++		ipc->ring.active_gen = gen;
++		spin_unlock_irqrestore(&ipc->ring.lock, flags);
+ 		reinit_completion(&ipc->ring.comp);
+-		mitee_ipc_send_raw(ipc, &msg, 0x28);
++		mitee_ipc_send_raw(ipc, &msg, sizeof(msg));
+ 		timeout = wait_for_completion_timeout(&ipc->ring.comp,
+ 						      MITEE_IPC_TIMEOUT_JIFFIES);
+ 		if (!timeout) {
++			spin_lock_irqsave(&ipc->ring.lock, flags);
++			ipc->ring.active_gen = 0;
++			ipc->ring.head = 0;
++			ipc->ring.tail = 0;
++			spin_unlock_irqrestore(&ipc->ring.lock, flags);
+ 			rc = -ETIMEDOUT;
+ 			goto out;
+ 		}
+ 		spin_lock_irqsave(&ipc->ring.lock, flags);
+ 		head = ipc->ring.head;
+ 		tail = ipc->ring.tail;
+-		if (head == tail) {
++		if (head == tail || !ipc->ring.active_gen) {
+ 			rc = -EIO;
+ 		} else {
+ 			memcpy(args, ipc->ring.entries[tail], sizeof(msg.arg));
+ 			ipc->ring.tail = (tail + 1) % ipc->ring.size;
+ 		}
++		ipc->ring.active_gen = 0;
+ 		spin_unlock_irqrestore(&ipc->ring.lock, flags);
+ 	} else {
+ 		unsigned long flags;
+@@ -489,22 +802,38 @@
+ 
+ 		msg.type = 2;
+ 		memcpy(msg.arg, args, sizeof(msg.arg));
++		gen = ++ipc->next_gen;
++		if (!gen)
++			gen = ++ipc->next_gen;
+ 		reinit_completion(&ipc->fastcall.comp);
+ 		spin_lock_irqsave(&ipc->fastcall.lock, flags);
+ 		ipc->fastcall.flag = 0;
++		ipc->fastcall.active_gen = gen;
++		memset(ipc->fastcall.val, 0, sizeof(ipc->fastcall.val));
+ 		spin_unlock_irqrestore(&ipc->fastcall.lock, flags);
+-		mitee_ipc_send_raw(ipc, &msg, 0x28);
++		mitee_ipc_send_raw(ipc, &msg, sizeof(msg));
+ 		timeout = wait_for_completion_timeout(&ipc->fastcall.comp,
+ 						      MITEE_IPC_TIMEOUT_JIFFIES);
+ 		if (!timeout) {
++			spin_lock_irqsave(&ipc->fastcall.lock, flags);
++			ipc->fastcall.flag = 0;
++			ipc->fastcall.active_gen = 0;
++			spin_unlock_irqrestore(&ipc->fastcall.lock, flags);
+ 			rc = -ETIMEDOUT;
+ 			goto out;
+ 		}
+ 		spin_lock_irqsave(&ipc->fastcall.lock, flags);
+-		if (ipc->fastcall.flag) {
++		if (ipc->fastcall.flag && ipc->fastcall.active_gen == gen) {
+ 			memcpy(args, ipc->fastcall.val, sizeof(msg.arg));
+ 			ipc->fastcall.flag = 0;
++			ipc->fastcall.active_gen = 0;
++			memset(ipc->fastcall.val, 0, sizeof(ipc->fastcall.val));
+ 			got = true;
++		} else {
++			/* Mismatched/stale reply: do not consume it as this
++			 * request's result. */
++			ipc->fastcall.flag = 0;
++			ipc->fastcall.active_gen = 0;
+ 		}
+ 		spin_unlock_irqrestore(&ipc->fastcall.lock, flags);
+ 		if (!got)
+@@ -553,10 +882,10 @@
+ 		int rc;
+ 
+ 		memcpy(chunk, (const u8 *)data + off, n);
+-		/* First chunk carries the total length (decomp L2781);
+-		 * later chunks use flags (0x3 << 40) (decomp L2801).
+-		 */
+-		args[1] = token | ((u64)total << 48) |
++		/* M-P1-01 (decomp L2781/L2801): the first chunk's length field is
++		 * the total transfer length with bit42; later chunks carry their own
++		 * chunk length and flags (0x3 << 40). */
++		args[1] = token | ((u64)(first ? total : n) << 48) |
+ 			  (first ? (1ULL << 42) : (3ULL << 40));
+ 		memcpy(&args[2], chunk, 8);
+ 		memcpy(&args[3], chunk + 8, 8);
+@@ -593,6 +922,7 @@
+ 	ipc->dev = dev;
+ 	ipc->msgq_label = 0;
+ 	mutex_init(&ipc->rt_lock);
++	mutex_init(&ipc->state_lock);
+ 	spin_lock_init(&ipc->ring.lock);
+ 	init_completion(&ipc->ring.comp);
+ 	ipc->ring.size = MITEE_IPC_RING_SIZE;
+@@ -611,7 +941,21 @@
+ 		goto err_free;
+ 	}
+ 	ipc->master = true;
+-	of_property_read_u32(np, "peer-name", &ipc->peer_name);
++	rc = of_property_read_u32(np, "peer-name", &ipc->peer_name);
++	if (rc) {
++		dev_err(dev, "mitee msgq: peer-name property is required");
++		goto err_free;
++	}
++	if (!ipc->peer_name || ipc->peer_name >= GH_VM_MAX) {
++		dev_err(dev, "mitee msgq: invalid peer-name %u", ipc->peer_name);
++		rc = -EINVAL;
++		goto err_free;
++	}
++	if (mitee_ipc_get_vmids(ipc)) {
++		dev_err(dev, "mitee msgq: cannot resolve host/peer VMIDs");
++		rc = -EINVAL;
++		goto err_free;
++	}
+ 
+ 	shm_np = of_parse_phandle(np, "shared-buffer", 0);
+ 	if (shm_np) {
+@@ -637,26 +981,22 @@
+ 		ipc->res_end = ipc->shared_pa + ipc->shared_size - 1;
+ 	}
+ 
+-	ipc->rm_nb.notifier_call = mitee_ipc_rm_notify;
+-	ipc->rm_nb.priority = INT_MAX;
+-	rc = gh_rm_register_notifier(&ipc->rm_nb);
+-	if (rc)
+-		dev_warn(dev, "mitee msgq: rm notifier register failed %d", rc);
+-	else
+-		ipc->nb_registered = true;
+-
++	/* R-P1-04: start the receive side before registering the RM notifier or
++	 * querying the VM state.  Both paths can share the static range and make
++	 * the firmware start msg_id 0/1/2, so the receiver must already be able
++	 * to read and answer those messages first. */
++	if (mitee_global) {
++		ipc->msgq_pa = (u64)mitee_global->queue.pa;
++		ipc->msgq_size = mitee_global->queue.size;
++	}
+ 	ipc->msgq_handle = gh_msgq_register(MITEE_MSGQ_LABEL);
+ 	if (IS_ERR_OR_NULL(ipc->msgq_handle)) {
+ 		rc = ipc->msgq_handle ? PTR_ERR(ipc->msgq_handle) : -ENODEV;
+ 		ipc->msgq_handle = NULL;
+ 		dev_err(dev, "mitee msgq: register label %d failed %d",
+-			MITEE_MSGQ_LABEL, rc);
++		MITEE_MSGQ_LABEL, rc);
+ 		goto err_cleanup;
+ 	}
+-	if (mitee_global) {
+-		ipc->msgq_pa = (u64)mitee_global->queue.pa;
+-		ipc->msgq_size = mitee_global->queue.size;
+-	}
+ 	ipc->recv_task = kthread_run(mitee_ipc_recv_thread, ipc,
+ 				     "mitee_msgq_recv_task");
+ 	if (IS_ERR(ipc->recv_task)) {
+@@ -665,6 +1005,18 @@
+ 		dev_err(dev, "mitee msgq: recv thread failed %d", rc);
+ 		goto err_cleanup;
+ 	}
++	ipc->rm_nb.notifier_call = mitee_ipc_rm_notify;
++	ipc->rm_nb.priority = INT_MAX;
++	rc = gh_rm_register_notifier(&ipc->rm_nb);
++	if (rc) {
++		dev_err(dev, "mitee msgq: rm notifier register failed %d", rc);
++		goto err_cleanup;
++	}
++	ipc->nb_registered = true;
++	/* The notifier only reports future transitions; query the current VM
++	 * state after the receiver is live.  R-P1-04: the query can only prepare
++	 * static sharing/handshake state 1, never state 3. */
++	mitee_ipc_query_vm_status(ipc);
+ 	ipc->present = true;
+ 	platform_set_drvdata(pdev, ipc);
+ 	g_ipc = ipc;
+@@ -673,14 +1025,36 @@
+ 	return 0;
+ 
+ err_cleanup:
+-	mitee_ipc_unshare_static(ipc);
+-	if (ipc->nb_registered)
++	/* Stop the receiver before unregistering the msgq or freeing state. */
++	if (ipc->recv_task) {
++		WRITE_ONCE(ipc->exiting, true);
++		kthread_stop(ipc->recv_task);
++		ipc->recv_task = NULL;
++	}
++	if (ipc->nb_registered) {
+ 		gh_rm_unregister_notifier(&ipc->rm_nb);
++		ipc->nb_registered = false;
++	}
++	{
++		int qrc = mitee_ipc_unshare_queue(ipc);
++		int src = mitee_ipc_unshare_static(ipc);
++
++		if (qrc)
++			dev_err(dev, "mitee msgq: queue unshare failed: %d", qrc);
++		if (src)
++			dev_err(dev, "mitee msgq: static unshare failed: %d", src);
++		if (qrc && mitee_global)
++			mitee_global->queue_release_blocked = true;
++		if (ipc->dma_va) {
++			if (qrc || src)
++				dev_err(dev, "mitee msgq: peer still owns shared memory; refusing to free DMA buffer");
++			else
++				dma_free_coherent(dev, ipc->shared_size,
++						  ipc->dma_va, ipc->shared_pa);
++		}
++	}
+ 	if (ipc->msgq_handle)
+ 		gh_msgq_unregister(ipc->msgq_handle);
+-	if (ipc->dma_va)
+-		dma_free_coherent(dev, ipc->shared_size, ipc->dma_va,
+-				  ipc->shared_pa);
+ err_free:
+ 	kfree(ipc);
+ 	return rc;
+@@ -696,16 +1070,32 @@
+ 	WRITE_ONCE(ipc->exiting, true);
+ 	if (ipc->recv_task)
+ 		kthread_stop(ipc->recv_task);
++	if (ipc->nb_registered) {
++		gh_rm_unregister_notifier(&ipc->rm_nb);
++		ipc->nb_registered = false;
++	}
++	{
++		int qrc = mitee_ipc_unshare_queue(ipc);
++		int src = mitee_ipc_unshare_static(ipc);
++
++		if (qrc)
++			dev_err(ipc->dev, "mitee msgq: queue unshare failed: %d", qrc);
++		if (src)
++			dev_err(ipc->dev, "mitee msgq: static unshare failed: %d", src);
++		if (qrc && mitee_global && mitee_global->ipc == ipc)
++			mitee_global->queue_release_blocked = true;
++		if (ipc->dma_va) {
++			if (qrc || src)
++				dev_err(ipc->dev, "mitee msgq: peer still owns shared memory; refusing to free DMA buffer");
++			else
++				dma_free_coherent(ipc->dev, ipc->shared_size,
++						  ipc->dma_va, ipc->shared_pa);
++		}
++	}
+ 	if (ipc->msgq_handle) {
+ 		gh_msgq_unregister(ipc->msgq_handle);
+ 		ipc->msgq_handle = NULL;
+ 	}
+-	if (ipc->nb_registered)
+-		gh_rm_unregister_notifier(&ipc->rm_nb);
+-	mitee_ipc_unshare_static(ipc);
+-	if (ipc->dma_va)
+-		dma_free_coherent(ipc->dev, ipc->shared_size, ipc->dma_va,
+-				  ipc->shared_pa);
+ 	if (mitee_global && mitee_global->ipc == ipc)
+ 		mitee_global->ipc = NULL;
+ 	if (g_ipc == ipc)
+diff -ruN a/mitee/src/mitee_shm_rm.c b/mitee/src/mitee_shm_rm.c
+--- a/mitee/src/mitee_shm_rm.c	2026-12-17 14:26:37.797137074 +0800
++++ b/mitee/src/mitee_shm_rm.c	2026-12-17 11:30:25.025889905 +0800
+@@ -10,11 +10,10 @@
+  * Unregister/free reverses this with ghd_rm_mem_reclaim(), hyp_assign_table()
+  * back to the host, and sg_free_table().
+  *
+- * Deviation from the vendor flow (documented in SUMMARY.md): the vendor
+- * also sends RPC cmd 5 to MiTEE before reclaiming; we do not, because the
+- * shm's tee_context may already be gone at the final tee_shm_put() and the
+- * RPC helper must not be called during teardown.  This remains tracked as
+- * the runtime part of U52.
++ * M-P1-06: the vendor also sends RPC cmd 5 to MiTEE before reclaiming.  The
++ * SHM owns a context reference now, so the normal teardown path still has a
++ * valid tee_context for that call.  It is made before ghd_rm_mem_reclaim()
++ * and outside all object locks; errors are logged but reclaim still runs.
+  *
+  * UNVERIFIED U52 (runtime): ghd_rm_mem_share()/hyp_assign_table() behaviour
+  * on 6.18, the peer VMID obtained from the DT peer-name, and whether the
+@@ -233,6 +232,35 @@
+ 	mitee_rm_reclaim_parcel(parcel);
+ }
+ 
++/* M-P1-06: tell MiTEE to drop its memref before Linux reclaims the parcel.
++ * Mirrors vendor mitee_msgq_shm_unregister (decomp 4034-4064): cmd=5,
++ * one param with attr=5 and c=handle.  The vendor continues reclaim even if
++ * the RPC fails, so this is best-effort. */
++void mitee_shm_rm_notify_free(struct mitee_shm *shm, struct mitee_ctx *ctx)
++{
++	struct mitee_msg_arg *arg;
++	struct mitee_msg_param *p;
++	int rc;
++
++	if (!shm || !ctx || ctx->supp || !shm->sec_handle)
++		return;
++	if (!mitee_ipc_ready())
++		return;
++	arg = kzalloc(0x40, GFP_KERNEL);
++	if (!arg)
++		return;
++	arg->cmd = 5;
++	arg->num_params = 1;
++	p = (struct mitee_msg_param *)(arg + 1);
++	p[0].attr = 5;
++	p[0].c = shm->sec_handle;
++	rc = mitee_do_call_with_arg(ctx, arg);
++	if (rc)
++		pr_warn("mitee_dlkm: Unregister SHM id 0x%x rc %d\n",
++			shm->sec_handle, rc);
++	kfree(arg);
++}
++
+ void mitee_shm_rm_cleanup(void)
+ {
+ 	struct mitee_rm_parcel *parcel;
+diff -ruN a/mitee/src/mitee_supp.c b/mitee/src/mitee_supp.c
+--- a/mitee/src/mitee_supp.c	2026-12-17 14:26:37.797485560 +0800
++++ b/mitee/src/mitee_supp.c	2026-12-17 11:46:47.779910675 +0800
+@@ -5,25 +5,59 @@
+  * with defensive handling of malformed requests.
+  */
+ #include "mitee.h"
++#include <linux/jiffies.h>
+ 
+ #define MITEE_SUPP_MAX_PARAMS	31
+ #define MITEE_SUPP_MAX_BUF	0x400
+ #define TEE_ERR_COMM		0xffff000eU
++#define MITEE_SUPP_TIMEOUT_MS	10000
+ 
+ #define TEE_SUPP_ATTR_SHM	0x103U
+ 
+-static struct mitee_supp_req *mitee_supp_take_pending(struct mitee_dev *dev)
++static void mitee_supp_req_free(struct mitee_supp_req *req)
+ {
++	if (!req)
++		return;
++	kfree(req->params);
++	kfree(req);
++}
++
++/* Mark the delivered request complete under supp_lock.  Returns true when
++ * the waiter timed out/abandoned it earlier, so the caller (not the waiter)
++ * owns the final free. */
++static bool mitee_supp_finish_current_locked(struct mitee_dev *dev,
++					     struct mitee_supp_req *req,
++					     u32 ret)
++{
++	req->ret = ret;
++	req->completed = true;
++	dev->supp_current = NULL;
++	dev->supp_next_id = UINT_MAX;
++	complete(&req->done);
++	return req->abandoned;
++}
++
++static struct mitee_supp_req *mitee_supp_take_pending(struct mitee_ctx *ctx)
++{
++	struct mitee_dev *dev = ctx->dev;
+ 	struct mitee_supp_req *req = NULL;
+ 
+ 	for (;;) {
+ 		if (wait_event_interruptible(dev->supp_wq,
+-					     READ_ONCE(dev->supp_pending) != NULL))
++					     READ_ONCE(dev->supp_pending) != NULL ||
++					     READ_ONCE(dev->supp_ctx) != ctx))
+ 			return ERR_PTR(-ERESTARTSYS);
+ 		mutex_lock(&dev->supp_lock);
++		if (dev->supp_ctx != ctx) {
++			mutex_unlock(&dev->supp_lock);
++			return ERR_PTR(-ENODEV);
++		}
+ 		req = dev->supp_pending;
+ 		if (req) {
+ 			dev->supp_pending = NULL;
++			/* Publish the current request atomically with the dequeue so a
++			 * waiter timeout can always tell where its request lives. */
++			dev->supp_current = req;
+ 			break;
+ 		}
+ 		mutex_unlock(&dev->supp_lock);
+@@ -37,56 +71,96 @@
+ {
+ 	struct mitee_dev *dev = ctx->dev;
+ 	struct mitee_supp_req *req;
+-	int rc;
++	long wr;
++	int ret, rc;
++	bool done = false;
+ 
+ 	if (num_params > 6)
+ 		return -EINVAL;
++	if (num_params && !params)
++		return -EINVAL;
+ 
+ 	req = kzalloc(sizeof(*req), GFP_KERNEL);
+ 	if (!req)
+ 		return -ENOMEM;
+ 	req->cmd = cmd;
+ 	req->num_params = num_params;
+-	req->params = params;
++	if (num_params) {
++		req->params = kmalloc(num_params * sizeof(*params), GFP_KERNEL);
++		if (!req->params) {
++			kfree(req);
++			return -ENOMEM;
++		}
++		memcpy(req->params, params, num_params * sizeof(*params));
++	}
+ 	req->ret = TEE_ERR_COMM;
+ 	init_completion(&req->done);
+ 
+ 	mutex_lock(&dev->supp_lock);
+ 	if (!dev->supp_ctx) {
+ 		mutex_unlock(&dev->supp_lock);
+-		kfree(req);
++		mitee_supp_req_free(req);
+ 		/* No supplicant: report TEE_ERROR_COMMUNICATION (SPEC §4.8). */
+ 		return TEE_ERR_COMM;
+ 	}
+-	if (dev->supp_pending) {
++	/* Explicitly single-outstanding: a request is either queued or delivered
++	 * to the supplicant.  Concurrent TEE calls get a bounded -EBUSY rather
++	 * than overwriting the current request. */
++	if (dev->supp_pending || dev->supp_current) {
+ 		mutex_unlock(&dev->supp_lock);
+-		kfree(req);
++		mitee_supp_req_free(req);
+ 		return -EBUSY;
+ 	}
+ 	req->id = ++dev->supp_id_gen;
++	if (!req->id)
++		req->id = ++dev->supp_id_gen;
+ 	dev->supp_pending = req;
+ 	wake_up_interruptible(&dev->supp_wq);
+ 	mutex_unlock(&dev->supp_lock);
+ 
+-	rc = wait_for_completion_interruptible(&req->done);
+-	if (rc) {
+-		bool taken;
+-
++	wr = wait_for_completion_interruptible_timeout(&req->done,
++						       msecs_to_jiffies(MITEE_SUPP_TIMEOUT_MS));
++	if (wr > 0) {
+ 		mutex_lock(&dev->supp_lock);
+-		taken = (dev->supp_pending != req);
+-		if (!taken)
+-			dev->supp_pending = NULL;
++		ret = req->ret;
+ 		mutex_unlock(&dev->supp_lock);
+-		if (!taken) {
+-			/* The request never reached the supplicant. */
+-			kfree(req);
+-			return TEE_ERR_COMM;
+-		}
+-		/* The supplicant already took it; wait for its answer. */
+-		wait_for_completion(&req->done);
++		if (req->num_params)
++			memcpy(params, req->params,
++			       req->num_params * sizeof(*params));
++		mitee_supp_req_free(req);
++		return ret;
++	}
++
++	/* Timeout (0) or a signal (<0).  The request may still be pending, may
++	 * already have been delivered and completed, or may now be abandoned by
++	 * us with the supplicant still owning the current slot. */
++	rc = wr == 0 ? -ETIMEDOUT : (int)wr;
++	mutex_lock(&dev->supp_lock);
++	if (dev->supp_pending == req) {
++		dev->supp_pending = NULL;
++		mutex_unlock(&dev->supp_lock);
++		mitee_supp_req_free(req);
++		return rc;
++	}
++	if (req->completed) {
++		done = true;
++		ret = req->ret;
++	} else if (dev->supp_current == req) {
++		/* The supplicant already took it.  It must not touch the caller's
++		 * buffers anymore, so keep only the request-owned parameters and
++		 * let the later send/release free the request. */
++		req->abandoned = true;
++	} else {
++		req->abandoned = true;
++	}
++	mutex_unlock(&dev->supp_lock);
++	if (done) {
++		if (req->num_params)
++			memcpy(params, req->params,
++			       req->num_params * sizeof(*params));
++		mitee_supp_req_free(req);
++		return ret;
+ 	}
+-	rc = req->ret;
+-	kfree(req);
+ 	return rc;
+ }
+ 
+@@ -137,7 +211,7 @@
+ 	}
+ 	reserved = (*(u64 *)(kbuf + 8) == 0x100);
+ 
+-	req = mitee_supp_take_pending(dev);
++	req = mitee_supp_take_pending(ctx);
+ 	if (IS_ERR(req)) {
+ 		ret = PTR_ERR(req);
+ 		goto out_free;
+@@ -150,17 +224,17 @@
+ 		 * interrupted TEE thread waiting for completion.)
+ 		 */
+ 		mutex_lock(&dev->supp_lock);
+-		dev->supp_current = NULL;
+-		dev->supp_next_id = UINT_MAX;
+-		mutex_unlock(&dev->supp_lock);
+-		req->ret = TEE_ERR_COMM;
+-		complete(&req->done);
++		if (mitee_supp_finish_current_locked(dev, req, TEE_ERR_COMM)) {
++			mutex_unlock(&dev->supp_lock);
++			mitee_supp_req_free(req);
++		} else {
++			mutex_unlock(&dev->supp_lock);
++		}
+ 		ret = -EINVAL;
+ 		goto out_free;
+ 	}
+ 
+ 	mutex_lock(&dev->supp_lock);
+-	dev->supp_current = req;
+ 	if (reserved)
+ 		dev->supp_next_id = UINT_MAX;
+ 	else
+@@ -200,20 +274,22 @@
+ 
+ out_requeue:
+ 	mutex_lock(&dev->supp_lock);
+-	dev->supp_current = NULL;
+-	dev->supp_next_id = UINT_MAX;
+-	mutex_unlock(&dev->supp_lock);
+-	req->ret = TEE_ERR_COMM;
+-	complete(&req->done);
++	if (mitee_supp_finish_current_locked(dev, req, TEE_ERR_COMM)) {
++		mutex_unlock(&dev->supp_lock);
++		mitee_supp_req_free(req);
++	} else {
++		mutex_unlock(&dev->supp_lock);
++	}
+ 	goto out_free;
+ 
+ out_fail_req:
+ 	mutex_lock(&dev->supp_lock);
+-	dev->supp_current = NULL;
+-	dev->supp_next_id = UINT_MAX;
+-	mutex_unlock(&dev->supp_lock);
+-	req->ret = TEE_ERR_COMM;
+-	complete(&req->done);
++	if (mitee_supp_finish_current_locked(dev, req, TEE_ERR_COMM)) {
++		mutex_unlock(&dev->supp_lock);
++		mitee_supp_req_free(req);
++	} else {
++		mutex_unlock(&dev->supp_lock);
++	}
+ out_free:
+ 	kfree(kbuf);
+ 	return ret;
+@@ -223,6 +299,7 @@
+ {
+ 	struct mitee_dev *dev = ctx->dev;
+ 	struct mitee_supp_req *req;
++	bool free_req;
+ 	u8 *kbuf = NULL;
+ 	u32 hdr[2], n, skip = 0, i;
+ 	size_t need;
+@@ -287,10 +364,14 @@
+ 		}
+ 	}
+ 	req->ret = hdr[0];
++	req->completed = true;
+ 	dev->supp_current = NULL;
+ 	dev->supp_next_id = UINT_MAX;
+ 	complete(&req->done);
++	free_req = req->abandoned;
+ 	mutex_unlock(&dev->supp_lock);
++	if (free_req)
++		mitee_supp_req_free(req);
+ out_free:
+ 	kfree(kbuf);
+ 	return ret;
+@@ -298,22 +379,33 @@
+ 
+ void mitee_supp_release(struct mitee_dev *dev)
+ {
+-	struct mitee_supp_req *req;
++	struct mitee_supp_req *pending, *cur;
++	bool free_pending = false, free_current = false;
+ 
+ 	mutex_lock(&dev->supp_lock);
+-	req = dev->supp_pending;
++	pending = dev->supp_pending;
+ 	dev->supp_pending = NULL;
+-	if (req) {
+-		req->ret = TEE_ERR_COMM;
+-		complete(&req->done);
++	if (pending) {
++		pending->ret = TEE_ERR_COMM;
++		pending->completed = true;
++		complete(&pending->done);
++		free_pending = pending->abandoned;
+ 	}
+-	req = dev->supp_current;
++	cur = dev->supp_current;
+ 	dev->supp_current = NULL;
+-	if (req) {
+-		req->ret = TEE_ERR_COMM;
+-		complete(&req->done);
++	if (cur && cur != pending) {
++		cur->ret = TEE_ERR_COMM;
++		cur->completed = true;
++		complete(&cur->done);
++		free_current = cur->abandoned;
++	} else if (cur) {
++		free_current = false;
+ 	}
+ 	dev->supp_next_id = UINT_MAX;
+ 	mutex_unlock(&dev->supp_lock);
+ 	wake_up_interruptible(&dev->supp_wq);
++	if (free_pending)
++		mitee_supp_req_free(pending);
++	if (free_current)
++		mitee_supp_req_free(cur);
+ }
+diff -ruN a/mitee/src/mitee_tui.c b/mitee/src/mitee_tui.c
+--- a/mitee/src/mitee_tui.c	2026-12-17 14:26:37.797644195 +0800
++++ b/mitee/src/mitee_tui.c	2026-12-17 11:49:12.519906476 +0800
+@@ -1,14 +1,15 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /*
+  * MiTEE TUI character devices /dev/mitee-tui and /dev/mitee-tui-supp
+- * (SPEC §8).  The vendor code keeps the TUI command path in a firmware
+- * RPC callback; this driver exposes the same eight ioctls, the poll
+- * wakeup and the TUI shared-memory fds, but does not yet source TUI
+- * command callbacks from the firmware (see SPEC §8/§10).
++ * (SPEC §8).  The vendor command path depends on a firmware RPC 0x5a
++ * callback and on transporting a tee_shm pointer in params[2].c.  Neither
++ * the callback registration nor that pointer/token translation can be
++ * verified offline, so U45/U46 remain BLOCKED for a full implementation.
+  *
+- * UNVERIFIED U45/U46: the vendor RPC 0x5a callback path is not wired
+- * up, so user_cmd/rsp_valid/event_active have no firmware producer and
+- * the 0x7403 response protocol lacks the vendor cmdid/timeout table.
++ * Safe degradation: mitee_tui_init() does not create /dev/mitee-tui or
++ * /dev/mitee-tui-supp and does not call SMC connect/signal.  The disabled
++ * ioctl code below is kept only as the future implementation sketch; no
++ * firmware event can reach it.  Core RPC 0x5a also returns NOT_SUPPORTED.
+  */
+ #include "mitee.h"
+ #include <linux/poll.h>
+@@ -372,7 +373,7 @@
+ 	.release = tui_release,
+ };
+ 
+-static struct mitee_tui *tui_state_alloc(void)
++static __maybe_unused struct mitee_tui *tui_state_alloc(void)
+ {
+ 	struct mitee_tui *tui;
+ 
+@@ -389,7 +390,7 @@
+ 	return tui;
+ }
+ 
+-static int tui_register_one(struct mitee_tui *tui, bool supp)
++static __maybe_unused int tui_register_one(struct mitee_tui *tui, bool supp)
+ {
+ 	struct class **cls = supp ? &tui->supp_cls : &tui->cls;
+ 	struct cdev *cdev = supp ? &tui->supp_cdev : &tui->cdev;
+@@ -446,29 +447,8 @@
+ 
+ int mitee_tui_init(void)
+ {
+-	struct mitee_tui *tui;
+-	int rc;
+-
+-	tui = tui_state_alloc();
+-	if (!tui)
+-		return -ENOMEM;
+-	g_tui = tui;
+-	rc = tui_register_one(tui, false);
+-	if (rc)
+-		goto err_free;
+-	rc = tui_register_one(tui, true);
+-	if (rc)
+-		goto err_clnt;
+-	tui->token = mitee_smc_notify_connect(0, 0x0a0b0c0d);
+-	dev_info(tui->dev, "%s: get mitee_tui connect token: %x",
+-		 "mitee_tui_init", tui->token);
+-	return 0;
+-err_clnt:
+-	tui_unregister_one(tui, false);
+-err_free:
+-	g_tui = NULL;
+-	kfree(tui);
+-	return rc;
++	pr_warn_once("mitee_dlkm: TUI devices disabled: firmware RPC 0x5a path is not verified\n");
++	return -EOPNOTSUPP;
+ }
+ 
+ void mitee_tui_exit(void)

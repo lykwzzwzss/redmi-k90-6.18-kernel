@@ -1,0 +1,30 @@
+--- a/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c
++++ b/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c
+@@ -41,7 +41,7 @@
+ #define PINCTRL_STATE_SUSPEND		"pmx_ts_suspend"
+ #define PINCTRL_STATE_BOOT			"pmx_ts_boot"
+ 
+-#define HTC_PROJECT_CFG_NAME		"warsaw_gtp_thp_config.ini"
++#define HTC_PROJECT_CFG_NAME		"annibale_gtp_thp_config.ini"
+ 
+ #ifdef CONFIG_TOUCH_BOOST
+ #define EVENT_INPUT 0x1
+@@ -2039,10 +2039,16 @@
+ #endif
+ 
+ 	/* set input parameters */
++	/*
++	 * Match the stock p11/annibale driver: the MT ranges are inclusive and
++	 * must be panel_max_x/y - 1.  The touchfeature HAL validates
++	 * EVIOCGABS(ABS_MT_POSITION_X/Y).maximum ==
++	 * x_resolution * super_resolution_factor - 1.
++	 */
+ 	input_set_abs_params(input_dev, ABS_MT_POSITION_X,
+-				0, ts_bdata->panel_max_x, 0, 0);
++				0, ts_bdata->panel_max_x - 1, 0, 0);
+ 	input_set_abs_params(input_dev, ABS_MT_POSITION_Y,
+-				0, ts_bdata->panel_max_y, 0, 0);
++				0, ts_bdata->panel_max_y - 1, 0, 0);
+ 	input_set_abs_params(input_dev, ABS_MT_TOUCH_MAJOR,
+ 				0, ts_bdata->panel_max_w, 0, 0);
+ 	input_set_abs_params(input_dev, ABS_MT_WIDTH_MAJOR,

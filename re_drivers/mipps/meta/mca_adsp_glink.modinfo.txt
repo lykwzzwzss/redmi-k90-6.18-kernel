@@ -1,0 +1,11 @@
+
+String dump of section '.modinfo':
+  [     0]  description=mca glink driver
+  [    1d]  author=liyuze1@xiaomi.com
+  [    37]  license=GPL v2
+  [    46]  vermagic=6.6.57-android15-8-g285eafa240f9-4k SMP preempt mod_unload modversions aarch64
+  [    9e]  name=mca_adsp_glink
+  [    b2]  intree=Y
+  [    bb]  scmversion=g285eafa240f9
+  [    d4]  depends=mca_log,qti_pmic_glink
+

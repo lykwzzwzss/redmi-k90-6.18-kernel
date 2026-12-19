@@ -1,0 +1,63 @@
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
+
+package(default_visibility = ["//visibility:public"])
+
+_TOUCH_SRC_COMMON_COPTS = [
+    "-Wno-error",
+    "-include",
+    "xiaomi_touch.h",
+    "-DBUILD_TIMESTAMP=\"2025-08-19T00:00:00Z\"",
+]
+
+_TOUCH_SRC_COMMON_INCLUDES = [
+    "warsaw/config",
+    "warsaw/xiaomi",
+    ".",
+]
+
+_TOUCH_SRC_COMMON_DEFINES = [
+    "TOUCH_THP_SUPPORT",
+    "TOUCH_FOD_SUPPORT",
+    "THP_V4_ENABLE",
+    "TOUCH_SPI_CS_CLK_DELAY",
+    "CONFIG_TRUSTED_TOUCH",
+]
+
+ddk_module(
+    name = "sun_perf_xiaomi_touch",
+    out = "xiaomi_touch.ko",
+    srcs = glob([
+        "warsaw/xiaomi/*.c",
+        "warsaw/xiaomi/*.h",
+        "warsaw/config/xiaomi_touch.h",
+    ]),
+    kernel_build = "//soc-repo:sun_perf_base_kernel",
+    deps = [
+        "//soc-repo:all_headers",
+        "//soc-repo:sun_perf/drivers/soc/qcom/panel_event_notifier",
+    ],
+    copts = _TOUCH_SRC_COMMON_COPTS,
+    includes = _TOUCH_SRC_COMMON_INCLUDES,
+    local_defines = _TOUCH_SRC_COMMON_DEFINES,
+)
+
+ddk_module(
+    name = "sun_perf_goodix_core",
+    out = "goodix_core.ko",
+    srcs = glob([
+        "warsaw/goodix_9916k/*.c",
+        "warsaw/goodix_9916k/*.h",
+        "warsaw/xiaomi/xiaomi_touch.h",
+        "warsaw/xiaomi/xiaomi_touch_type_common.h",
+        "warsaw/config/xiaomi_touch.h",
+    ]),
+    kernel_build = "//soc-repo:sun_perf_base_kernel",
+    deps = [
+        ":sun_perf_xiaomi_touch",
+        "//soc-repo:all_headers",
+        "//soc-repo:sun_perf/drivers/soc/qcom/panel_event_notifier",
+    ],
+    copts = _TOUCH_SRC_COMMON_COPTS,
+    includes = _TOUCH_SRC_COMMON_INCLUDES + ["warsaw/goodix_9916k"],
+    local_defines = _TOUCH_SRC_COMMON_DEFINES,
+)

@@ -1,0 +1,43 @@
+# v17 module delivery and load evidence
+
+## v17 vendor_boot ramdisk /lib/modules/modules.dep line 186
+186: /lib/modules/xiaomi_touch.ko: /lib/modules/panel_event_notifier.ko
+## v17 vendor_boot ramdisk /lib/modules/modules.load xiaomi_touch line
+186:xiaomi_touch.ko
+## v17 vendor_boot ramdisk contains goodix_core.ko? (find result)
+(end)
+## v17 vendor_dlkm_618_v7.img modules.dep
+k90_dlkm_ready.ko:
+qcom_q6v5_pas.ko:
+goodix_core.ko:
+## v17 vendor_dlkm_618_v7.img modules.load
+k90_dlkm_ready.ko
+qcom_q6v5_pas.ko
+goodix_core.ko
+
+## live /proc/modules equivalents from /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v17_capture/live_adb/v17_modules_first.txt
+1: goodix_core 294912 0 - Live 0x0000000000000000 (O)
+12: spi_msm_geni 65536 0 - Live 0x0000000000000000 (O)
+53: pinctrl_sun 110592 9 - Live 0x0000000000000000 (O)
+75: rpmh_regulator 36864 64 - Live 0x0000000000000000 (O)
+83: xiaomi_touch 172032 2 goodix_core, Live 0x0000000000000000 (O)
+128: miev 20480 0 - Live 0x0000000000000000 (O)
+135: panel_event_notifier 20480 1 xiaomi_touch, Live 0x0000000000000000 (O)
+140: pinctrl_msm 49152 40 msm_drm,pinctrl_sun,sdhci_msm, Live 0x0000000000000000 (O)
+
+## v17 evidence closure lines
+191:goodix_core.ko	capture_extra	//vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core	bazel-out/k8-fastbuild/bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/goodix_core.ko	2f3cfd89c4c9a4681a7d2f0cfc56d9ad8c7e43c49711efe0775becb710f7636c
+49:goodix_core.ko	xiaomi_touch.ko
+188:xiaomi_touch.ko
+189:goodix_core.ko
+191:goodix_core.ko	capture_extra	goodix_core	6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64	0	148	149	xiaomi_touch.ko	xiaomi_touch
+
+## vendor_dlkm_618_v7.img sha256
+a0c33331e622cb981d19eadc55e2a7237352fa783003c002702d8675d45833eb  /home/kokomi/projects/k90kernel/out_phase2_boot/vendor_dlkm_618_v7.img
+## module sha256 (built and delivered)
+2f3cfd89c4c9a4681a7d2f0cfc56d9ad8c7e43c49711efe0775becb710f7636c  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v7/vendor_dlkm/work/root/lib/modules/goodix_core.ko
+2de73c22e00d7932ca8469a71f22b3d2a4de465746b1ae25ff7e99f30881d49a  /tmp/goodix_audit_v17/root/lib/modules/xiaomi_touch.ko
+
+## v17_modules.sha256 xiaomi_touch entry (line 186; goodix_core absent because vendor_dlkm)
+186:2de73c22e00d7932ca8469a71f22b3d2a4de465746b1ae25ff7e99f30881d49a  xiaomi_touch.ko
+## v17_modules.sha256 goodix_core entries:

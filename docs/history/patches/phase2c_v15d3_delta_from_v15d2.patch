@@ -1,0 +1,101 @@
+--- a/vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
+@@ -33,6 +33,27 @@
+ #define SDE_CRM_BASE	0xAF21000
+ #define SDE_CRM_LEN 	0xA000
+ 
++/* v15d3 diagnostic: read-only Cesta failure-snapshot register offsets. */
++#define SDE_CESTA_SNAP_RSCC_SEQ_PWR_CTRL_STATUS	0x2d0
++#define SDE_CESTA_SNAP_RSCC_PWR_CTRL		0x24
++#define SDE_CESTA_SNAP_SCC_CTRL			0x0
++#define SDE_CESTA_SNAP_SCC_OVERRIDE_CTRL	0x4
++#define SDE_CESTA_SNAP_SCC_CLK_GATE_SEL		0x8
++#define SDE_CESTA_SNAP_SCC_HW_STATE_READBACK	0x10
++#define SDE_CESTA_SNAP_SCC_DEBUG_FLUSH_MISSED	0x20
++#define SDE_CESTA_SNAP_DISP_CC_MISC_CMD		0x0
++
++struct sde_cesta_fail_snapshot {
++	u32 rscc_status;
++	u32 pwr_event;
++	u32 scc_ctrl;
++	u32 scc_override;
++	u32 scc_clk_gate;
++	u32 scc_hw_state;
++	u32 scc_flush_missed;
++	u32 disp_cc_misc;
++};
++
+ static struct sde_cesta *cesta_list[MAX_CESTA_COUNT] = {NULL, };
+ 
+ bool sde_cesta_is_enabled(u32 cesta_index)
+@@ -899,13 +920,39 @@
+ 	mutex_unlock(&cesta->client_lock);
+ }
+ 
++/* v15d3 diagnostic: read-only snapshot; no register writes, no control flow. */
++static void _sde_cesta_read_fail_snapshot(struct sde_cesta *cesta,
++		struct sde_cesta_fail_snapshot *snap)
++{
++	snap->rscc_status = dss_reg_r(&cesta->rscc_io,
++			SDE_CESTA_SNAP_RSCC_SEQ_PWR_CTRL_STATUS, cesta->debug_mode);
++	snap->pwr_event = dss_reg_r(&cesta->wrapper_io,
++			SDE_CESTA_SNAP_RSCC_PWR_CTRL, cesta->debug_mode);
++	if (cesta->scc_count) {
++		snap->scc_ctrl = dss_reg_r(&cesta->scc_io[0],
++				SDE_CESTA_SNAP_SCC_CTRL, cesta->debug_mode);
++		snap->scc_override = dss_reg_r(&cesta->scc_io[0],
++				SDE_CESTA_SNAP_SCC_OVERRIDE_CTRL, cesta->debug_mode);
++		snap->scc_clk_gate = dss_reg_r(&cesta->scc_io[0],
++				SDE_CESTA_SNAP_SCC_CLK_GATE_SEL, cesta->debug_mode);
++		snap->scc_hw_state = dss_reg_r(&cesta->scc_io[0],
++				SDE_CESTA_SNAP_SCC_HW_STATE_READBACK, cesta->debug_mode);
++		snap->scc_flush_missed = dss_reg_r(&cesta->scc_io[0],
++				SDE_CESTA_SNAP_SCC_DEBUG_FLUSH_MISSED, cesta->debug_mode);
++	}
++	snap->disp_cc_misc = dss_reg_r(&cesta->disp_cc_io,
++			SDE_CESTA_SNAP_DISP_CC_MISC_CMD, cesta->debug_mode);
++}
++
+ int sde_cesta_resource_disable(u32 cesta_index)
+ {
+ 	struct sde_cesta *cesta;
+ 	struct sde_power_handle *phandle;
+ 	struct dss_module_power *mp;
+ 	struct sde_cesta_sw_client_data sw_data = {0, };
++	struct sde_cesta_fail_snapshot snap_pre = {0, }, snap_post = {0, }, snap_fail = {0, };
+ 	u32 sw_update_flag = 0;
++	int clk_ret;
+ 	int ret;
+ 
+ 	if (!sde_cesta_is_enabled(cesta_index))
+@@ -945,11 +992,29 @@
+ 	mp = &phandle->mp;
+ 
+ 	sde_power_mmrm_reserve(phandle);
+-	msm_dss_enable_clk(mp->clk_config, mp->num_clk, false);
++	_sde_cesta_read_fail_snapshot(cesta, &snap_pre);
++	clk_ret = msm_dss_enable_clk(mp->clk_config, mp->num_clk, false);
++	_sde_cesta_read_fail_snapshot(cesta, &snap_post);
+ 
+ 	ret = _sde_cesta_check_mode2_entry_status(cesta_index);
+ 	if (ret) {
+ 		SDE_ERROR_CESTA("mode2 entry failed ret:%d\n", ret);
++		_sde_cesta_read_fail_snapshot(cesta, &snap_fail);
++		SDE_ERROR_CESTA("SDE_DIAG cesta_fail_snapshot: checkpoint=pre_clk rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x checkpoint=post_clk rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x checkpoint=post_check rscc=0x%x pwr=0x%x scc_ctrl=0x%x scc_ovr=0x%x scc_clk_gate=0x%x scc_hw=0x%x scc_flush=0x%x disp_cc_misc=0x%x clk_ret=%d\n",
++			snap_pre.rscc_status, snap_pre.pwr_event, snap_pre.scc_ctrl,
++			snap_pre.scc_override, snap_pre.scc_clk_gate, snap_pre.scc_hw_state,
++			snap_pre.scc_flush_missed, snap_pre.disp_cc_misc,
++			snap_post.rscc_status, snap_post.pwr_event, snap_post.scc_ctrl,
++			snap_post.scc_override, snap_post.scc_clk_gate, snap_post.scc_hw_state,
++			snap_post.scc_flush_missed, snap_post.disp_cc_misc,
++			snap_fail.rscc_status, snap_fail.pwr_event, snap_fail.scc_ctrl,
++			snap_fail.scc_override, snap_fail.scc_clk_gate, snap_fail.scc_hw_state,
++			snap_fail.scc_flush_missed, snap_fail.disp_cc_misc, clk_ret);
++		SDE_EVT32(snap_pre.rscc_status, snap_post.rscc_status,
++			snap_fail.rscc_status, snap_pre.pwr_event, snap_post.pwr_event,
++			snap_fail.pwr_event, snap_pre.scc_ctrl, snap_post.scc_ctrl,
++			snap_fail.scc_ctrl, snap_fail.scc_hw_state,
++			snap_fail.scc_flush_missed, clk_ret);
+ 		return ret;
+ 	}
+ 

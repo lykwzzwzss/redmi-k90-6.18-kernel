@@ -1,0 +1,18 @@
+load("//build/kernel/kleaf:kernel.bzl", "kernel_build")
+
+kernel_build(
+    name = "k90_aarch64",
+    outs = [],
+    base_kernel = "//common:kernel_aarch64",
+    collect_unstripped_modules = True,
+    defconfig = "//common:arch/arm64/configs/gki_defconfig",
+    make_goals = ["modules"],
+    makefile = "//common:Makefile",
+    srcs = ["//common:kernel_aarch64_sources"],
+    module_outs = [
+        "drivers/nvmem/nvmem_qcom-spmi-sdam.ko",
+    ],
+    post_defconfig_fragments = ["first_stage.fragment"],
+    strip_modules = True,
+    visibility = ["//visibility:public"],
+)

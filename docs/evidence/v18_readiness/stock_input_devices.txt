@@ -1,0 +1,201 @@
+=== /dev/input ===
+total 0
+crw-rw---- 1 root input 13,  64 1970-01-03 04:00 event0
+crw-rw---- 1 root input 13,  65 1970-01-03 04:00 event1
+crw-rw-rw- 1 root input 13,  66 1970-01-03 04:00 event2
+crw-rw---- 1 root input 13,  67 1970-01-03 04:00 event3
+crw-rw---- 1 root input 13,  68 1970-01-03 04:00 event4
+crw-rw---- 1 root input 13,  69 1970-01-03 04:00 event5
+crw-rw---- 1 root input 13,  70 1970-01-03 04:00 event6
+crw-rw---- 1 root input 13,  71 1970-01-03 04:00 event7
+crw-rw---- 1 root input 13,  72 2026-12-17 15:48 event8
+=== sys class input names ===
+--- /sys/class/input/event0
+gpio-keys
+/sys/devices/platform/soc/soc:gpio_keys/input/input0/driver
+--- /sys/class/input/event1
+uinput-xiaomi
+/sys/devices/virtual/input/input1/driver
+--- /sys/class/input/event2
+pmic_pwrkey
+/sys/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey/input/input2/driver
+--- /sys/class/input/event3
+pmic_resin
+/sys/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:resin/input/input3/driver
+--- /sys/class/input/event4
+pmic_pwrkey_bark
+/sys/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey-bark/input/input4/driver
+--- /sys/class/input/event5
+pmic_pwrkey_resin_bark
+/sys/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey-resin-bark/input/input5/driver
+--- /sys/class/input/event6
+qcom-hv-haptics
+/sys/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-07/c42d000.qcom,spmi:qcom,pmih010x@7:qcom,hv-haptics@f000/input/input6/driver
+--- /sys/class/input/event7
+goodix_ts
+/sys/devices/virtual/input/input7/driver
+--- /sys/class/input/event8
+Xiaomi Smart Band 9 Pro EB82
+/sys/devices/virtual/misc/uhid/0005:0000:0000.0001/input/input8/driver
+=== /proc/bus/input/devices ===
+I: Bus=0019 Vendor=0001 Product=0001 Version=0100
+N: Name="gpio-keys"
+P: Phys=gpio-keys/input0
+S: Sysfs=/devices/platform/soc/soc:gpio_keys/input/input0
+U: Uniq=
+H: Handlers=event0 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=3
+B: KEY=8000000000000 0
+
+I: Bus=0000 Vendor=0666 Product=0888 Version=0000
+N: Name="uinput-xiaomi"
+P: Phys=
+S: Sysfs=/devices/virtual/input/input1
+U: Uniq=
+H: Handlers=event1 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=3
+B: KEY=4000000000000 0 40000800 10004000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="pmic_pwrkey"
+P: Phys=pmic_pwrkey/input0
+S: Sysfs=/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey/input/input2
+U: Uniq=
+H: Handlers=event2 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=3
+B: KEY=10000000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="pmic_resin"
+P: Phys=pmic_resin/input0
+S: Sysfs=/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:resin/input/input3
+U: Uniq=
+H: Handlers=event3 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=3
+B: KEY=4000000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="pmic_pwrkey_bark"
+P: Phys=pmic_pwrkey_bark/input0
+S: Sysfs=/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey-bark/input/input4
+U: Uniq=
+H: Handlers=event4 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=3
+B: KEY=10000000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="pmic_pwrkey_resin_bark"
+P: Phys=pmic_pwrkey_resin_bark/input0
+S: Sysfs=/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8550@0:pon_hlos@1300:pwrkey-resin-bark/input/input5
+U: Uniq=
+H: Handlers=event5 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=3
+B: KEY=10000000000000 0
+
+I: Bus=0000 Vendor=0000 Product=0000 Version=0000
+N: Name="qcom-hv-haptics"
+P: Phys=
+S: Sysfs=/devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-07/c42d000.qcom,spmi:qcom,pmih010x@7:qcom,hv-haptics@f000/input/input6
+U: Uniq=
+H: Handlers=event6 
+B: PROP=0
+B: EV=200001
+B: FF=120070000 0
+
+I: Bus=0000 Vendor=beef Product=dead Version=28bb
+N: Name="goodix_ts"
+P: Phys=goodix_ts/input0
+S: Sysfs=/devices/virtual/input/input7
+U: Uniq=
+H: Handlers=event7 cpufreq xiaomifp xiaomitouch kgsl 
+B: PROP=2
+B: EV=b
+B: KEY=400040420 0 0 8000 10000000000000 0
+B: ABS=26d800000000003
+
+I: Bus=0005 Vendor=0000 Product=0000 Version=0000
+N: Name="Xiaomi Smart Band 9 Pro EB82"
+P: Phys=1c:2a:b0:66:8e:9a
+S: Sysfs=/devices/virtual/misc/uhid/0005:0000:0000.0001/input/input8
+U: Uniq=70:21:7f:26:eb:82
+H: Handlers=event8 cpufreq xiaomitouch 
+B: PROP=0
+B: EV=13
+B: KEY=838c0000000 c000000000000 0
+B: MSC=10
+
+=== getevent -pl head ===
+add device 1: /dev/input/event8
+  name:     "Xiaomi Smart Band 9 Pro EB82"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN        KEY_VOLUMEUP          KEY_BACK              KEY_FORWARD          
+                KEY_NEXTSONG          KEY_PLAYPAUSE         KEY_PREVIOUSSONG      KEY_CONFIG           
+    MSC (0004): MSC_SCAN             
+  input props:
+    <none>
+add device 2: /dev/input/event7
+  name:     "goodix_ts"
+  events:
+    KEY (0001): KEY_POWER             KEY_WAKEUP            BTN_TOOL_FINGER       BTN_TOUCH            
+                0152                  KEY_GOTO             
+    ABS (0003): ABS_X                 : value 0, min 0, max 115599, fuzz 0, flat 0, resolution 0
+                ABS_Y                 : value 0, min 0, max 250999, fuzz 0, flat 0, resolution 0
+                ABS_MT_SLOT           : value 0, min 0, max 9, fuzz 0, flat 0, resolution 0
+                ABS_MT_TOUCH_MAJOR    : value 0, min 0, max 255, fuzz 0, flat 0, resolution 0
+                ABS_MT_WIDTH_MAJOR    : value 0, min 0, max 100, fuzz 0, flat 0, resolution 0
+                ABS_MT_WIDTH_MINOR    : value 0, min 0, max 100, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_X     : value 0, min 0, max 115599, fuzz 0, flat 0, resolution 0
+                ABS_MT_POSITION_Y     : value 0, min 0, max 250999, fuzz 0, flat 0, resolution 0
+                ABS_MT_TRACKING_ID    : value 0, min 0, max 65535, fuzz 0, flat 0, resolution 0
+  input props:
+    INPUT_PROP_DIRECT
+add device 3: /dev/input/event6
+  name:     "qcom-hv-haptics"
+  events:
+    FF  (0015): FF_RUMBLE             FF_PERIODIC           FF_CONSTANT           FF_CUSTOM            
+                FF_GAIN              
+  input props:
+    <none>
+add device 4: /dev/input/event5
+  name:     "pmic_pwrkey_resin_bark"
+  events:
+    KEY (0001): KEY_POWER            
+  input props:
+    <none>
+add device 5: /dev/input/event4
+  name:     "pmic_pwrkey_bark"
+  events:
+    KEY (0001): KEY_POWER            
+  input props:
+    <none>
+add device 6: /dev/input/event3
+  name:     "pmic_resin"
+  events:
+    KEY (0001): KEY_VOLUMEDOWN       
+  input props:
+    <none>
+add device 7: /dev/input/event2
+  name:     "pmic_pwrkey"
+  events:
+    KEY (0001): KEY_POWER            
+  input props:
+    <none>
+add device 8: /dev/input/event1
+  name:     "uinput-xiaomi"
+  events:
+    KEY (0001): KEY_HOME              KEY_POWER             KEY_MENU              KEY_BACK             
+                BTN_C                
+  input props:
+    <none>
+add device 9: /dev/input/event0
+  name:     "gpio-keys"
+  events:
+    KEY (0001): KEY_VOLUMEUP         
+  input props:
+    <none>

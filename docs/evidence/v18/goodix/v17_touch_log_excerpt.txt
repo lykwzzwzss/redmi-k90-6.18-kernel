@@ -1,0 +1,58 @@
+# v17 touch-related log excerpts (original line numbers)
+# source: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v17_capture/live_adb/v17_logcat.txt (sha256 b33c215839777ceaeddb22c802be37b91f1d7a7b9b3cde94b4b1174509b5a3a2)
+
+## v17_logcat.txt:6788-6792
+6788: 12-17 15:27:18.607  1214  1214 I SDM     : CoreImpl::ReserveDemuraResources: [16777285] is_primary = 1, p_off = 0, s_off = 0
+6789: 12-17 15:27:18.607  1214  1214 I SDM     : CoreImpl::ReserveDemuraResources: [16777285] Needs Demura resources 2
+6790: 12-17 15:27:18.607  1214  1214 I SDM     : PipeAllocImplV1::ReserveDemuraPipeResources: [69] Marking pipes 145 170 for Demura
+6791: 12-17 15:27:18.609  1335  1335 D vendor.hardware.vibratorfeature: device is goodix_ts
+6792: 12-17 15:27:18.610  1335  1335 D vendor.hardware.vibratorfeature: device is gpio-keys
+
+## v17_logcat.txt:9184-9196
+9184: 12-17 15:27:19.052  1407  1616 D MI-SF	 : TouchMonitorThread: mCCTNeedCheckTouch:0
+9185: 12-17 15:27:19.052  1407  1407 E MI-SF   : getAffinity ro.miui.affinity.sfre = 0-7
+9186: 12-17 15:27:19.052  1407  1407 E MI-SF   : getAffinityLimits return 1
+9187: 12-17 15:27:19.052  1407  1616 D MI-SF	 : TouchMonitorThread: [readyToRun] open /dev/input/event1
+9188: 12-17 15:27:19.052  1407  1407 D MI-SF   : ParseQsyncConfig: qsync_support:0
+9189: 12-17 15:27:19.052  1407  1407 I MI-SF   : Qsync does not support!
+9190: 12-17 15:27:19.052  1407  1616 D MI-SF	 : TouchMonitorThread: [readyToRun] get /dev/input/event1 name=goodix_ts
+9191: 12-17 15:27:19.052  1407  1616 I MI-SF	 : TouchMonitorThread: [readyToRun] touch_event_path = /dev/input/event1, goodix_ts
+9192: 12-17 15:27:19.052  1407  1617 I TouchFlinger: in threadLoop
+9193: 12-17 15:27:19.052  1407  1617 D TouchFlinger: Success to get TouchFeature service
+9194: 12-17 15:27:19.052  1337  1373 D [AIDL] TouchFeatureImpl: Client SurfaceFlinger Connected
+9195: 12-17 15:27:19.052  1337  1373 W vendor.xiaomi.hw.touchfeature-service: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+9196: 12-17 15:27:19.052  1407  1617 W surfaceflinger: AIBinder_linkToDeath is being called with a non-null cookie and no onUnlink callback set. Use AIBinder_DeathRecipient_setOnUnlinked to manage the lifetime of the cookie. This will become an abort.
+
+## v17_lit.txt (UTF-16LE converted; sha256 afd974b8c592e061b3914e40957abd35acf726e31c19dbc6eb61cd8768770916)
+# raw: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v17_capture/live_adb/v17_lit.txt
+1: ﻿===STATE===
+2: 6.18.39-android17-6-maybe-dirty-4k
+3:  15:45:27 up 2 min,  0 users,  load average: 2.41, 1.08, 0.41
+4: BOOT=1 ANIM=stopped REASON=shutdown,battery LAST=shutdown,battery
+5: ===INPUT===
+6: total 0
+7: drwxr-xr-x  2 root root       80 1970-01-03 03:55 .
+8: drwxr-xr-x 29 root root     2980 2026-12-17 15:43 ..
+9: crw-rw----  1 root input 13,  64 1970-01-03 03:55 event0
+10: crw-rw----  1 root input 13,  65 1970-01-03 03:55 event1
+
+## v17_props_first.txt:375-377
+375: [init.svc.touch-kmsg-init-sh]: [stopped]
+376: [init.svc.toucheventcheck]: [running]
+377: [init.svc.touchfeature-service]: [restarting]
+## v17_props_after_boot.txt:412-414
+412: [init.svc.touch-kmsg-init-sh]: [stopped]
+413: [init.svc.toucheventcheck]: [running]
+414: [init.svc.touchfeature-service]: [restarting]
+
+## v17_logcat_after_readd.txt:5958-5964 (framework ITouchFeature lookup failures; context only)
+5958: 12-17 15:27:58.778  1088  1655 E ITouchFeature: java.util.NoSuchElementException
+5959: 12-17 15:27:58.778  1088  1655 E ITouchFeature: java.util.NoSuchElementException
+5960: 12-17 15:27:58.778  1088  1655 E ITouchFeature: current device and process not support, v1/v2 HIDL service and v1 AIDL service not found
+5961: 12-17 15:27:58.778  1088  1655 D WindowManager: set rotation = 0
+5962: 12-17 15:27:58.778  1088  1655 E ITouchFeature: java.util.NoSuchElementException
+5963: 12-17 15:27:58.778  1088  1655 E ITouchFeature: java.util.NoSuchElementException
+5964: 12-17 15:27:58.778  1088  1655 E ITouchFeature: current device and process not support, v1/v2 HIDL service and v1 AIDL service not found
+
+## v17_logcat.txt:6622 (TouchFeatureDevice common-data poll)
+6622: 12-17 15:27:18.584  1337  1359 I [AIDL] TouchFeatureDevice: poll common data fd n = 1

@@ -1,0 +1,7 @@
+filename:       /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/verify_candidate/ramdisk/lib/modules/qti_battery_charger.ko
+built_with:     DDK
+description:    QTI Glink battery charger driver
+license:        GPL
+name:           qti_battery_charger
+depends:        panel_event_notifier,qti_pmic_glink
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64

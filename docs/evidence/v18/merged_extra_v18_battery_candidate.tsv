@@ -1,0 +1,12 @@
+debugcc-sun.ko	//soc-repo:sun_perf/drivers/clk/qcom/debugcc-sun	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/clk/qcom/debugcc-sun/debugcc-sun.ko
+qti-ocp-notifier.ko	//soc-repo:sun_perf/drivers/regulator/qti-ocp-notifier	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/regulator/qti-ocp-notifier/qti-ocp-notifier.ko
+msm_kgsl.ko	//kgsl:sun_perf_msm_kgsl	bazel-out/k8-fastbuild/bin/kgsl/sun_perf_msm_kgsl/msm_kgsl.ko
+governor_msm_adreno_tz.ko	//soc-repo:sun_perf/drivers/devfreq/governor_msm_adreno_tz	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/devfreq/governor_msm_adreno_tz/governor_msm_adreno_tz.ko
+governor_gpubw_mon.ko	//soc-repo:sun_perf/drivers/devfreq/governor_gpubw_mon	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/devfreq/governor_gpubw_mon/governor_gpubw_mon.ko
+k90_dlkm_ready.ko	//k90/stubs:k90_dlkm_ready	bazel-out/k8-fastbuild/bin/k90/stubs/k90_dlkm_ready/k90_dlkm_ready.ko
+qcom_q6v5_pas.ko	//soc-repo:sun_perf/drivers/remoteproc/qcom_q6v5_pas	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/remoteproc/qcom_q6v5_pas/qcom_q6v5_pas.ko
+goodix_core.ko	//vendor/xiaomi/proprietary/touch/driver:sun_perf_goodix_core	bazel-out/k8-fastbuild/bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/goodix_core.ko
+qrtr-smd.ko	//soc-repo:sun_perf/net/qrtr/qrtr-smd	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/net/qrtr/qrtr-smd/qrtr-smd.ko
+qcom-pon.ko	//soc-repo:sun_perf/drivers/power/reset/qcom-pon	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/power/reset/qcom-pon/qcom-pon.ko
+reboot-mode.ko	//soc-repo:sun_perf/drivers/power/reset/reboot-mode	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/power/reset/reboot-mode/reboot-mode.ko
+qti_battery_charger.ko	//soc-repo:sun_perf/drivers/power/supply/qti_battery_charger	bazel-out/k8-fastbuild/bin/soc-repo/sun_perf/drivers/power/supply/qti_battery_charger/qti_battery_charger.ko

@@ -1,0 +1,25 @@
+    2828:      	str	x19, [x0, #0x2d8]
+    282c:      	mov	w1, #0x35               // =53
+    2830:      	mov	w2, wzr
+    2834:      	mov	w4, wzr
+    2838:      	mov	w5, wzr
+    283c:      	mov	x21, x0
+    2840:      	orr	x9, x9, x10
+    2844:      	add	x10, x19, #0x140
+    2848:      	orr	x8, x8, #0x2
+    284c:      	stp	x8, x9, [x0, #0x20]
+    2850:      	csel	x22, xzr, x10, eq
+    2854:      	ldr	w8, [x22, #0x90]
+    2858:      	sub	w3, w8, #0x1
+    285c:      	bl	0x285c <goodix_ts_stage2_init+0xd8>
+		000000000000285c:  R_AARCH64_CALL26	input_set_abs_params
+    2860:      	ldr	w8, [x22, #0x94]
+    2864:      	mov	x0, x21
+    2868:      	mov	w1, #0x36               // =54
+    286c:      	mov	w2, wzr
+    2870:      	mov	w4, wzr
+    2874:      	mov	w5, wzr
+    2878:      	sub	w3, w8, #0x1
+    287c:      	bl	0x287c <goodix_ts_stage2_init+0xf8>
+		000000000000287c:  R_AARCH64_CALL26	input_set_abs_params
+    2880:      	ldr	w3, [x22, #0x9c]

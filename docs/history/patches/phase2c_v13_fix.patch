@@ -1,0 +1,10 @@
+--- a/vendor/qcom/opensource/display-drivers/msm/msm_drv.c
++++ b/vendor/qcom/opensource/display-drivers/msm/msm_drv.c
+@@ -1900,6 +1900,7 @@
+ 
+ static const struct file_operations fops = {
+ 	.owner              = THIS_MODULE,
++	.fop_flags          = FOP_UNSIGNED_OFFSET,
+ 	.open               = drm_open,
+ 	.release            = msm_release,
+ 	.unlocked_ioctl     = drm_ioctl,

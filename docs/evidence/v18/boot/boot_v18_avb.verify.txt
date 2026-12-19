@@ -1,0 +1,3 @@
+Verifying image /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/boot_avb_verify/boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/boot_avb_verify/boot.img
+boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/boot_avb_verify/boot.img for image of 44081152 bytes

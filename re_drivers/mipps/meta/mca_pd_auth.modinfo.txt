@@ -1,0 +1,11 @@
+
+String dump of section '.modinfo':
+  [     0]  description=Xiaomi Sub Pmic Protocol
+  [    25]  author=yinshunan@xiaomi.com
+  [    41]  license=GPL v2
+  [    50]  vermagic=6.6.57-android15-8-g285eafa240f9-4k SMP preempt mod_unload modversions aarch64
+  [    a8]  name=mca_pd_auth
+  [    b9]  intree=Y
+  [    c2]  scmversion=g285eafa240f9
+  [    db]  depends=mca_log,mca_sysfs,mca_protocol_pd_class,mca_event,mca_platform_buckchg_class,mca_charge_mievent
+

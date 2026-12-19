@@ -1,0 +1,48 @@
+KernelSU v3.3.1 stock-version evidence (offline, read-only)
+Audit: phase2c-v18/ksu-static-audit
+Collected: 2026-12-17 (CST)
+
+== Source identity ==
+repo: /home/kokomi/kernel_work/KernelSU-v3.3.1-src
+tag at HEAD: v3.3.1
+commit: 0c0fdb960178fa12d80d6cbcfdcb6ad8be6a865d
+commit date: 2026-10-12 09:53:41 +0800
+shallow file: 0c0fdb960178fa12d80d6cbcfdcb6ad8be6a865d
+git rev-list --count HEAD: 1
+
+== Version encoding (upstream source) ==
+kernel/Kbuild:120-122:  KSU_VERSION = 30000 + $(KSU_GIT_VERSION); KSU_GIT_VERSION = git rev-list --count HEAD (Kbuild:109)
+userspace/ksud/build.rs:12-33: version_code = 30000 + git rev-list --count HEAD; name = git describe --tags --always
+manager/build.gradle.kts:18-34: managerVersionCode = 30000 + git rev-list --count HEAD
+kernel/Kbuild shallow-fallback (unmodified upstream): -DKSU_VERSION=16 (Kbuild:125-129)
+kernel/Kbuild shallow-fallback (copied tree):     -DKSU_VERSION=32680
+
+== Stock 6.6 v3.3.1 LKM ==
+path: /home/kokomi/projects/k90kernel/k90_annibale_dump/modules/init_boot/kernelsu.ko
+sha256: e57ce23de951be6b0dee5030f6724322fed126aa4af71828994437bfb0bb61ad
+size: 330664
+vermagic: vermagic=6.6.127-4k-g46a034eca005-dirty SMP preempt mod_unload modversions aarch64
+welcome string: 6KernelSU: welcome to KernelSU version 32680, package name me.weishu.kernelsu
+expected-hash string present: 1
+
+== Stock 6.6 boot log (actual device) ==
+path: out_phase1_boot/crash_dump/extracted_latest/log/mtdoops.md:10179
+<6>[    0.714033][    T1] KernelSU: welcome to KernelSU version 32680, package name me.weishu.kernelsu
+
+== Userspace on stock device ==
+path: out_phase2_boot/phase2c_v18_readiness/stock_ksu_modules.txt
+=== su -v ===
+3.3.1:KernelSU
+--
+=== ksud version ===
+ksud 3.3.1 (uapi: 5)
+
+== Built v18 Image ==
+path: /home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/execroot/_main/bazel-out/k8-fastbuild/bin/common/kernel_aarch64/Image
+sha256: 1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+welcome string: 6KernelSU: welcome to KernelSU version 32680, package name me.weishu.kernelsu
+
+== Conclusion ==
+Observed stock v3.3.1 kernel/LKM version is 32680; userspace is 3.3.1 (uapi: 5).
+32680 = 30000 + 2680.  The 2680 commit count cannot be recomputed offline from the shallow depth-1 clone.
+Pinning 32680 reproduces the stock kernel version and matches the v3.3.1 userspace ABI (uapi 5).

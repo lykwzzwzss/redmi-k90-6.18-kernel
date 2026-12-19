@@ -1,0 +1,171 @@
+SOURCE: AOSP adb main (reference, not the exact Android 15 build on device):
+  https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/daemon/usb.cpp
+
+--- usb.cpp: ClearFeature(HALT) / newer-kernel read cancellation handling ---
+            return;
+        }
+
+        for (int event_idx = 0; event_idx < rc; ++event_idx) {
+            auto& event = events[event_idx];
+            TransferId id = TransferId::from_value(event.data);
+
+            if (event.res < 0) {
+                // On initial connection, some clients will send a ClearFeature(HALT) to
+                // attempt to resynchronize host and device after the adb server is killed.
+                // On newer device kernels, the reads we've already dispatched will be cancelled.
+                // Instead of treating this as a failure, which will tear down the interface and
+                // lead to the client doing the same thing again, just resubmit if this happens
+                // before we've actually read anything.
+                if (!connection_started_ && event.res == -EPIPE &&
+                    id.direction == TransferDirection::READ) {
+                    uint64_t read_idx = id.id % kUsbReadQueueDepth;
+                    SubmitRead(&read_requests_[read_idx]);
+                    continue;
+                } else {
+                    std::string error =
+                            StringPrintf("%s %" PRIu64 " failed with error %s",
+                                         id.direction == TransferDirection::READ ? "read" : "write",
+                                         id.id, strerror(-event.res));
+                    HandleError(error);
+                    return;
+                }
+            }
+
+            if (id.direction == TransferDirection::READ) {
+                connection_started_ = true;
+
+--- usb.cpp: monitor thread FUNCTIONFS_DISABLE/UNBIND -> StopWorker + HandleError ---
+                            LOG(WARNING) << "received FUNCTIONFS_ENABLE while already enabled?";
+                            running = false;
+                            break;
+                        }
+
+                        enabled = true;
+                        StartWorker();
+                        break;
+
+                    case FUNCTIONFS_DISABLE:
+                        if (!bound) {
+                            LOG(WARNING) << "received FUNCTIONFS_DISABLE while not bound?";
+                        }
+
+                        if (!enabled) {
+                            LOG(WARNING) << "received FUNCTIONFS_DISABLE while not enabled?";
+                        }
+
+                        enabled = false;
+                        running = false;
+                        break;
+
+                    case FUNCTIONFS_UNBIND:
+                        if (enabled) {
+                            LOG(WARNING) << "received FUNCTIONFS_UNBIND while still enabled?";
+                        }
+
+                        if (!bound) {
+                            LOG(WARNING) << "received FUNCTIONFS_UNBIND when not bound?";
+                        }
+
+                        bound = false;
+                        running = false;
+                        break;
+
+                    case FUNCTIONFS_SETUP: {
+                        VLOG(USB) << "received FUNCTIONFS_SETUP control transfer: bRequestType = "
+                                  << static_cast<int>(event.u.setup.bRequestType)
+                                  << ", bRequest = " << static_cast<int>(event.u.setup.bRequest)
+                                  << ", wValue = " << static_cast<int>(event.u.setup.wValue)
+                                  << ", wIndex = " << static_cast<int>(event.u.setup.wIndex)
+                                  << ", wLength = " << static_cast<int>(event.u.setup.wLength);
+
+                        if ((event.u.setup.bRequestType & USB_DIR_IN)) {
+                            VLOG(USB) << "acking device-to-host control transfer";
+                            ssize_t rc = adb_write(control_fd_.get(), "", 0);
+                            if (rc != 0) {
+                                PLOG(ERROR) << "failed to write empty packet to host";
+                                break;
+                            }
+                        } else {
+                            std::string buf;
+                            buf.resize(event.u.setup.wLength + 1);
+
+                            ssize_t rc = adb_read(control_fd_.get(), buf.data(), buf.size());
+                            if (rc != event.u.setup.wLength) {
+                                LOG(ERROR)
+                                        << "read " << rc
+                                        << " bytes when trying to read control request, expected "
+                                        << event.u.setup.wLength;
+                            }
+
+                            VLOG(USB) << "control request contents: " << buf;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            StopWorker();
+            HandleError("monitor thread finished");
+        });
+    }
+
+    void StartWorker() {
+        CHECK(!worker_started_);
+        worker_started_ = true;
+        worker_thread_ = std::thread([this]() {
+            adb_thread_setname("UsbFfs-worker");
+            VLOG(USB) << "UsbFfs-worker thread spawned";
+
+
+--- usb.cpp: CancelWrites() calls io_cancel() ---
+            LOG(FATAL) << "failed to submit all writes: wanted to submit " << writes_to_submit
+                       << ", actually submitted " << rc;
+        }
+    }
+
+    void CancelWrites() {
+        std::lock_guard<std::mutex> lock(write_mutex_);
+        for (size_t i = 0; i < writes_submitted_; ++i) {
+            struct io_event res;
+            if (write_requests_[i].pending == true) {
+                VLOG(USB) << "cancelling pending write# " << i;
+                io_cancel(aio_context_.get(), &write_requests_[i].control, &res);
+            }
+        }
+    }
+
+
+--- client/usb_libusb.cpp: LibUsbConnection::Reset() calls libusb_reset_device() ---
+  https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/usb_libusb.cpp
+void LibUsbConnection::Reset() {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!running_) {
+            LOG(INFO) << "LibUsbConnection(" << Serial() << "): not running";
+            return;
+        }
+    }
+
+    LOG(INFO) << "LibUsbConnection(" << Serial() << "): RESET";
+    this->device_->Reset();
+    Stop();
+}
+
+void LibUsbConnection::Stop() {
+
+--- client/usb_libusb_device.cpp: LibUsbDevice::Reset() ---
+  https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/client/usb_libusb_device.cpp
+}
+
+void LibUsbDevice::Reset() {
+    if (device_handle_ == nullptr) {
+        return;
+    }
+    int rc = libusb_reset_device(device_handle_);
+    if (rc != 0) {
+        LOG(ERROR) << "libusb_reset_device failed: " << libusb_error_name(rc);
+    }
+}
+
+std::string LibUsbDevice::GetDeviceAddress() {
+

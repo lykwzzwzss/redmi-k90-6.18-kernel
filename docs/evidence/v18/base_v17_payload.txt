@@ -1,0 +1,3 @@
+v17_ramdisk_files=195
+v17_ramdisk_ko=188
+v17_image_payload_matches_phase2c_v17_work_ramdisk=PASS

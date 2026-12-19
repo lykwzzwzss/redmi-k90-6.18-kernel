@@ -1,0 +1,4 @@
+[target.aarch64-unknown-linux-musl]
+# 交叉链接使用系统 aarch64 gcc（仅作为链接器，产物仍为 musl 静态二进制）
+# 安装：sudo apt-get install -y gcc-aarch64-linux-gnu
+linker = "aarch64-linux-gnu-gcc"

@@ -1,0 +1,72 @@
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              REL (Relocatable file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          0 (bytes into file)
+  Start of section headers:          211864 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           0 (bytes)
+  Number of program headers:         0
+  Size of section headers:           64 (bytes)
+  Number of section headers:         44
+  Section header string table index: 41
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] __ksymtab         PROGBITS        0000000000000000 000040 000024 00   A  0   0  4
+  [ 2] __kcrctab         PROGBITS        0000000000000000 000064 00000c 00   A  0   0  4
+  [ 3] .bss              NOBITS          0000000000000000 000070 000028 00  WA  0   0  4
+  [ 4] .data             PROGBITS        0000000000000000 000070 000518 00  WA  0   0  8
+  [ 5] .rodata           PROGBITS        0000000000000000 000588 002ca0 00 AMS  0   0  8
+  [ 6] .text             PROGBITS        0000000000000000 003228 008ef4 00  AX  0   0  4
+  [ 7] .plt              PROGBITS        0000000000000000 00c120 000001 00  AX  0   0 16
+  [ 8] .init.plt         PROGBITS        0000000000000000 00c121 000001 00  AX  0   0  1
+  [ 9] .text.ftrace_trampoline PROGBITS        0000000000000000 00c122 000001 00  AX  0   0  1
+  [10] .init.eh_frame    PROGBITS        0000000000000000 00c128 001598 00   A  0   0  8
+  [11] .hyp.text         PROGBITS        0000000000000000 00e000 000000 00   A  0   0 4096
+  [12] .hyp.bss          PROGBITS        0000000000000000 00e000 000000 00   A  0   0 4096
+  [13] .hyp.rodata       PROGBITS        0000000000000000 00e000 000000 00   A  0   0 4096
+  [14] .hyp.event_ids    PROGBITS        0000000000000000 00e000 000000 00   A  0   0 4096
+  [15] .hyp.data         PROGBITS        0000000000000000 00e000 000000 00   A  0   0 4096
+  [16] .rela.text.cp_debugfs_show RELA            0000000000000000 00f408 010ad0 18   I 40   6  8
+  [17] .init.text        PROGBITS        0000000000000000 00e000 000030 00  AX  0   0  4
+  [18] .rela.init.text   RELA            0000000000000000 01fed8 000078 18   I 40  17  8
+  [19] .exit.text        PROGBITS        0000000000000000 00e030 000028 00  AX  0   0  4
+  [20] .rela.exit.text   RELA            0000000000000000 01ff50 000048 18   I 40  19  8
+  [21] .rela.data.cp_debugfs_field_tbl RELA            0000000000000000 01ff98 0008d0 18   I 40   4  8
+  [22] .init.data        PROGBITS        0000000000000000 00e058 000008 00  WA  0   0  8
+  [23] .rela.init.data   RELA            0000000000000000 020868 000018 18   I 40  22  8
+  [24] .exit.data        PROGBITS        0000000000000000 00e060 000008 00  WA  0   0  8
+  [25] .rela.exit.data   RELA            0000000000000000 020880 000018 18   I 40  24  8
+  [26] .modinfo          PROGBITS        0000000000000000 00e068 0001ec 00   A  0   0  1
+  [27] .rela.rodata.sc8581_pm_ops RELA            0000000000000000 020898 000048 18   I 40   5  8
+  [28] .comment          PROGBITS        0000000000000000 0208e0 0000b8 01  MS  0   0  1
+  [29] .rela.eh_frame    RELA            0000000000000000 020998 000a20 18   I 40  10  8
+  [30] .llvm_addrsig     LLVM_ADDRSIG    0000000000000000 0213b8 0000bf 00   E  0   0  1
+  [31] __ksymtab_strings PROGBITS        0000000000000000 00e254 00002c 01 AMS  0   0  1
+  [32] .rela___ksymtab+sy_cp_enable_adc RELA            0000000000000000 021478 0000d8 18   I 40   1  8
+  [33] .note.Linux       NOTE            0000000000000000 00e280 000030 00   A  0   0  4
+  [34] .gnu.linkonce.this_module PROGBITS        0000000000000000 00e2c0 000600 00  WA  0   0 64
+  [35] .rela.gnu.linkonce.this_module RELA            0000000000000000 021550 000030 18   I 40  34  8
+  [36] __versions        PROGBITS        0000000000000000 00e8c0 000b00 00   A  0   0  8
+  [37] .note.gnu.build-id NOTE            0000000000000000 00f3c0 000024 00   A  0   0  4
+  [38] .note.gnu.property NOTE            0000000000000000 00f3e8 000020 00   A  0   0  8
+  [39] .note.GNU-stack   PROGBITS        0000000000000000 021580 000000 00      0   0  1
+  [40] .symtab           SYMTAB          0000000000000000 021580 002cb8 18     42 424  8
+  [41] .shstrtab         STRTAB          0000000000000000 024238 000201 00      0   0  1
+  [42] .strtab           STRTAB          0000000000000000 024439 001248 00      0   0  1
+  [43] .BTF              PROGBITS        0000000000000000 025681 00e513 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)

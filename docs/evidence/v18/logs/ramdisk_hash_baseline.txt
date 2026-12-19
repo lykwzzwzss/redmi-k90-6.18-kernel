@@ -1,0 +1,3 @@
+ramdisk_files=197
+ramdisk_modules=190
+image_payload_matches_staged_ramdisk=PASS

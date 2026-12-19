@@ -1,0 +1,66 @@
+===== scratch/_diag_out.txt (2026-12-18 10:14:11, uptime 45 min; output stops mid-script at TOUCH MOUNT & FW) =====
+=== BASIC ===
+ 10:14:11 up 45 min,  0 users,  load average: 2.19, 1.74, 1.57
+6.18.39-android17-6-maybe-dirty-4k
+1
+screen_off_timeout=60000
+=== WAKELOCK & USB PM ===
+wakelock=ok
+/sys/bus/platform/devices/a600000.ssusb/power/control=on
+/sys/bus/platform/devices/a600000.dwc3/power/control=on
+=== POWER SUPPLY ===
+total 0
+drwxr-xr-x  2 root root 0 1970-01-03 21:41 .
+drwxr-xr-x 96 root root 0 1970-01-03 21:41 ..
+lrwxrwxrwx  1 root root 0 2026-12-18 09:42 ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1 -> ../../devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qcom,ucsi/power_supply/ucsi-source-psy-soc:qcom,pmic_glink:qcom,ucsi1
+=== TOUCH MOUNT & FW ===
+
+===== scratch/_diag2_out.txt (immediately after _diag.sh; adb shell failed) =====
+adb.exe : adb.exe: no devices/emulators found
+At line:20 char:1
++ & $adb -P 5038 shell 'su -c "sh /data/local/tmp/_diag2.sh"' 2>&1 | Ou ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (adb.exe: no devices/emulators found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+===== phase2c_v18_capture/live_adb/usb_drop_round2_dmesg.txt =====
+adb.exe: device '14d4136e' not found
+
+===== phase2c_v18_capture/live_adb/usb_drop_round2_logcat.txt =====
+adb.exe: device '14d4136e' not found
+
+===== phase2c_v17_capture/live_adb/v17_monitor.log =====
+[15:27:07.238] monitor start: waiting for ADB device
+[15:27:25.541] ADB_ONLINE
+[15:27:25.586] logcat_pid=4492
+[15:27:25.800] boot_id=45cf1c3a-d850-4cf2-a959-e0b495412253
+[15:27:31.443] logcat exited code=255 at step 1
+[15:27:31.458] monitor loop end
+
+===== phase2c_v17_capture/live_adb/snapshots/v17_state_snapshots.txt =====
+=== step=0 time=15:27:26.047 boot_completed= bootanim=running ===
+qrtr_modules: qrtr_gunyah 24576 0 - Live 0x0000000000000000 (O)
+qcom_glink_spss 24576 2 glink_probe,qcom_spss, Live 0x0000000000000000 (O)
+gunyah_loader 94208 2 mem_buf,qrtr_gunyah, Live 0x0000000000000000 (O)
+qrtr_smd 20480 0 - Live 0x0000000000000000 (O)
+qcom_glink_smem 24576 2 glink_probe,rproc_qcom_common, Live 0x0000000000000000 (O)
+qcom_glink 61440 8 glink_probe,qcom_spss,qcom_glink_spss,glink_pkt,qrtr_smd,qti_pmic_glink,rproc_qcom_common,qcom_glink_smem, Live 0x0000000000000000 (O)
+qcom_smd 32768 1 rproc_qcom_common, Live 0x0000000000000000 (O)
+qrtr 61440 244 qrtr_gunyah,qrtr_smd, Live 0x0000000000000000 (O)
+qcom_ipc_logging 40960 30 glink_probe,i2c_msm_geni,usb_f_qdss,usb_f_gsi,spi_msm_geni,msm_qmp,altmode_glink,bcl_pmic5,dwc3_msm,f_fs_ipc_log,glink_pkt,msm_gpi,qcom_aoss,pmic_pon_log,qcom_spmi_adc5_gen3,qcom_tsens,sdhci_msm,qti_ocp_notifier,rpmh_regulator,smp2p,ufs_qcom,ucsi_qti_glink,qti_pmic_glink,qcom_glink_smem,qcom_glink,qcom_rpmh,qcom_pdc,sps_drv,crm_v2,qrtr,[permanent], Live 0x0000000000000000 (O)
+qcom_scm 126976 27 qcom_q6v5_pas,msm_kgsl,qrtr_gunyah,qcom_spss,arm_smmu,eud,gic_intr_routing,governor_msm_adreno_tz,hdcp_qseecom_dlkm,msm_drm,gunyah_loader,mdt_loader,memory_dump_v2,phy_msm_m31_eusb2,phy_msm_snps_eusb2,qcom_dload_mode,tz_log_dlkm,smcinvoke_dlkm,qcom_iommu_util,qcom_dma_heaps,mem_object,qcom_wdt_core,si_core_module,secure_buffer,pinctrl_msm,qcom_pdc,qcom_ice, Live 0x0000000000000000 (O)
+gh_rm_drv 118784 6 qrtr_gunyah,gunyah_loader,mem_buf_dev,gh_mem_notifier,secure_buffer,qcom_scm, Live 0x0000000000000000 (O)
+smem 28672 12 qcom_q6v5_pas,qcom_q6v5,msm_qmp,qcom_glink_spss,msm_gpi,smp2p,smp2p_sleepstate,rproc_qcom_common,qcom_glink_smem,qcom_smd,socinfo,minidump, Live 0x0000000000000000 (O)
+gh_dbl 32768 2 qrtr_gunyah,gh_rm_drv, Live 0x0000000000000000 (O)
+sys_module: 
+=== step=1 time=15:27:31.426 boot_completed=adb.exe: device '14d4136e' not found bootanim=adb.exe: device '14d4136e' not found ===
+
+===== phase2c_v17_capture/live_adb/v17_fast.txt (head; uptime 14 min at 15:41:15 -> boot ~15:27:01) =====
+===K===
+6.18.39-android17-6-maybe-dirty-4k
+ 15:41:15 up 14 min,  0 users,  load average: 3.04, 2.65, 1.64
+SLOT=_b BOOT=1 ANIM=stopped CE= PWRCTL=
+===BATT===
+Current Battery Service state:
+  AC powered: false
+  USB powered: false

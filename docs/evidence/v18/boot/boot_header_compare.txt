@@ -1,0 +1,12 @@
+old_boot=/home/kokomi/projects/k90kernel/out_phase1_boot/boot_618.img
+old_size=43945984 old_kernel_size=43940352 old_ramdisk_size=0 old_header_version=4
+new_boot=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/boot_618_v18_ksu.img
+new_size=44081152 new_kernel_size=44075520 new_ramdisk_size=0 new_header_version=4
+new_kernel_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+kernel_payload_matches_image=PASS
+header_fields_cmdline_ramdisk_avb_layout_only_kernel_size_diff=PASS
+header_page_diff_offsets=9,10
+kernel_offset=4096
+post_kernel_zero_padding=1536
+post_kernel_padding_unchanged=PASS
+BOOT_HEADER_ONLY_KERNEL_CHANGED=PASS

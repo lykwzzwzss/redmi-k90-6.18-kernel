@@ -1,0 +1,162 @@
+# Stock 6.6 dmesg touch excerpts (original line numbers)
+# source: /home/kokomi/projects/k90kernel/k90_annibale_dump/dmesg_early_boot.log (sha256 fcb0b1eb771ad397541a88aa458605ff9a8fc3e82b3ac6c0a00a5eb8f1673e5a)
+
+## dmesg_early_boot.log:1439-1446
+1439: [    2.218804] libprocessgroup: Removed cgroup /sys/fs/cgroup/system/uid_0/pid_936
+1440: [    2.218882] [MI_TP_A][xiaomi_touch_probe:1123]: xiaomi_touch ver: 2024.08.30-01
+1441: [    2.218884] [MI_TP_A][xiaomi_touch_sys_init:641]: enter
+1442: [    2.218901] qcom_q6v5_pas 4080000.remoteproc-mss: assigned reserved memory node linux,cma
+1443: [    2.218970] [MI_TP_A][xiaomi_touch_evdev_init:378]: enter
+1444: [    2.218977] [MI_TP_I][xiaomi_touch_probe:1133]: over
+1445: [    2.219079] sch: init (1.2)
+1446: [    2.219088] [05:47:23:849-E][  597][mca_dts]mca_parse_dts_u32:57 prop battery-core-test read fail, set default 0
+
+## dmesg_early_boot.log:2807-2830
+2807: [    2.911618] [mi_disp:mi_disp_core_init [msm_drm]] [I]mi disp_core driver initialized!
+2808: [    2.911782] [GTP_I][goodix_spi_probe:239]: goodix spi probe in
+2809: [    2.911785] [GTP_I][goodix_get_ic_type:171]: ic type is BerlinD
+2810: [    2.911855] [GTP_I][goodix_ts_probe:4325]: goodix_ts_probe IN THP
+2811: [    2.911858] [GTP_I][goodix_parse_dt:1351]: can't find avdd-gpio, use other power supply
+2812: [    2.911860] [GTP_I][goodix_parse_dt:1360]: can't find iovdd-gpio, use other power supply
+2813: [    2.911862] [GTP_I][goodix_parse_dt:1372]: get reset-gpio[673] from dt
+2814: [    2.911864] [GTP_I][goodix_parse_dt:1380]: get irq-gpio[674] from dt
+2815: [    2.911865] [GTP_I][goodix_parse_dt:1393]: avdd name from dt: avdd
+2816: [    2.911865] [GTP_I][goodix_parse_dt:1406]: iovdd name from dt: vdd
+2817: [    2.911866] [GTP_I][goodix_parse_dt:1419]: firmware name from dt: goodix_firmware_annibale
+2818: [    2.911867] [GTP_I][goodix_parse_dt:1429]: config name from dt: goodix_cfg_group_annibale
+2819: [    2.911870] [GTP_I][goodix_parse_dt:1476]: [DT]x:115600, y:251000, w:255, p:4096
+2820: [    2.911871] [GTP_I][goodix_ts_gpio_setup:1944]: GPIO setup,reset-gpio:673, irq-gpio:674
+2821: [    2.911890] [GTP_I][goodix_ts_gpio_setup:1981]: [goodix_ts_gpio_setup] end.
+2822: [    2.911891] [GTP_I][goodix_ts_power_init:1799]: Power init
+2823: [    2.911952] msm_cam_smmu soc:qcom,cam_smmu:msm_cam_smmu_ife: Adding to iommu group 30
+2824: [    2.911870] [mi_disp:mi_disp_cdev_register [msm_drm]] [I]cdev name = disp_log, dev_id = (449:0)
+2825: [    2.911999] [GTP_I][goodix_ts_power_init:1820]: avdd end.
+2826: [    2.912062] [GTP_E][goodix_ts_probe:4388]: end goodix_ts_power_init
+2827: [    2.912095] [GTP_I][goodix_ts_pinctrl_init:1881]: success get pinctrl state
+2828: [    2.912108] [GTP_E][goodix_ts_probe:4399]: begin goodix_ts_power_on
+2829: [    2.912109] [GTP_I][goodix_ts_power_on:1899]: power on
+2830: [    2.912110] [mi_disp:mi_disp_log_init [msm_drm]] [I]mi disp_log driver initialized!
+
+## dmesg_early_boot.log:3147-3168
+3147: [    3.034817] spi_geni a88000.spi: tx_fifo 0 rx_fifo 0 tx_width 0
+3148: [    3.034991] [GTP_E][goodix_ts_probe:4419]: end dev_confirm
+3149: [    3.035032] [GTP_I][goodix_tools_init:493]: Debug tools miscdev register success
+3150: [    3.035087] [GTP_I][goodix_ts_probe:4438]: goodix_ts_core probe success
+3151: [    3.035167] [GTP_I][brl_read_version:974]: rom_pid:BERLIN
+3152: [    3.035168] [GTP_I][brl_read_version:976]: rom_vid:02 00 04
+3153: [    3.035169] [GTP_I][brl_read_version:977]: pid:9916K
+3154: [    3.035169] [GTP_I][brl_read_version:979]: vid:05 80 0b 09
+3155: [    3.035170] [GTP_I][brl_read_version:980]: sensor_id:255
+3156: [    3.035171] [GTP_E][goodix_start_later_init:4128]: get version info!!!!!!
+3157: [    3.035236] [GTP_I][goodix_ts_get_lockdown_info:3377]: lockdown is:0x53,0x42,0x32,0x30,0x50,0x31,0x31,0x00
+3158: [    3.035312] [GTP_I][brl_read_version:974]: rom_pid:BERLIN
+3159: [    3.035312] [GTP_I][brl_read_version:976]: rom_vid:02 00 04
+3160: [    3.035313] [GTP_I][brl_read_version:977]: pid:9916K
+3161: [    3.035313] [GTP_I][brl_read_version:979]: vid:05 80 0b 09
+3162: [    3.035314] [GTP_I][brl_read_version:980]: sensor_id:255
+3163: [    3.035315] [GTP_E][goodix_get_config_data:310]: config name:goodix_cfg_group_annibale.bin
+3164: [    3.035316] [GTP_I][goodix_read_cfg_bin:110]: cfg_bin_name:goodix_cfg_group_annibale.bin
+3165: [    3.035322] goodix_ts goodix_ts.0: Direct firmware load for goodix_cfg_group_annibale.bin failed with error -2
+3166: [    3.035323] goodix_ts goodix_ts.0: Falling back to sysfs fallback for: goodix_cfg_group_annibale.bin
+3167: [    3.049074] ueventd: firmware: loading 'ipa_fws.mdt' for '/devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.mdt'
+3168: [    3.049241] ueventd: found /vendor/firmware_mnt/image/ipa_fws.mdt for /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.mdt
+
+## dmesg_early_boot.log:3225-3268
+3225: [    3.183893] ueventd: firmware: loading 'goodix_cfg_group_annibale.bin' for '/devices/platform/goodix_ts.0/firmware/goodix_cfg_group_annibale.bin'
+3226: [    3.184096] ueventd: loading /devices/platform/soc/3000000.remoteproc-adsp/firmware/adsp_dtb.b01 took 2ms
+3227: [    3.184471] btfmcodec_adsp_ssr_notify: LPASS booted up after SSR
+3228: [    3.184472] ueventd: found /odm/firmware/goodix_cfg_group_annibale.bin for /devices/platform/goodix_ts.0/firmware/goodix_cfg_group_annibale.bin
+3229: [    3.184512] ueventd: loading /devices/platform/goodix_ts.0/firmware/goodix_cfg_group_annibale.bin took 0ms
+3230: [    3.184539] ueventd: firmware: loading 'ipa_fws.b01' for '/devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b01'
+3231: [    3.184591] [GTP_I][goodix_parse_cfg_bin:222]: Driver bin info: ver 12, len 1783, pkgs 1
+3232: [    3.184594] [GTP_I][goodix_get_reg_and_cfg:278]: get config type 1, len 1644, for sensor id 255
+3233: [    3.184595] [GTP_I][goodix_get_config_data:328]: success get reg and cfg info from cfg bin
+3234: [    3.184596] [GTP_I][goodix_start_later_init:4138]: success get valid ic config
+3235: [    3.184601] [GTP_I][goodix_start_later_init:4149]: update flag: 0x42
+3236: [    3.184602] [GTP_I][goodix_fw_update_thread:1291]: Firmware request update starts,[goodix_firmware_annibale.bin]
+3237: [    3.184603] [GTP_I][goodix_request_firmware:1248]: Request firmware image [goodix_firmware_annibale.bin]
+3238: [    3.184613] goodix_ts goodix_ts.0: Direct firmware load for goodix_firmware_annibale.bin failed with error -2
+3239: [    3.184615] goodix_ts goodix_ts.0: Falling back to sysfs fallback for: goodix_firmware_annibale.bin
+3240: [    3.184723] ueventd: found /vendor/firmware_mnt/image/ipa_fws.b01 for /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b01
+3241: [    3.184913] ueventd: loading /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b01 took 0ms
+3242: [    3.184926] ipa 3e00000.qcom,ipa: Direct firmware load for ipa_fws.b02 failed with error -2
+3243: [    3.184928] ipa 3e00000.qcom,ipa: Falling back to sysfs fallback for: ipa_fws.b02
+3244: [    3.185366] ueventd: firmware: loading 'goodix_firmware_annibale.bin' for '/devices/platform/goodix_ts.0/firmware/goodix_firmware_annibale.bin'
+3245: [    3.185459] ueventd: found /odm/firmware/goodix_firmware_annibale.bin for /devices/platform/goodix_ts.0/firmware/goodix_firmware_annibale.bin
+3246: [    3.186027] ueventd: firmware: loading 'ipa_fws.b02' for '/devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b02'
+3247: [    3.186266] ueventd: found /vendor/firmware_mnt/image/ipa_fws.b02 for /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b02
+3248: [    3.186375] ueventd: loading /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b02 took 0ms
+3249: [    3.186392] ipa 3e00000.qcom,ipa: Direct firmware load for ipa_fws.b03 failed with error -2
+3250: [    3.186393] ipa 3e00000.qcom,ipa: Falling back to sysfs fallback for: ipa_fws.b03
+3251: [    3.186551] ueventd: loading /devices/platform/goodix_ts.0/firmware/goodix_firmware_annibale.bin took 1ms
+3252: [    3.186557] [GTP_I][goodix_request_firmware:1262]: Firmware image [goodix_firmware_annibale.bin] is ready
+3253: [    3.186616] [GTP_I][goodix_parse_firmware:390]: Firmware package protocol: V0
+3254: [    3.186617] [GTP_I][goodix_parse_firmware:391]: Firmware PID:GT9916K
+3255: [    3.186617] [GTP_I][goodix_parse_firmware:392]: Firmware VID:05 80 0b 09
+3256: [    3.186618] [GTP_I][goodix_parse_firmware:393]: Firmware chip type:0x98
+3257: [    3.186619] [GTP_I][goodix_parse_firmware:395]: Firmware bus type:I2C
+3258: [    3.186620] [GTP_I][goodix_parse_firmware:396]: Firmware size:223736
+3259: [    3.186620] [GTP_I][goodix_parse_firmware:397]: Firmware subsystem num:6
+3260: [    3.186717] [GTP_I][brl_read_version:974]: rom_pid:BERLIN
+3261: [    3.186717] [GTP_I][brl_read_version:976]: rom_vid:02 00 04
+3262: [    3.186718] [GTP_I][brl_read_version:977]: pid:9916K
+3263: [    3.186719] [GTP_I][brl_read_version:979]: vid:05 80 0b 09
+3264: [    3.186719] [GTP_I][brl_read_version:980]: sensor_id:255
+3265: [    3.186720] [GTP_I][goodix_fw_version_compare:468]: fw_version equal
+3266: [    3.186785] [GTP_I][goodix_get_self_config_state:1389]: Unknown, file:0x68c286ef, ic:0x68c286ef
+3267: [    3.186786] [GTP_I][goodix_fw_version_compare:484]: config_id equal
+3268: [    3.186787] [GTP_I][goodix_fw_update_proc:976]: firmware no need to upgrade
+
+## dmesg_early_boot.log:3275-3306
+3275: [    3.186878] [GTP_I][brl_read_version:980]: sensor_id:255
+3276: [    3.187167] [GTP_I][print_ic_info:1146]: config_version:                0x20
+3277: [    3.187170] [GTP_I][print_ic_info:1190]: panel_max_x:                   1156
+3278: [    3.187170] [GTP_I][print_ic_info:1191]: panel_max_y:                   2510
+3279: [    3.187171] [GTP_I][goodix_send_ic_config:3198]: config id is equal 0x68c286ef, skiped
+3280: [    3.187207] input: goodix_ts as /devices/virtual/input/input7
+3281: [    3.187221] xiaomi-fp xiaomifp_input_connect: enter
+3282: [    3.187228] [GTP_I][goodix_ts_irq_setup:1773]: IRQ:367,flags:2
+3283: [    3.187412] [GTP_I][goodix_ts_stage2_init:3127]: success register irq
+3284: [    3.187448] ueventd: firmware: loading 'ipa_fws.b03' for '/devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b03'
+3285: [    3.187509] [GTP_I][goodix_ts_get_lockdown_info:3377]: lockdown is:0x53,0x42,0x32,0x30,0x50,0x31,0x31,0x00
+3286: [    3.187523] [GTP_I][goodix_ts_esd_on:2190]: esd on
+3287: [    3.187523] [GTP_I][gesture_module_init:297]: gesture module init success
+3288: [    3.187526] [GTP_I][inspect_module_init:4188]: inspect module init success
+3289: [    3.187532] [MI_TP_E][get_xiaomi_touch_data:146]: panel in touch id 0 hasn't register, return!
+3290: [    3.187533] [MI_TP_E][driver_update_touch_mode:68]: xiaomi_touch_data is NULL
+3291: [    3.187534] [GTP_I][goodix_ts_stage2_init:3168]: finished
+3292: [    3.187644] ueventd: found /vendor/firmware_mnt/image/ipa_fws.b03 for /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b03
+3293: [    3.187669] [GTP_I][brl_read_version:974]: rom_pid:BERLIN
+3294: [    3.187670] [GTP_I][brl_read_version:976]: rom_vid:02 00 04
+3295: [    3.187671] [GTP_I][brl_read_version:977]: pid:9916K
+3296: [    3.187672] [GTP_I][brl_read_version:979]: vid:05 80 0b 09
+3297: [    3.187672] [GTP_I][brl_read_version:980]: sensor_id:255
+3298: [    3.187765] ueventd: loading /devices/platform/soc/3e00000.qcom,ipa/firmware/ipa_fws.b03 took 0ms
+3299: [    3.188100] [GTP_I][print_ic_info:1146]: config_version:                0x20
+3300: [    3.188101] [GTP_I][print_ic_info:1190]: panel_max_x:                   1156
+3301: [    3.188109] [GTP_I][print_ic_info:1191]: panel_max_y:                   2510
+3302: [    3.188110] [GTP_I][goodix_start_later_init:4254]: enable thp
+3303: [    3.188112] [MI_TP_I][register_touch_panel:425]: enter
+3304: [    3.188136] [MI_TP_I][register_touch_panel:532]: x_resolution=1156, y_resolution=2510, rx_num=18, tx_num=38, super_resolution_factor=100, frame_data_page_size=2, frame_data_buf_size=10, raw_data_page_size=5, raw_data_buf_size=5, config_file_name=annibale_gtp_thp_config.ini, driver_version=gt9916-2025.8.19-01, fw_version=patch_pid:9916K
+3305: patch_vid:05800b09
+3306: config_version:20
+
+## dmesg_early_boot.log:3318-3334
+3318: [    3.188442] [MI_TP_I][parse_u32_array_param_dt:434]: mi_tp,expert-mode-array:  3,  1,  1,  1,  1, 
+3319: [    3.188505] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,cornerzone-filter-hor1-array property
+3320: [    3.188506] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,cornerzone-filter-hor2-array property
+3321: [    3.188507] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,cornerzone-filter-ver-array property
+3322: [    3.188508] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,deadzone-filter-hor-array property
+3323: [    3.188527] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,deadzone-filter-ver-array property
+3324: [    3.188528] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,edgezone-filter-hor-array property
+3325: [    3.188591] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,edgezone-filter-ver-array property
+3326: [    3.188592] [MI_TP_E][parse_u32_array_param_dt:418]: Can't find mi_tp,cornerfilter-area-step-array property
+3327: [    3.188593] [MI_TP_I][register_touch_panel:539]: current panel_register_mask is 1
+3328: [    3.188594] [MI_TP_I][register_touch_panel:543]: startup temperature detect thread
+3329: [    3.188690] [MI_TP_I][xiaomi_touch_temp_thread_func:298]: enter, touch id 0
+3330: [    3.188695] [GTP_I][goodix_set_thermal_temp:3970]: temp: 28
+3331: [    3.188695] [GTP_I][goodix_spi_probe:297]: spi probe out
+3332: [    3.188816] [MI_TP_I][xiaomi_register_panel_notifier_work:858]: Start register panel notifier
+3333: [    3.193869] [GTP_I][goodix_ts_threadirq_func:1748]: set goodix_irq priority
+3334: [    3.203833] qcom_q6v5_pas 32300000.remoteproc-cdsp: Direct firmware load for cdsp.b01 failed with error -2
+

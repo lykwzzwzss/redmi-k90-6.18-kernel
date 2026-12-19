@@ -1,0 +1,24 @@
+Footer version:           1.0
+Image size:               100663296 bytes
+Original image size:      11489280 bytes
+VBMeta offset:            11489280
+VBMeta size:              640 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          384 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            11489280 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  2f491b8485dc0e77b8b096b539900e4ab9a9fa9219e45437b8cb0fc4fc1c329b
+      Digest:                c1c8709810cdc7b23dc2c2bb566df33fd3744c3b9617744279a210d9f141376c
+      Flags:                 0
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'

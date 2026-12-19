@@ -1,0 +1,7 @@
+[    1.940907] [GTP_I][goodix_parse_dt:1477]: [DT]x:115600, y:251000, w:255, p:4096
+[    2.215458] [GTP_I][print_ic_info:1197]: panel_max_x:                   1156
+[    2.216061] [GTP_I][print_ic_info:1197]: panel_max_x:                   1156
+[    2.216064] [MI_TP_I][register_touch_panel:422]: enter
+[    2.216081] [MI_TP_I][register_touch_panel:529]: x_resolution=1156, y_resolution=2510, rx_num=18, tx_num=38, super_resolution_factor=100, frame_data_page_size=2, frame_data_buf_size=10, raw_data_page_size=5, raw_data_buf_size=5, config_file_name=warsaw_gtp_thp_config.ini, driver_version=gt9916-2025.8.19-01, fw_version=patch_pid:9916K
+[    2.216110] [MI_TP_I][register_touch_panel:536]: current panel_register_mask is 1
+[    2.216110] [MI_TP_I][register_touch_panel:540]: startup temperature detect thread

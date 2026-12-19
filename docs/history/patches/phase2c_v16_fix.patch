@@ -1,0 +1,31 @@
+--- a/vendor/qcom/opensource/display-drivers/msm/dp/dp_bind_stub.c
++++ b/vendor/qcom/opensource/display-drivers/msm/dp/dp_bind_stub.c
+@@ -4,14 +4,16 @@
+  */
+ 
+ /*
+- * Bind-only consumer shim for qcom,dp-display while full DP is disabled.
++ * Bind-only consumer shim for qcom,dp-display and qcom,dp-pll-3nm-v1 while
++ * full DP is disabled.
+  *
+  * disp_cc-sun's sync_state() is blocked while any DT clock consumer has not
+  * probed. Full DP cannot be enabled in this GKI image because none of the
+  * drm_dp_* helper symbols are exported. This driver only claims the DP
+- * platform device so fw_devlink marks the consumer bound; it does not touch
+- * DP hardware, clocks, regulators, DRM, or USB-C altmode. The real DP driver
+- * provides these entry points when CONFIG_DRM_MSM_DP is enabled.
++ * display and PLL platform devices so fw_devlink marks the consumers bound;
++ * it does not touch DP hardware, clocks, regulators, DRM, or USB-C altmode.
++ * The real DP driver provides these entry points when CONFIG_DRM_MSM_DP is
++ * enabled.
+  */
+ 
+ #include <linux/init.h>
+@@ -32,6 +34,7 @@
+ 
+ static const struct of_device_id msm_dp_bind_stub_match[] = {
+ 	{ .compatible = "qcom,dp-display" },
++	{ .compatible = "qcom,dp-pll-3nm-v1" },
+ 	{ }
+ };
+ 

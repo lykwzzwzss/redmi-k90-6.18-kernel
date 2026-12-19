@@ -1,0 +1,1205 @@
+    58e B;I$
+    5a5 #cp_debugfs_show
+    5b6 [cp_sc8581]%s:%d %s probe success %d
+    5dc wpc-ovp-threshold
+    5ee pmid2-uvp-threshold
+    602 [cp_sc8581]%s:%d %s val: 0x%02x, stat: %d
+    62c [cp_sc8581]%s:%d read tdie adc failed, ret=%d
+    65b [cp_sc8581]%s:%d %s failed to disable ADC
+    686 [cp_sy6541]%s:%d %s probe success %d
+    6ac [cp_sy6541]%s:%d %s cp switching stop, enter abnormal charging judge
+    6f2 [cp_sy6541]%s:%d %s POR_FLAG
+    710 [cp_sc8581]%s:%d %s failed to init sc8581
+    73b [cp_sc8581]%s:%d %s unable to request nlpm gpio [%d]
+    771 [cp_sc8581]%s:%d %s VBUS_ERRORHI_STAT
+    798 [cp_sc8581]%s:%d  %s failed get ADC value
+    7c3 [cp_sc8581]%s:%d SC8581_REG_16 = %d
+    7e7 [cp_sc8581]%s:%d %s fsw: %d, val: %d
+    80d ops_cp_get_chip_vendor
+    824 cp_vusb1 cp_vbus1 cp_ibus1 cp_ibat1 cp_vbat1 cp_vout1 
+    85b sy6541_init_device
+    86e [cp_sy6541]%s:%d %s bus_ovpth= %d, val = %d
+    89b [cp_sy6541]%s:%d %s byte_h: %02x, byte_l: %02x, val: %d, tdie: %d
+    8de count
+    8e4 [cp_sc8581]%s:%d adjust en buck CP addr
+    90c [cp_sc8581]%s:%d %s bus_ovp [%d,%d,%d]
+    934 [cp_sc8581]%s:%d %s cp switching stop, enter abnormal charging judge
+    97a [cp_sc8581]%s:%d cp set vout2out uvp high: %d
+    9a9 [cp_sc8581]%s:%d exit key mode
+    9c9 [cp_sc8581]%s:%d cp mode: %d, ovpgate_enable status: %d
+    a01 [cp_sc8581]%s:%d %s ovpgate_status SC8581_REG_0B=0x%x
+    a38 sc8581_get_ovpgate_enable
+    a52 sc8581_shutdown
+    a62 [cp_sy6541]%s:%d %s %s
+    a7a [cp_sy6541]%s:%d null pointer read
+    a9e [cp_sc8581]%s:%d i2c write byte fail: can't write to reg 0x%02X, errcode=%d
+    aeb ic_role
+    af3 [cp_sc8581]%s:%d %s vbus ovp
+    b11 ops_cp_get_charge_enable
+    b2a [cp_sy6541]%s:%d i2c write byte fail: can't write to reg 0x%02X, errcode=%d
+    b77 [cp_sy6541]%s:%d %s set operation mode %d reg %d work_mode %d
+    bb6 [cp_sy6541]%s:%d %s VWPC_OVP
+    bd4 [cp_sy6541]%s:%d %s ovpgate_status SY6541_REG_0B=0x%x
+    c0b %02x: %02x
+    c17 cp_read_byte
+    c24 sc85xx_01
+    c2e [cp_sc8581]%s:%d %s: [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X
+    c86 [cp_sc8581]%s:%d %s VWPC_OVP
+    ca4 [cp_sc8581]%s:%d %s IBUS_OCP
+    cc2 [cp_sc8581]%s:%d %s set operation mode %d reg %d work_mode %d
+    d01 sc8581_set_revchg
+    d13 %-8d%-8d%-8d%-8d%-8d%-8d
+    d2c [cp_sy6541]%s:%d %s: [0x%02X]=0x%02X
+    d51 pmid2-ovp-threshold
+    d65 [cp_sc8581]%s:%d VOUT UVLO
+    d81 [cp_sc8581]%s:%d %sVBUS_ERRORLO_STAT
+    da7 [cp_sc8581]%s:%d %s POR_FLAG
+    dc5 sc8581_int_isr
+    dd4 ops_cp_get_errorhl_stat
+    dec [cp_sy6541]%s:%d %s VBUS_ERRORHI_STAT
+    e13 [cp_sy6541]%s:%d cp mode: %d, charging_enable: %d
+    e45 __fortify_strlen
+    e56 mca_cp_is_en_buck_project_hwid
+    e75 [cp_sc8581]%s:%d %s threshold= %d, min = %d, max =%d
+    eab [cp_sc8581]%s:%d %s %d
+    ec3 ops_cp_enable_charge
+    ed8 [cp_sy6541]%s:%d %s ovpgate_status SY6541_REG_0F=0x%x
+    f0f [cp_sy6541]%s:%d %s get ovpgate status fail
+    f3c %-8d%-8d%-8d%-8d%-8d
+    f51 [cp_sc8581]%s:%d %s handler
+    f6e [cp_sc8581]%s:%d %s CBOOT SHORT/OPEN 111
+    f98 [cp_sc8581]%s:%d %s VUSB_OVP
+    fb6 [cp_sc8581]%s:%d %s TSHUT
+    fd1 [cp_sc8581]%s:%d %s failed set revchg, retry: %d
+   1003 sc8581_remove
+   1011 [cp_sc8581]%s:%d %s sc8581 suspend!
+   1036 [cp_sy6541]%s:%d %s threshold= %d, min = %d, max =%d
+   106c [cp_sy6541]%s:%d %s TSHUT
+   1087 cp_debugfs_store
+   1098 [cp_sc8581]%s:%d %s failed to parse irq_gpio
+   10c6 [cp_sc8581]%s:%d %s failed to parse  sc858_nlpm_gpio
+   10fc [cp_sc8581]%s:%d %s unable to set direction for nlpm gpio[%d]
+   113b [cp_sc8581]%s:%d %s PMID2OUT_UVP
+   115d [cp_sc8581]%s:%d %s bus_ovpth= %d, val = %d
+   118a [cp_sy6541]%s:%d %s: [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X
+   1226 [cp_sy6541]%s:%d %s CBOOT SHORT/OPEN 111
+   1250 sy6541_get_tdie
+   1260 sc85xx_00
+   126a sc8581_dump_important_regs
+   1285 [cp_sc8581]%s:%d %s enable %d
+   12a4 sc8581_set_key
+   12b3 cp_vusb cp_vbus cp_ibus cp_ibat cp_vbat cp_vout 
+   12e4 [cp_sy6541]%s:%d %s handler
+   1301 [cp_sy6541]%s:%d %s enable %d
+   1320 [cp_sy6541]%s:%d VOUT UVLO
+   133c [cp_sy6541]%s:%d cp mode: %d, ovpgate_enable status: %d
+   1374 [cp_sc8581]%s:%d  %s failed to read device id, retry count = %d
+   13b5 sc8581_get_adc_data
+   13c9 [cp_sc8581]%s:%d  %s failed to master request gpio
+   13fd [cp_sc8581]%s:%d %s failed get cp ovpgate status
+   142f sy6541_probe
+   143c [cp_sy6541]%s:%d %s success to init CP device
+   146b [cp_sc8581]%s:%d null pointer show
+   148f cp-int
+   1496 sc8581_register_irq
+   14aa [cp_sc8581]%s:%d %s operation mode error%d
+   14d6 sc8581_set_busovp_th
+   14eb [cp_sc8581]%s:%d enter key mode
+   150c ops_cp_get_bypass_support
+   1526 ops_cp_set_revchg
+   1538 [cp_sc8581]%s:%d cp mode: %d, charging_enable: %d
+   156a [cp_sc8581]%s:%d %s sc8581 i2c complete!
+   1594 [cp_sy6541]%s:%d i2c read byte fail: can't read from reg 0x%02X, errcode=%d
+   15e1 [cp_sy6541]%s:%d %s failed to master get gpio_irq
+   1614 sy6541_set_busovp_th
+   1629 [cp_sy6541]%s:%d %s CBOOT SHORT/OPEN 000
+   1653 [cp_sy6541]%s:%d %s VUSB_OVP
+   1671 [cp_sy6541]%s:%d %s val: 0x%02x, stat: %d
+   169b [cp_sy6541]%s:%d %s byte: %02x, val: %d, fsw: %d
+   16cd %-8u%-8u%-8u%-8u%-8u
+   16e2 sc8581_charger_pump
+   16f6 [cp_sc8581]%s:%d %s failed to detect device
+   1723 sc8581_init_gpio
+   1734 [cp_sc8581]%s:%d dump registers failed, base_addr: 0x%02X
+   176f [cp_sc8581]%s:%d %s success to init CP device
+   179e ops_cp_set_mode
+   17ae [cp_sc8581]%s:%d %s get operation mode fail
+   17db sy6541_00
+   17e5 [cp_sy6541]%s:%d %s get ovpgate enable fail
+   1812 [cp_sc8581]%s:%d null pointer store
+   1837 bus-ovp-threshold
+   1849 usb-ovp-threshold
+   185b cp_charge_detect_device
+   1873 [cp_sc8581]%s:%d set cp ovpgate not effective, repeat set ovpgate
+   18b6 sc8581_set_fsw
+   18c5 [cp_sy6541]%s:%d %sVBUS_ERRORLO_STAT
+   18eb sy6541_get_ovpgate_status
+   1905 [cp_sc8581]%s:%d %s IBAT_OCP
+   1923 [cp_sy6541]%s:%d %s failed to int irq
+   194a sy6541_set_revchg
+   195c cp_write_byte
+   196a [cp_sc8581]%s:%d device tree info missing
+   1995 bat-ovp-threshold
+   19a7 [cp_sc8581]%s:%d %s channel %d adc %x, result: %d
+   19da [cp_sy6541]%s:%d %s failed to master request irq
+   1a0c sy6541_enable_charge
+   1a21 [cp_sy6541]%s:%d %s failed get enable cp charge status ret =%d
+   1a61 sy6541_disable_rcp
+   1a74 [cp_sc8581]%s:%d get hwid info failed
+   1a9b cp_get_adc_data
+   1aab [cp_sc8581]%s:%d %s chip_vendor =%x no valid
+   1ad9 [cp_sc8581]%s:%d %s failed get enable cp charge status ret =%d
+   1b19 [cp_sc8581]%s:%d %s byte: %02x, val: %d, fsw: %d
+   1b4b [cp_sc8581]%s:%d %s unable to reset adc and nlpm fail
+   1b82 [cp_sy6541]%s:%d adc channel = %d, val = 0x%04x
+   1bb2 sy6541_get_operation_mode
+   1bcc sy6541_get_fsw
+   1bdb [cp_sy6541]%s:%d %s failed set revchg, retry: %d
+   1c0d [cp_sc8581]%s:%d %s: [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X, [0x%02X]=0x%02X
+   1ca9 cp_read_i2c_block_data
+   1cc0 sc8581_abnormal_charging_judge
+   1cdf [cp_sc8581]%s:%d %s failed to master request irq
+   1d11 sc8581_set_operation_mode
+   1d2b sc8581_set_vout2out_uvp
+   1d43 [cp_sc8581]%s:%d %s failed to get div_mode
+   1d6f sy6541_set_fsw
+   1d7e [cp_sy6541]%s:%d  %s failed get ADC value
+   1da9 [cp_sy6541]%s:%d %s failed set cp charge mode
+   1dd8 [cp_sc8581]%s:%d  %s failed to parse DTS
+   1e02 [cp_sc8581]%s:%d %s IBUS_UCP
+   1e20 cp_read_word
+   1e2d ops_cp_get_mode
+   1e3d ops_cp_device_init
+   1e50 [cp_sc8581]%s:%d %s byte_h: %02x, byte_l: %02x, val: %d, tdie: %d
+   1e93 [cp_sy6541]%s:%d null pointer store
+   1eb8 [cp_sy6541]%s:%d %s operation mode error%d
+   1ee4 [cp_sy6541]%s:%d dump registers failed, base_addr: 0x%02X
+   1f1f [cp_sy6541]%s:%d %s count %d, ovpgate_en %d, penable %d
+   1f58 support_reverse_quick_charge
+   1f75 [cp_sc8581]%s:%d null pointer read
+   1f99 [cp_sc8581]%s:%d %s count %d, ovpgate_en %d, penable %d
+   1fd2 [cp_sc8581]%s:%d i2c read word fail: can't read from reg 0x%02X, errcode=%d
+   201f sc8581_init_device
+   2032 [cp_sc8581]%s:%d  %s failed to set alarm mask:%d
+   2064 sc8581_enable_qb
+   2075 sy6541_dump_important_regs
+   2090 sy6541_abnormal_charging_judge
+   20af [cp_sy6541]%s:%d %s IBUS_UCP
+   20cd [cp_sy6541]%s:%d %s get operation mode fail
+   20fa [cp_sc8581]%s:%d %s PMID2OUT_OVP
+   211c sc8581_get_ovpgate_status
+   2136 ops_cp_get_int_stat
+   214a [cp_sy6541]%s:%d %s VIN have problem
+   2170 [cp_sy6541]%s:%d %s failed get cp ovpgate status
+   21a2 [cp_sy6541]%s:%d failed get int stat %d
+   21cb strnlen
+   21d3 [cp_sc8581]%s:%d %s failed to int irq
+   21fa sc8581_parse_dt
+   220a [cp_sc8581]%s:%d %s device_id is invalid
+   2234 [cp_sc8581]%s:%d %s VIN have problem
+   225a [cp_sc8581]%s:%d %s VBAT_OVP
+   2278 [cp_sc8581]%s:%d %s %s
+   2290 sc8581_irq_handler
+   22a3 [cp_sy6541]%s:%d %s fsw: %d, val: %d
+   22c9 sy6541_irq_handler
+   22dc [cp_sy6541]%s:%d SY6541_REG_15 = %d
+   2300 %02x
+   2306 bat-ovp-alarm-threshold
+   231e [cp_sc8581]%s:%d %s sucess read device id = %x
+   234e [cp_sy6541]%s:%d %s IBUS_OCP
+   236c [cp_sy6541]%s:%d %s %d
+   2384 sy6541_get_ovpgate_enable
+   239e [cp_sc8581]%s:%d %s usb_ovp [%d,%d,%d]
+   23c6 out-ovp-threshold
+   23d8 sc8581_enable_ovpgate
+   23ee [cp_sc8581]%s:%d %s failed set cp charge mode
+   241d [cp_sc8581]%s:%d %s get pmid error stat fail
+   244b %-9u%-9u%-9u%-9u%-9u%-9u
+   2464 sy6541_int_isr
+   2473 sy6541_set_operation_mode
+   248d [cp_sy6541]%s:%d %s vbus ovp
+   24ab [cp_sy6541]%s:%d SY6541_REG_16 = %d
+   24cf [cp_sy6541]%s:%d %s failed enable cp charge
+   24fc [cp_sy6541]%s:%d %s disable rcp: %d
+   2521 strcat
+   2528 [cp_sc8581]%s:%d %s failed to detect CP device. retry %d times
+   2568 [cp_sc8581]%s:%d %s ovpgate_status SC8581_REG_0F=0x%x
+   259f [cp_sc8581]%s:%d %s get ovpgate status fail
+   25cc is_sy6541_cp
+   25d9 [cp_sy6541]%s:%d %s failed to detect sy6541 device. retry %d times
+   261d sy6541_register_irq
+   2631 [cp_sy6541]%s:%d I2C SMBus read failed, ret=%d
+   2661 [cp_sy6541]%s:%d %s VBAT_OVP
+   267f [cp_sy6541]%s:%d i2c read word fail: can't read from reg 0x%02X, errcode=%d
+   26cc [cp_sy6541]%s:%d sy6541_enable_charge: val[%02x] is not 0x20
+   270a data
+   2713 sc8581_probe
+   2720 [cp_sc8581]%s:%d %s bus_ocp [%d,%d,%d]
+   2748 [cp_sc8581]%s:%d %s failed to set alarm mask:%d
+   2779 ops_cp_get_ovpgate_status
+   2793 sc8581_get_tdie
+   27a3 [cp_sc8581]%s:%d %s enable qb: %d
+   27c6 sy6541_01
+   27d0 bus-ocp-threshold
+   27e2 [cp_sc8581]%s:%d I2C SMBus read failed, ret=%d
+   2812 [cp_sc8581]%s:%d SC8581_REG_15 = %d
+   2836 sc8581_enable_charge
+   284b [cp_sc8581]%s:%d failed get int stat %d
+   2874 sc8581_disable_rcp
+   2887 sc8581_i2c_complete
+   289b sc8581_suspend
+   28aa [cp_sy6541]%s:%d set cp ovpgate not effective, repeat set ovpgate
+   28ed sy6541_get_adc_data
+   2901 [cp_sy6541]%s:%d %s channel %d adc %x, result: %d
+   2934 %-9u%-9u%-9u%-9u%-9u
+   2949 [cp_sc8581]%s:%d normal CP addr
+   2969 [cp_sc8581]%s:%d %s start sy6541 probe
+   2991 [cp_sc8581]%s:%d adc read error
+   29b1 [cp_sc8581]%s:%d %s failed to master get gpio_irq
+   29e4 [cp_sc8581]%s:%d %s disable rcp: %d
+   2a09 [cp_sc8581]%s:%d %s get ovpgate enable fail
+   2a36 [cp_sc8581]%s:%d %s sc8581 shutdown!
+   2a5c sy6541_enable_ovpgate
+   2a72 [cp_sy6541]%s:%d %s enable cp: %d
+   2a95 [cp_sy6541]%s:%d %s get pmid error stat fail
+   2ac3 [cp_sc8581]%s:%d i2c read byte fail: can't read from reg 0x%02X, errcode=%d
+   2b10 [cp_sc8581]%s:%d %s CBOOT SHORT/OPEN 000
+   2b3a [cp_sc8581]%s:%d adc channel = %d
+   2b5c [cp_sc8581]%s:%d %s failed init cp init device
+   2b8c sc8581_get_fsw
+   2b9b %-8u%-8u%-8u%-8u%-8u%-8u
+   2bb4 [cp_sy6541]%s:%d null pointer show
+   2bd8 address
+   2be0 cp-nlpm-gpio
+   2bed [cp_sc8581]%s:%d %s register 0x76 = 0x%x
+   2c17 [cp_sc8581]%s:%d %s enable cp: %d
+   2c3a [cp_sy6541]%s:%d adc read error
+   2c5a [cp_sc8581]%s:%d %s failed to sy6541 cp
+   2c83 sc8581_init_int_src
+   2c97 sc8581_get_operation_mode
+   2cb1 [cp_sy6541]%s:%d  %s failed to read sy6541 device id, retry count = %d
+   2cf9 [cp_sy6541]%s:%d  %s failed to master request gpio
+   2d2d [cp_sy6541]%s:%d %s failed to get div_mode
+   2da0 sc8581
+   2e68 sc8585_master
+   2f30 sc8585_slave
+   4481 VB9h
+   5019 C^8u
+   53b9 3^8c
+   5b58 Lii8k	
+   5ddc Lii8k	
+   65bf TK}~
+   8368 Lii8k	
+   8498 Lii8k	
+   9a98 _eE??#
+   9ba4 _eE?
+   a7f5 VB9h
+   b53d c^8u
+   e068 author=lvxiaofeng <lvxiaofeng@xiaomi.com>
+   e092 description=southchip SC8581 driver
+   e0b6 license=GPL v2
+   e0c5 vermagic=6.6.57-android15-8-g285eafa240f9-4k SMP preempt mod_unload modversions aarch64
+   e11d name=sc8581_sy6541
+   e130 intree=Y
+   e139 scmversion=g285eafa240f9
+   e152 depends=mca_log,mca_event,mca_charge_mievent,mca_sysfs,mca_platform_cp_class,mca_hwid,mca_parse_dts
+   e1b6 alias=of:N*T*Csc8581
+   e1cb alias=of:N*T*Csc8581C*
+   e1e2 alias=of:N*T*Csc8585_master
+   e1fe alias=of:N*T*Csc8585_masterC*
+   e21c alias=of:N*T*Csc8585_slave
+   e237 alias=of:N*T*Csc8585_slaveC*
+   e254 sy_cp_enable_adc
+   e266 sy6541_probe
+   e273 is_sy6541_cp
+   e28c Linux
+   e2a4 Linux
+   e2d8 sc8581_sy6541
+   e8c8 __mca_log_err
+   e908 scnprintf
+   e948 i2c_smbus_read_byte_data
+   e988 __mca_log_info
+   e9c8 fortify_panic
+   ea08 strnlen
+   ea48 kstrtoint
+   ea88 i2c_smbus_write_byte_data
+   eac8 i2c_register_driver
+   eb08 mca_event_block_notify
+   eb48 mca_charge_mievent_report
+   eb88 init_timer_key
+   ebc8 delayed_work_timer_fn
+   ec08 mca_debugfs_create_group
+   ec48 platform_class_cp_register_ops
+   ec88 mca_log_charge_log_register
+   ecc8 devm_kmalloc
+   ed08 mca_get_hwid_info
+   ed48 mca_parse_dts_u32
+   ed88 of_get_named_gpio
+   edc8 mca_parse_dts_u32_array
+   ee08 of_find_property
+   ee48 devm_gpio_request
+   ee88 msleep
+   eec8 gpiod_direction_output_raw
+   ef08 gpio_to_desc
+   ef48 i2c_smbus_read_i2c_block_data
+   ef88 __mca_log_debug
+   efc8 i2c_smbus_read_word_data
+   f008 gpiod_to_irq
+   f048 request_threaded_irq
+   f088 pm_wakeup_dev_event
+   f0c8 irq_set_irq_wake
+   f108 queue_delayed_work_on
+   f148 __const_udelay
+   f180 nJne
+   f188 snprintf
+   f1c8 device_set_wakeup_capable
+   f208 device_wakeup_enable
+   f248 i2c_del_driver
+   f288 system_wq
+   f2c8 memset
+   f308 memcpy
+   f348 __stack_chk_fail
+   f380 7o'N
+   f388 module_layout
+  208e1 Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5)
+  213c5 JOSW[_cgkosw}
+  2142a >CGKOSW[_cimquy}
+  2146d  !"%&'()*+
+  24239 .note.gnu.property
+  2424c .note.Linux
+  24258 .rela.text.cp_debugfs_show
+  24273 .rela.exit.text
+  24283 .rela.init.text
+  24293 .hyp.text
+  2429d .comment
+  242a6 .init.plt
+  242b0 .hyp.bss
+  242b9 .rela.rodata.sc8581_pm_ops
+  242d4 __versions
+  242df __ksymtab_strings
+  242f1 .hyp.event_ids
+  24300 .modinfo
+  24309 .rela.data.cp_debugfs_field_tbl
+  24329 .note.GNU-stack
+  24339 .llvm_addrsig
+  24347 .text.ftrace_trampoline
+  2435f .init.eh_frame
+  2436e .rela.eh_frame
+  2437d .rela.gnu.linkonce.this_module
+  2439c .note.gnu.build-id
+  243af .rela___ksymtab+sy_cp_enable_adc
+  243d0 .shstrtab
+  243da .strtab
+  243e2 __ksymtab
+  243ec .symtab
+  243f4 __kcrctab
+  243fe .hyp.rodata
+  2440a .rela.exit.data
+  2441a .rela.init.data
+  2442a .hyp.data
+  24434 .BTF
+  2443a of_find_property
+  2444b memcpy
+  24452 mca_event_block_notify
+  24469 sc8581_set_key
+  24478 init_timer_key
+  24487 mca_parse_dts_u32_array
+  2449f __const_udelay
+  244ae ops_cp_set_default_fsw
+  244c5 ops_cp_set_fsw
+  244d4 sc8581_set_fsw
+  244e3 sy6541_set_fsw
+  244f2 ops_cp_get_fsw
+  24501 cp_debugfs_show
+  24511 gpiod_direction_output_raw
+  2452c sc8581_dump_log_context
+  24544 sy6541_dump_log_context
+  2455c ops_cp_set_adjustadble_timeout
+  2457b ops_cp_get_vbatt
+  2458c ops_cp_get_ibatt
+  2459d devm_gpio_request
+  245af ops_cp_get_bypass_support
+  245c9 mca_charge_mievent_report
+  245e3 sc8581_abnormal_charging_judge.cp_cboot_short
+  24611 sy6541_abnormal_charging_judge.cp_cboot_short
+  2463f kstrtoint
+  24649 pm_wakeup_dev_event
+  2465d ops_cp_get_battery_present
+  24678 ops_cp_get_present
+  2468b sc8581_irq_handler.last_usb_present
+  246af sy6541_irq_handler.last_usb_present
+  246d3 ops_cp_device_init
+  246e6 memset
+  246ed ops_cp_get_int_stat
+  24701 ops_cp_get_errorhl_stat
+  24719 ops_cp_get_ovpgate_status
+  24733 ops_cp_get_vbus
+  24743 ops_cp_get_ibus
+  24753 platform_class_cp_register_ops
+  24772 sc8581_pm_ops
+  24780 g_sc8581_log_ops
+  24791 g_sy6541_log_ops
+  247a2 sc8581_chg_ops
+  247b1 sy6541_chg_ops
+  247c0 ____versions
+  247cd sc8581_dump_important_regs
+  247e8 sy6541_dump_important_regs
+  24803 sc8581_int_isr
+  24812 sy6541_int_isr
+  24821 __mca_log_err
+  2482f ops_cp_get_chip_vendor
+  24846 i2c_register_driver
+  2485a i2c_del_driver
+  24869 sc8581_driver
+  24877 ops_cp_dump_register
+  2488c mca_log_charge_log_register
+  248a8 sc8581_irq_handler
+  248bb sy6541_irq_handler
+  248ce system_wq
+  248d8 gpiod_to_irq
+  248e5 request_threaded_irq
+  248fa mca_debugfs_create_group
+  24913 ops_cp_get_fsw_step
+  24927 msleep
+  2492e ops_cp_enable_busucp
+  24943 sc8581_enable_busucp
+  24958 sy6541_enable_busucp
+  2496d ops_cp_set_rcp
+  2497c __kstrtabns_is_sy6541_cp
+  24995 __crc_is_sy6541_cp
+  249a8 __kstrtab_is_sy6541_cp
+  249bf __ksymtab_is_sy6541_cp
+  249d6 of_get_named_gpio
+  249e8 __mca_log_info
+  249f7 mca_get_hwid_info
+  24a09 sc8581_shutdown
+  24a19 queue_delayed_work_on
+  24a2f __kcfi_typeid_delayed_work_timer_fn
+  24a53 strnlen
+  24a5b __stack_chk_fail
+  24a6c cp_debugfs_field_tbl
+  24a81 cp_sy6541_debugfs_field_tbl
+  24a9d ops_enable_acdrv_manual
+  24ab5 ops_cp_enable_ovpgate_with_check
+  24ad6 ops_cp_set_pmid2outuvp_th
+  24af0 sc8581_set_pmid2outuvp_th
+  24b0a __mca_log_debug
+  24b1a ops_cp_set_revchg
+  24b2c ops_cp_enable_ovpgate_with_check.ovp_enable_flag
+  24b5d snprintf
+  24b66 scnprintf
+  24b70 sc8581_remove
+  24b7e sc8581_i2c_complete
+  24b92 ops_cp_enable_ovpgate
+  24ba8 sc8581_enable_ovpgate
+  24bbe sy6541_enable_ovpgate
+  24bd4 ops_cp_enable_wpcgate
+  24bea ops_cp_get_battery_temmperature
+  24c0a cp_debugfs_store
+  24c1b ops_cp_enable_ovpgate_with_check.ovp_type
+  24c45 sc8581_resume
+  24c53 init_module
+  24c5f __this_module
+  24c6d cleanup_module
+  24c7c __mod_of__sc8581_of_match_device_table
+  24ca3 device_set_wakeup_capable
+  24cbd device_wakeup_enable
+  24cd2 ops_cp_get_charge_enable
+  24ceb irq_set_irq_wake
+  24cfc ops_cp_get_tdie
+  24d0c ops_cp_enable_charge
+  24d21 sc8581_enable_charge
+  24d36 sy6541_enable_charge
+  24d4b ops_cp_set_mode
+  24d5b ops_cp_get_mode
+  24d6b sc8581_set_operation_mode
+  24d85 sy6541_set_operation_mode
+  24d9f sc8581_init_device
+  24db2 sy6541_init_device
+  24dc5 sc8581_probe
+  24dd2 __kstrtabns_sy6541_probe
+  24deb __crc_sy6541_probe
+  24dfe __kstrtab_sy6541_probe
+  24e15 __ksymtab_sy6541_probe
+  24e2c sc8581_suspend
+  24e3b sc8581_dump_log_head
+  24e50 sy6541_dump_log_head
+  24e65 gpio_to_desc
+  24e72 devm_kmalloc
+  24e7f fortify_panic
+  24e8d __kstrtabns_sy_cp_enable_adc
+  24eaa __crc_sy_cp_enable_adc
+  24ec1 __kstrtab_sy_cp_enable_adc
+  24edc __ksymtab_sy_cp_enable_adc
+  24ef7 ops_cp_enable_adc
+  24f09 ops_cp_get_vusb
+  24f19 ops_cp_enable_qb
+  24f2a sc8581_enable_qb
+  24f3b i2c_smbus_read_i2c_block_data
+  24f59 i2c_smbus_write_byte_data
+  24f73 i2c_smbus_read_byte_data
+  24f8c i2c_smbus_read_word_data
+  24fa5 cp_get_adc_data
+  24fb5 $x.99
+  24fbb $d.99
+  24fc1 $x.89
+  24fc7 $x.79
+  24fcd $d.79
+  24fd3 $d.69
+  24fd9 $x.59
+  24fdf $d.59
+  24fe5 $x.49
+  24feb $d.49
+  24ff1 __UNIQUE_ID_scmversion339
+  2500b $x.39
+  25011 $d.39
+  25017 $d.129
+  2501e $x.29
+  25024 $d.29
+  2502a $d.119
+  25031 $x.19
+  25037 $x.109
+  2503e $x.9
+  25043 $d.9
+  25048 $d.98
+  2504e $d.88
+  25054 $x.78
+  2505a $d.78
+  25060 $x.68
+  25066 $d.68
+  2506c $x.58
+  25072 $d.58
+  25078 $x.48
+  2507e $d.48
+  25084 __UNIQUE_ID_intree338
+  2509a $x.38
+  250a0 $d.38
+  250a6 $d.128
+  250ad $x.28
+  250b3 $d.28
+  250b9 $d.118
+  250c0 $x.18
+  250c6 $d.108
+  250cd $x.8
+  250d2 $d.8
+  250d7 $x.97
+  250dd $d.97
+  250e3 __UNIQUE_ID_license487
+  250fa $x.87
+  25100 $d.77
+  25106 $x.67
+  2510c $d.67
+  25112 $x.57
+  25118 $d.57
+  2511e $x.47
+  25124 $d.47
+  2512a __UNIQUE_ID_name337
+  2513e $x.37
+  25144 $d.37
+  2514a $d.127
+  25151 $x.27
+  25157 $d.117
+  2515e $x.17
+  25164 $d.17
+  2516a $x.107
+  25171 $x.7
+  25176 $d.7
+  2517b $d.96
+  25181 __UNIQUE_ID_description486
+  2519c $x.86
+  251a2 $d.86
+  251a8 $x.76
+  251ae $x.66
+  251b4 $d.66
+  251ba $x.56
+  251c0 $d.56
+  251c6 __UNIQUE_ID_alias346
+  251db $x.46
+  251e1 $d.46
+  251e7 __UNIQUE_ID_vermagic336
+  251ff $x.36
+  25205 $d.36
+  2520b $d.126
+  25212 $x.26
+  25218 $d.26
+  2521e $d.116
+  25225 $x.16
+  2522b $d.106
+  25232 $x.6
+  25237 $d.6
+  2523c $x.95
+  25242 $d.95
+  25248 __UNIQUE_ID_author485
+  2525e $x.85
+  25264 $d.85
+  2526a $d.75
+  25270 $x.65
+  25276 $d.65
+  2527c $x.55
+  25282 $d.55
+  25288 __UNIQUE_ID_alias345
+  2529d $x.45
+  252a3 $d.45
+  252a9 $d.135
+  252b0 $x.35
+  252b6 $d.35
+  252bc $d.125
+  252c3 $x.25
+  252c9 _note_15
+  252d2 $d.115
+  252d9 $d.15
+  252df $x.105
+  252e6 $x.5
+  252eb $d.5
+  252f0 $d.94
+  252f6 __UNIQUE_ID___addressable_cleanup_module484
+  25322 $x.84
+  25328 $d.84
+  2532e $x.74
+  25334 $x.64
+  2533a $d.64
+  25340 $x.54
+  25346 $d.54
+  2534c __UNIQUE_ID_alias344
+  25361 $d.144
+  25368 $x.44
+  2536e $d.44
+  25374 $d.134
+  2537b $x.34
+  25381 $d.34
+  25387 $d.124
+  2538e $x.24
+  25394 $d.24
+  2539a _note_14
+  253a3 $d.114
+  253aa $x.14
+  253b0 $d.104
+  253b7 $x.4
+  253bc $d.4
+  253c1 $x.93
+  253c7 $d.93
+  253cd __UNIQUE_ID___addressable_init_module483
+  253f6 $x.83
+  253fc $d.83
+  25402 $d.73
+  25408 $x.63
+  2540e $d.63
+  25414 $x.53
+  2541a $d.53
+  25420 __UNIQUE_ID_alias343
+  25435 $d.143
+  2543c $x.43
+  25442 $d.43
+  25448 $d.133
+  2544f $x.33
+  25455 $d.33
+  2545b $d.123
+  25462 $x.23
+  25468 $d.23
+  2546e $d.113
+  25475 $d.13
+  2547b $x.103
+  25482 $d.103
+  25489 $x.3
+  2548e $d.3
+  25493 $d.92
+  25499 $x.82
+  2549f $d.82
+  254a5 $x.72
+  254ab $x.62
+  254b1 $d.62
+  254b7 $x.52
+  254bd $d.52
+  254c3 __UNIQUE_ID_alias342
+  254d8 $x.42
+  254de $d.42
+  254e4 mca_parse_dts_u32
+  254f6 $d.132
+  254fd $x.32
+  25503 $d.32
+  25509 $d.122
+  25510 $x.22
+  25516 $d.22
+  2551c $d.112
+  25523 $x.12
+  25529 $d.102
+  25530 $x.2
+  25535 $d.2
+  2553a $x.91
+  25540 $x.81
+  25546 $d.81
+  2554c $d.71
+  25552 $x.61
+  25558 $d.61
+  2555e $x.51
+  25564 $d.51
+  2556a __UNIQUE_ID_alias341
+  2557f $x.41
+  25585 $d.41
+  2558b $d.131
+  25592 $x.31
+  25598 $d.31
+  2559e $d.121
+  255a5 $x.21
+  255ab $d.21
+  255b1 $x.111
+  255b8 $x.11
+  255be $d.11
+  255c4 $x.101
+  255cb $d.101
+  255d2 reg_info.1
+  255dd $d.1
+  255e2 $d.90
+  255e8 $x.80
+  255ee $d.80
+  255f4 $x.70
+  255fa $x.60
+  25600 $d.60
+  25606 $x.50
+  2560c $d.50
+  25612 __UNIQUE_ID_depends340
+  25629 $x.40
+  2562f $d.40
+  25635 $d.130
+  2563c $x.30
+  25642 $d.30
+  25648 $d.120
+  2564f $x.20
+  25655 $d.110
+  2565c $x.10
+  25662 $d.10
+  25668 $x.100
+  2566f $d.100
+  25676 reg_info.0
+  31835 mca_debugfs_attr_info
+  3184b debugfs_attr_name
+  3185d mca_debugfs_show
+  3186e mca_debugfs_store
+  31880 reg_context
+  3188c platform_class_cp_ops
+  318a2 cp_set_enable
+  318b0 cp_get_enabled
+  318bf cp_set_present
+  318ce cp_get_present
+  318dd cp_get_vbus_present
+  318f1 cp_get_battery_voltage
+  31908 cp_get_battery_current
+  3191f cp_get_battery_temperature
+  3193a cp_get_battery_present
+  31951 cp_get_bus_voltage
+  31964 cp_get_bus_current
+  31977 cp_get_bus_temperature
+  3198e cp_get_die_temperature
+  319a5 cp_get_alarm_status
+  319b9 cp_get_fault_status
+  319cd cp_get_bus_error_status
+  319e5 cp_get_reg_status
+  319f7 cp_enable_wpcgate
+  31a09 cp_enable_ovpgate
+  31a1b cp_enable_ovpgate_with_check
+  31a38 cp_get_ovpgate_status
+  31a4e cp_get_usb_voltage
+  31a61 cp_set_busovp
+  31a6f cp_set_mode
+  31a7b cp_get_mode
+  31a87 cp_device_init
+  31a96 cp_enable_adc
+  31aa4 cp_get_bypass_support
+  31aba cp_dump_register
+  31acb cp_get_chip_vendor
+  31ade cp_enable_acdrv_manual
+  31af5 cp_set_adjustadble_timeout
+  31b10 cp_get_int_stat
+  31b20 cp_get_errorhl_stat
+  31b34 cp_enable_busucp
+  31b45 cp_set_fsw
+  31b50 cp_set_default_fsw
+  31b63 cp_get_fsw
+  31b6e cp_get_fsw_step
+  31b7e cp_get_tdie
+  31b8a cp_set_qb
+  31b94 cp_set_pmid2outuvp_th
+  31baa cp_set_rcp
+  31bb5 cp_set_revchg
+  31bc3 cp_set_reverse_chg_config
+  31bdd cp_get_probe_status
+  31bf1 cp_set_manual_revchg_mode
+  31c0b cp_set_cp_reverse_mode
+  31c22 cp_enable_vbus_errorhi
+  31c39 cp_enable_vbus_errorlo
+  31c50 mca_log_charge_log_ops
+  31c67 dump_log_head
+  31c75 dump_log_context
+  31c86 cp_attr_list
+  31c93 CP_DEBUG_PROP_ADDRESS
+  31ca9 CP_DEBUG_PROP_COUNT
+  31cbd CP_DEBUG_PROP_DATA
+  31cd0 cp_vendor
+  31cda SC8541_VENDOR
+  31ce8 SC8561_VENDOR
+  31cf6 SC8581_VENDOR
+  31d04 SC8585_VENDOR
+  31d12 BQ25960_VENDOR
+  31d21 SY6541_VENDOR
+  31d2f cp_vendor_max
+  31d3d mca_event_notify_type
+  31d53 MCA_EVENT_TYPE_BEGIN
+  31d68 MCA_EVENT_TYPE_CHARGER_CONNECT
+  31d87 MCA_EVENT_TYPE_CHARGE_TYPE
+  31da2 MCA_EVENT_TYPE_BATTERY_INFO
+  31dbe MCA_EVENT_TYPE_CP_INFO
+  31dd5 MCA_EVENT_TYPE_HW_INFO
+  31dec MCA_EVENT_CHARGE_STATUS
+  31e04 MCA_EVENT_TYPE_THERMAL_TEMP
+  31e20 MCA_EVENT_TYPE_PANEL
+  31e35 MCA_EVENT_TYPE_TYPEC_PORT_STATUS
+  31e56 MCA_EVENT_TYPE_DEBUG
+  31e6b MCA_EVENT_TYPE_END
+  31e7e mca_event_notify_list
+  31e94 MCA_EVENT_BEGIN
+  31ea4 MCA_EVENT_USB_DISCONNECT
+  31ebd MCA_EVENT_USB_CONNECT
+  31ed3 MCA_EVENT_WIRELESS_DISCONNECT
+  31ef1 MCA_EVENT_WIRELESS_CONNECT
+  31f0c MCA_EVENT_WIRELESS_REVCHG
+  31f26 MCA_EVENT_CHARGE_TYPE_CHANGE
+  31f43 MCA_EVENT_CHARGE_CAP_CHANGE
+  31f5f MCA_EVENT_CHARGE_VERIFY_PROCESS_END
+  31f83 MCA_EVENT_WIRELESS_INT_CHANGE
+  31fa1 MCA_EVENT_WIRELESS_SW_SET_QC_ICHG
+  31fc3 MCA_EVENT_WIRELESS_SW_SET_THERMAL_ICHG
+  31fea MCA_EVENT_WIRELESS_WLS_DEBUG
+  32007 MCA_EVENT_WIRELESS_EPP_MODE
+  32023 MCA_EVENT_WIRELESS_MAGNETIC_TX_F2
+  32045 MCA_EVENT_WIRELESS_AUDIO_PHONE_STS
+  32068 MCA_EVENT_WIRELESS_THERMAL_PHONE_FLAG
+  3208e MCA_EVENT_WIRELESS_USB_REVCHG
+  320ac MCA_EVENT_BATTERY_STS_CHANGE
+  320c9 MCA_EVENT_BATTERY_FAKE_POWER
+  320e6 MCA_EVENT_BATTERY_HEALTH_CHANGE
+  32106 MCA_EVENT_BATTERY_TOTAL_ITERM
+  32124 MCA_EVENT_CP_VUSB_INSERT
+  3213d MCA_EVENT_CP_VUSB_OUT
+  32153 MCA_EVENT_CP_VUSB_OVP
+  32169 MCA_EVENT_CP_VBAT_OVP
+  3217f MCA_EVENT_CP_VBUS_OVP
+  32195 MCA_EVENT_CP_VWPC_OVP
+  321ab MCA_EVENT_CP_PMID2OUT_OVP
+  321c5 MCA_EVENT_CP_PMID2OUT_UVP
+  321df MCA_EVENT_CP_IBAT_OCP
+  321f5 MCA_EVENT_CP_IBUS_OCP
+  3220b MCA_EVENT_CP_IBUS_UCP
+  32221 MCA_EVENT_CP_CBOOT_FAIL
+  32239 MCA_EVENT_CP_VOUT_UVLO
+  32250 MCA_EVENT_CP_POR_FLAG
+  32266 MCA_EVENT_CP_IIC_ERROR
+  3227d MCA_EVENT_CP_TSHUT_FLAG
+  32295 MCA_EVENT_CP_NEW_MODE
+  322ab MCA_EVENT_CONN_ANTIBURN_CHANGE
+  322ca MCA_EVENT_BATT_BTB_CHANGE
+  322e4 MCA_EVENT_BATT_AUTH_PASS
+  322fd MCA_EVENT_LPD_STATUS_CHANGE
+  32319 MCA_EVENT_PMIC_INIT_DONE
+  32332 MCA_EVENT_CC_SHORT_VBUS
+  3234a MCA_EVENT_VBAT_OVP_CHANGE
+  32364 MCA_EVENT_IBAT_OCP_CHANGE
+  3237e MCA_EVENT_QUICK_REVCHG_CHANGE
+  3239c MCA_EVENT_QUICK_REVCHG_CBL_CHANGE
+  323be MCA_EVENT_BOOST_STS
+  323d2 MCA_EVENT_CID_STS
+  323e4 MCA_EVENT_USB_STS_CHANGE
+  323fd MCA_EVENT_CHARGE_ABNORMAL
+  32417 MCA_EVENT_CHARGE_RESTORE
+  32430 MCA_EVENT_SOC_LIMIT
+  32444 MCA_EVENT_BATTERY_DTPT
+  3245b MCA_EVENT_CSD_SEND_PULSE
+  32474 MCA_EVENT_PPS_PTF
+  32486 MCA_EVENT_IS_EU_MODEL
+  3249c MCA_EVENT_PLATE_SHOCK
+  324b2 MCA_EVENT_START_QUICK_REVCHG
+  324cf MCA_EVENT_REVCHG_BCL
+  324e4 MCA_EVENT_HANDLE_ALLOW_CHARGE
+  32502 MCA_EVENT_MASTER_BATT_CLOSE
+  3251e MCA_EVENT_THERMAL_BOARD_TEMP_CHANGE
+  32542 MCA_EVENT_CHARGE_RECHARGE_CHECK
+  32562 MCA_EVENT_PANEL_SCREEN_STATE_CHANGE
+  32586 MCA_EVENT_PANEL_HBM_STATE_CHANGE
+  325a7 MCA_EVENT_TYPEC_PORT_CHANGE
+  325c3 MCA_EVENT_BQ_FG_ERROR
+  325d9 MCA_EVENT_CHARGE_ACTION
+  325f1 MCA_EVENT_SINK_PWR_SUSPEND_CHANGE
+  32613 MCA_EVENT_USB_SUSPEND
+  32629 MCA_EVENT_WIRELESS_MAGNETIC_CASE_INT
+  3264e MCA_EVENT_WIRELESS_MAGNETIC_TX_INT
+  32671 MCA_EVENT_FG_OTA_PROCESS
+  3268a MCA_EVENT_FCC_TOO_LOW
+  326a0 MCA_EVENT_BUCKCHG_BATT_OV
+  326ba MCA_EVENT_DEBUG_CTRL_DOUBLE85
+  326d8 MCA_EVENT_DEBUG_CTRL_REMOVE_TEMP_LIMIT
+  326ff MCA_EVENT_DEBUG_CTRL_MEMORY_TEST
+  32720 MCA_EVENT_DEBUG_CTRL_SOC_LIMIT
+  3273f MCA_EVENT_BMD_STSTUS_CHANGE
+  3275b MCA_EVENT_WIRELESS_PEN_HALL_CHANGE
+  3277e MCA_EVENT_WIRELESS_PEN_PPE_HALL_CHANGE
+  327a5 MCA_EVENT_SBU_LPD_CHANGE
+  327be MCA_EVENT_BATT_SAFE_LVL
+  327d6 MCA_EVENT_BATT_EMERG
+  327eb MCA_EVENT_MAX
+  327f9 charge_mievent_type_index
+  32813 CHARGE_DFX_PD_AUTH_FAILED
+  3282d CHARGE_DFX_CP_OPEN_FAILED
+  32847 CHARGE_DFX_NOT_STANDARD_ADAPTER
+  32867 CHARGE_DFX_RP_SHORT_VBUS_DETECTED
+  32889 CHARGE_DFX_LPD_DETECTED
+  328a1 CHARGE_DFX_CP_VBUS_OVP
+  328b8 CHARGE_DFX_CP_IBUS_OCP
+  328cf CHARGE_DFX_CP_VBAT_OVP
+  328e6 CHARGE_DFX_CP_IBAT_OCP
+  328fd CHARGE_DFX_CP_VAC_OVP
+  32913 CHARGE_DFX_ANTI_BURN_TRIGGERED
+  32932 CHARGE_DFX_SOC_NOT_FULL
+  3294a CHARGE_DFX_SMART_ENDURANCE_TRIGGERED
+  3296f CHARGE_DFX_SMART_NAVIGATION_TRIGGERED
+  32995 CHARGE_DFX_SMART_BYPASS_ACTIVE
+  329b4 CHARGE_DFX_SOC_LIMIT_ACTIVE
+  329d0 CHARGE_DFX_BATTERY_MISSING
+  329eb CHARGE_DFX_CP_TDIE_HOT
+  32a02 CHARGE_DFX_VBUS_UVLO
+  32a17 CHARGE_DFX_LOW_TEMP_DISCHARGING
+  32a37 CHARGE_DFX_HIGH_TEMP_DISCHARGING
+  32a58 CHARGE_DFX_DUAL_BATTERY_MISSING
+  32a78 CHARGE_DFX_SMART_ENDURANCE_SOC_ERR
+  32a9b CHARGE_DFX_SMART_NAVIGATION_SOC_ERR
+  32abf CHARGE_DFX_BATTERY_AUTH_FAIL
+  32adc CHARGE_DFX_DUAL_BATTERY_AUTH_FAIL
+  32afe CHARGE_DFX_ANTIBURN_ERR
+  32b16 CHARGE_DFX_WLS_FASTCHG_FAIL
+  32b32 CHARGE_DFX_WLS_FOD_LOW_POWER
+  32b4f CHARGE_DFX_WLS_RX_OTP
+  32b65 CHARGE_DFX_WLS_RX_OVP
+  32b7b CHARGE_DFX_WLS_RX_OCP
+  32b91 CHARGE_DFX_WLS_TRX_FOD
+  32ba8 CHARGE_DFX_WLS_TRX_OCP
+  32bbf CHARGE_DFX_WLS_TRX_UVLO
+  32bd7 CHARGE_DFX_WLS_TRX_IIC_ERR
+  32bf2 CHARGE_DFX_WLS_RX_IIC_ERR
+  32c0c CHARGE_DFX_LOAD_SWITCH_I2C_ERR
+  32c2b CHARGE_DFX_WLS_FW_UPGRADE_FAIL
+  32c4a CHARGE_DFX_XMPPS_CHARGER_SLOWLY
+  32c6a CHARGE_DFX_NON_STANDARD_CHARGER
+  32c8a CHARGE_DFX_BATTERY_OCD
+  32ca1 CHARGE_DFX_BATTERY_CUV
+  32cb8 CHARGE_DFX_BATTERY_SCD
+  32ccf CHARGE_DFX_BATT_CAPACITY_ERR
+  32cec CHARGE_DFX_ERP_RECHG_SOC_ERR
+  32d09 CHARGE_DFX_ERP_NOT_STOP_CHG_ERR
+  32d29 CHARGE_DFX_CHARGER_BROKEN
+  32d43 CHARGE_DFX_BATTERY_COV
+  32d5a CHARGE_DFX_BATTERY_OCC
+  32d71 CHARGE_DFX_ISP_LEVEL_1
+  32d88 CHARGE_DFX_ISP_LEVEL_2
+  32d9f CHARGE_DFX_ISP_LEVEL_3
+  32db6 CHARGE_DFX_CSD_FLAG
+  32dca CHARGE_DFX_SOC_JUMP
+  32dde CHARGE_DFX_VBAT_MEAN_SHUTDOWN
+  32dfc CHARGE_DFX_BATTERY_OVERVOLTAGE
+  32e1b CHARGE_DFX_BATTERY_CYCLECOUNT
+  32e39 CHARGE_DFX_FG_IIC_ERR
+  32e4f CHARGE_DFX_CP_ABSENT
+  32e64 CHARGE_DFX_VBATT_SOC_NOT_MATCH
+  32e83 CHARGE_DFX_BATTERY_TEMP_HOT
+  32e9f CHARGE_DFX_BATTERY_TEMP_COLD
+  32ebc CHARGE_DFX_BATTERY_VOLTAGE_DIFFER
+  32ede CHARGE_DFX_WLS_MAGNETIC_CASE_ATTACH
+  32f02 CHARGE_DFX_BATT_SAFE_LVL
+  32f1b CHARGE_DFX_MAX_NUM
+  32f2e cp_number
+  32f38 SC8581_MASTER
+  32f46 SC8581_SLAVE
+  32f53 mca_charge_log_id_ele
+  32f69 MCA_CHARGE_LOG_ID_BUSINESS_CHG
+  32f88 MCA_CHARGE_LOG_ID_THERMAL
+  32fa2 MCA_CHARGE_LOG_ID_BATTERY_INFO
+  32fc1 MCA_CHARGE_LOG_ID_FG_MASTER_IC
+  32fe0 MCA_CHARGE_LOG_ID_FG_SLAVE_IC
+  32ffe MCA_CHARGE_LOG_ID_CP_MASTER_IC
+  3301d MCA_CHARGE_LOG_ID_CP_SLAVE_IC
+  3303b MCA_CHARGE_LOG_ID_USCP
+  33052 MCA_CHARGE_LOG_ID_MAX
+  33068 chg_mode
+  33071 CP_MODE_DIV4
+  3307e CP_MODE_DIV2
+  3308b CP_MODE_DIV1
+  33098 CP_MODE_DIV_MAX
+  330a8 platform_class_cp_sts
+  330be VOUT_OK_REV_STAT
+  330cf VOUT_OK_CHG_STAT
+  330e0 VOUT_INSERT_STAT
+  330f1 VBUS_PRESENT_STAT
+  33103 VWPC_PRESENT_STAT
+  33115 VUSB_PRESENT_STAT
+  33127 cp_reg_idx
+  33132 VBAT_OVP_REG
+  3313f IBAT_OCP_REG
+  3314c VUSB_OVP_REG
+  33159 VWPC_OVP_REG
+  33166 VOUT_VBUS_OVP_REG
+  33178 IBUS_OCP_REG
+  33185 IBUS_UCP_REG
+  33192 PMID2OUT_OVP_REG
+  331a3 PMID2OUT_UVP_REG
+  331b4 CONVERTER_STATE_REG
+  331c8 CTRL1_REG
+  331d2 CTRL2_REG
+  331dc CTRL3_REG
+  331e6 CTRL4_REG
+  331f0 CTRL5_REG
+  331fa INT_STAT_REG
+  33207 INT_FLAG_REG
+  33214 FLT_FLAG_REG
+  33221 DEVICE_ID_REG
+  3322f FAULT_STATUS_REG
+  33240 CP_REG_MAX
+  3324b sc8581_adc_ch
+  33259 ADC_IBUS
+  33262 ADC_VBUS
+  3326b ADC_VUSB
+  33274 ADC_VWPC
+  3327d ADC_VOUT
+  33286 ADC_VBAT
+  3328f ADC_IBAT
+  33298 ADC_TBAT
+  332a1 ADC_TDIE
+  332aa ADC_MAX_NUM
+  332b6 platform_class_cp_pmid_error_stat
+  332d8 CP_PMID_ERROR_OK
+  332e9 CP_PMID_ERROR_LOW
+  332fb CP_PMID_ERROR_HIGH
+  3330e platform_class_cp_mode
+  33325 CP_MODE_FORWARD_4_1
+  33339 CP_MODE_FORWARD_2_1
+  3334d CP_MODE_FORWARD_1_1
+  33361 CP_MODE_RESERVED_3
+  33374 CP_MODE_REVERSE_1_4
+  33388 CP_MODE_REVERSE_1_2
+  3339c CP_MODE_REVERSE_1_1
+  333b0 CP_MODE_RESERVED_7
+  333c3 CP_MODE_MAX
+  333cf mca_debugfs_attr_data
+  333e5 attr_info
+  333ef sc8581_device
+  333fd sysfs_dev
+  33407 chg_dev
+  3340f cp_psy
+  33416 fsw_cfg
+  3341e chip_ok
+  33426 log_tag
+  3342e work_mode
+  33438 operation_mode
+  33447 chip_vendor
+  33453 adc_mode
+  3345c product_cfg
+  33468 cp_role
+  33470 irq_handle_work
+  33480 irq_gpio
+  33489 nlpm_gpio
+  33493 ovpgate_en
+  3349e i2c_is_working
+  334ad support_reverse_quick_charge
+  334ca charger_device
+  334d9 sc8581_cfg
+  334e4 bat_ovp_th
+  334ef bat_ovp_alarm_th
+  33500 wpc_ovp_th
+  3350b out_ovp_th
+  33516 pmid2out_uvp_th
+  33526 pmid2out_ovp_th
+  33536 bus_ovp_th
+  33541 usb_ovp_th
+  3354c bus_ocp_th
+  33557 sc8581_fsw_cfg
+  33566 mca_hwid
+  3356f country_version
+  3357f major_version
+  3358d minor_version
+  3359b build_version
+  335a9 build_adc
+  335b3 product_adc
+  335bf hwid_value
+  335ca cp_propval
+  335d5 uintval
+  335dd cp_debugfs_show
+  335ed cp_debugfs_store
+  335fe cp_get_adc_data
+  3360e is_sy6541_cp
+  3361b ops_cp_device_init
+  3362e ops_cp_dump_register
+  33643 ops_cp_enable_adc
+  33655 ops_cp_enable_busucp
+  3366a ops_cp_enable_charge
+  3367f ops_cp_enable_ovpgate
+  33695 type_temp
+  3369f ops_cp_enable_ovpgate_with_check
+  336c0 ops_cp_enable_qb
+  336d1 ops_cp_enable_wpcgate
+  336e7 ops_cp_get_battery_present
+  33702 ops_cp_get_battery_temmperature
+  33722 ops_cp_get_bypass_support
+  3373c ops_cp_get_charge_enable
+  33755 ops_cp_get_chip_vendor
+  3376c ops_cp_get_errorhl_stat
+  33788 ops_cp_get_fsw
+  33797 fsw_step
+  337a0 ops_cp_get_fsw_step
+  337b4 ops_cp_get_ibatt
+  337c5 ops_cp_get_ibus
+  337d5 ops_cp_get_int_stat
+  337e9 ops_cp_get_mode
+  337f9 ops_cp_get_ovpgate_status
+  33813 ops_cp_get_present
+  33826 tdie
+  3382b ops_cp_get_tdie
+  3383b ops_cp_get_vbatt
+  3384c ops_cp_get_vbus
+  3385c ops_cp_get_vusb
+  3386c ops_cp_set_adjustadble_timeout
+  3388b ops_cp_set_default_fsw
+  338a2 ops_cp_set_fsw
+  338b1 ops_cp_set_mode
+  338c1 ops_cp_set_pmid2outuvp_th
+  338db ops_cp_set_rcp
+  338ea ops_cp_set_revchg
+  338fc ops_enable_acdrv_manual
+  33914 sc8581_dump_important_regs
+  3392f sc8581_dump_log_context
+  33947 sc8581_dump_log_head
+  3395c sc8581_enable_busucp
+  33971 sc8581_enable_charge
+  33986 sc8581_enable_ovpgate
+  3399c sc8581_enable_qb
+  339ad sc8581_i2c_complete
+  339c1 sc8581_init_device
+  339d4 sc8581_int_isr
+  339e3 sc8581_irq_handler
+  339f6 sc8581_probe
+  33a03 sc8581_remove
+  33a11 sc8581_resume
+  33a1f sc8581_set_fsw
+  33a2e sc8581_set_key
+  33a3d sc8581_set_operation_mode
+  33a57 sc8581_set_pmid2outuvp_th
+  33a71 sc8581_shutdown
+  33a81 sc8581_suspend
+  33a90 sy6541_dump_important_regs
+  33aab sy6541_dump_log_context
+  33ac3 sy6541_dump_log_head
+  33ad8 sy6541_enable_busucp
+  33aed sy6541_enable_charge
+  33b02 sy6541_enable_ovpgate
+  33b18 sy6541_init_device
+  33b2b sy6541_int_isr
+  33b3a sy6541_irq_handler
+  33b4d sy6541_probe
+  33b5a sy6541_set_fsw
+  33b69 sy6541_set_operation_mode
+  33b83 sy_cp_enable_adc

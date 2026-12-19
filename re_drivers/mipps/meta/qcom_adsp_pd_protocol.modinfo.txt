@@ -1,0 +1,11 @@
+
+String dump of section '.modinfo':
+  [     0]  description=qcom pd protocol
+  [    1d]  author=lvchen@xiaomi.com
+  [    36]  license=GPL v2
+  [    45]  vermagic=6.6.57-android15-8-g285eafa240f9-4k SMP preempt mod_unload modversions aarch64
+  [    9d]  name=qcom_adsp_pd_protocol
+  [    b8]  intree=Y
+  [    c1]  scmversion=g285eafa240f9
+  [    da]  depends=mca_adsp_glink,mca_log,mca_protocol_pd_class,mca_event
+

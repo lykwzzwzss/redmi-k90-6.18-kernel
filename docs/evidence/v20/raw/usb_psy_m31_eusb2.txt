@@ -1,0 +1,38 @@
+SOURCE: soc-repo/drivers/usb/phy/phy-msm-m31-eusb2.c (6.18 tree)
+The only consumer of the "usb" power_supply in this PHY is vbus_draw_work(), which sets POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT (charging ICL). It returns after dev_err() if the psy is absent; no data-path / gadget state is touched.
+
+
+static void msm_m31_eusb2_phy_vbus_draw_work(struct work_struct *w)
+{
+	struct m31_eusb2_phy *phy = container_of(w, struct m31_eusb2_phy,
+							vbus_draw_work);
+	union power_supply_propval val = {0};
+	int ret;
+
+	if (!phy->usb_psy) {
+		phy->usb_psy = power_supply_get_by_name("usb");
+		if (!phy->usb_psy) {
+			dev_err(phy->phy.dev, "Could not get usb psy\n");
+			return;
+		}
+	}
+
+	dev_info(phy->phy.dev, "Avail curr from USB = %u\n", phy->vbus_draw);
+	/* Set max current limit in uA */
+	val.intval = 1000 * phy->vbus_draw;
+	ret = power_supply_set_property(phy->usb_psy,
+			POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT, &val);
+	if (ret) {
+		dev_dbg(phy->phy.dev, "Error setting ICL:(%d)\n", ret);
+		return;
+	}
+}
+
+static int msm_m31_eusb2_phy_set_power(struct usb_phy *uphy, unsigned int mA)
+{
+	struct m31_eusb2_phy *phy = container_of(uphy, struct m31_eusb2_phy, phy);
+
+	if (phy->cable_connected && (mA == 0))
+		return 0;
+
+	phy->vbus_draw = mA;

@@ -1,0 +1,53 @@
+Phase 2C-v20 verification (offline, 2026-12-18)
+NOTE: no adb/fastboot/flash/reboot/kill; no on-device execution; no new kernel/module build.
+
+=== 1. candidate images ===
+5eddba5313c774cb2110f15e31b8f3d5c625659033ff04143c725057ea0291e0  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v20/boot_618_v20_ksu_avb.img
+c3dbc92bf6c65b659b55ced622521e940c9a81fb0565cac274ba95abc0522ec8  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v20/vendor_boot_618_phase2c_v20_avb.img
+8887ba8bf8d1caa2fce501b61a3c864eb38777ddfe2ec3e3688ceff88387d06f  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v20/vendor_dlkm_618_v20.img
+
+=== 2. byte identity with historical sources ===
+boot_v20 == boot_v18: IDENTICAL
+vendor_boot_v20 == vendor_boot_v18: IDENTICAL
+vendor_dlkm_v20 == vendor_dlkm_v8: IDENTICAL
+
+=== 3. historical image hashes remain unchanged ===
+boot_618_v18_ksu_avb.img: OK
+vendor_boot_618_phase2c_v18_avb.img: OK
+vendor_dlkm_618_v7.img: OK
+vendor_boot_618_phase2c_v18_battery_candidate_avb.img: OK
+
+=== 4. AVB verify (boot/vendor_boot copies) ===
+Verifying image /tmp/k90_v20_verify/boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/k90_v20_verify/boot.img
+boot: Successfully verified sha256 hash of /tmp/k90_v20_verify/boot.img for image of 44081152 bytes
+Verifying image /tmp/k90_v20_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/k90_v20_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/k90_v20_verify/vendor_boot.img for image of 11460608 bytes
+
+=== 5. vendor_dlkm v20 EROFS extract and v7/v8/v20 compare ===
+v20 payload files:
+lib/modules/goodix_core.ko 559656
+lib/modules/k90_dlkm_ready.ko 10520
+lib/modules/modules.alias 8573
+lib/modules/modules.dep 53
+lib/modules/modules.load 50
+lib/modules/modules.softdep 55
+lib/modules/qcom_q6v5_pas.ko 124480
+v7 vs v8 differing files:
+Files /tmp/k90_v7_x/lib/modules/goodix_core.ko and /tmp/k90_v8_x/lib/modules/goodix_core.ko differ
+v8 vs v20 differing files:
+v20 goodix_core.ko sha256:
+c6a0f149a853e23b2cb715804f407d2a69dee0d55159f8ede0b2eb23732a34fb  /tmp/k90_v20_x/lib/modules/goodix_core.ko
+
+=== 6. v19 source / module / closure ===
+725d389aad8dfd7ac4870f28c447a83823d5158f1696f2f81101023115cce581  /home/kokomi/kernel_work/android17-6.18/vendor/xiaomi/proprietary/touch/driver/warsaw/goodix_9916k/goodix_ts_core.c
+c6a0f149a853e23b2cb715804f407d2a69dee0d55159f8ede0b2eb23732a34fb  /home/kokomi/kernel_work/android17-6.18/bazel-bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/goodix_core.ko
+modules=193 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+=== 7. v19 report's touch diff present ===
+touch diff present
+
+=== 8. text file hygiene (CR/BOM) ===
+TEXT_HYGIENE=PASS (UTF-8, no BOM, LF)

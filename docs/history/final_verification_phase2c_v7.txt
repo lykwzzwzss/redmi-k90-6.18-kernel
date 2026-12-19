@@ -1,0 +1,140 @@
+Phase 2C-v7 final verification
+offline only: no device connection, no fastboot, no flashing, no source/Bazel build
+
+## 1. deliverable images
+eb76c88341449a8dcc2389a4ee91ec2a59fc396e193645a101b588760d95380f  out_phase2_boot/vendor_boot_618_phase2c_v7_avb.img
+03c9ecafa25669675653e0bc430ab81bc6620d4ef82451645765eda0deb4624a  out_phase2_boot/vendor_boot_618_phase2c_v7_capture_avb.img
+a0c33331e622cb981d19eadc55e2a7237352fa783003c002702d8675d45833eb  out_phase2_boot/vendor_dlkm_618_v7.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v7_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v7_capture_avb.img
+270336 out_phase2_boot/vendor_dlkm_618_v7.img
+IMAGE_SHA_AND_SIZE_ASSERTIONS=PASS
+
+## 2. v5/v6 artifacts preserved
+e5dc8c27805720bfd76ffc8bee0618749cb29ac0c1c278b3e6b51d061af3c734  out_phase2_boot/vendor_boot_618_phase2c_v6_avb.img
+c8a77d2cc017817b6283e68b0d258f42586a7aeedd77f8131fa3d06cb5c96a96  out_phase2_boot/vendor_boot_618_phase2c_v6_capture_avb.img
+056045e94465ea129f7558384b86b58ad397f618c0c29d04b84a0d099653cc0f  out_phase2_boot/vendor_boot_618_phase2c_v5_avb.img
+49483f98201e1e12e95da47e520fd546cb0f56e8ea03c07c0d1062d11868ae04  out_phase2_boot/vendor_boot_618_phase2c_v5_capture_avb.img
+36cdfe2b56f92eb352cb9e456857776f9b700eb213b2704f655e094d4a457529  out_phase2_boot/vendor_dlkm_618_min.img
+V6_AND_V5_PRESERVED=PASS
+
+## 3. AVB verify_image (v7 vendor_boot normal/capture)
+-- normal --
+Verifying image /tmp/phase2c_v7_avb_verify/normal/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v7_avb_verify/normal/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v7_avb_verify/normal/vendor_boot.img for image of 11354112 bytes
+-- capture --
+Verifying image /tmp/phase2c_v7_avb_verify/capture/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v7_avb_verify/capture/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v7_avb_verify/capture/vendor_boot.img for image of 11354112 bytes
+
+## 4. unpack final vendor_boot images, stock and v6 references
+unpack=stock,v6_normal,v6_capture,v7_normal,v7_capture
+
+## 5. DTB byte-for-byte vs stock
+v7_normal DTB == stock DTB (cmp PASS)
+v7_capture DTB == stock DTB (cmp PASS)
+DTB_CMP_STOCK=PASS
+
+## 6. fstab and bootconfig vs v6
+v7_normal fstab.qcom == v6 fstab.qcom; bootconfig == v6 bootconfig
+v7_capture fstab.qcom == v6 fstab.qcom; bootconfig == v6 bootconfig
+FSTAB_AND_BOOTCONFIG_V7_EQUALS_V6=PASS
+
+## 7. v7 vendor_boot module set, metadata and deltas vs v6
+normal count 183 removed ['goodix_core.ko', 'qcom_q6v5_pas.ko'] eud_index 58 dwc3_index 178 dep_lines 183 alias_lines 697
+capture count 184 removed ['goodix_core.ko', 'qcom_q6v5_pas.ko'] eud_index 59 dwc3_index 179 dep_lines 184 alias_lines 697
+MODULES_183_184_METADATA_AND_DELTA=PASS
+CAPTURE_DUMPER_DELAY_95=PASS
+
+## 8. vendor_dlkm pure EROFS: extraction, exact metadata, hashes, modes, SELinux
+Path : /lib/modules/k90_dlkm_ready.ko
+Size: 10520  On-disk size: 4096  regular file
+NID: 64   Links: 1   Layout: 3   Compression ratio: 38.94%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+Path : /lib/modules/qcom_q6v5_pas.ko
+Size: 124480  On-disk size: 40960  regular file
+NID: 82   Links: 1   Layout: 3   Compression ratio: 32.90%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+Path : /lib/modules/goodix_core.ko
+Size: 559656  On-disk size: 217088  regular file
+NID: 53   Links: 1   Layout: 3   Compression ratio: 38.79%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+Path : /lib/modules/modules.load
+Size: 50  On-disk size: 50  regular file
+NID: 74   Links: 1   Layout: 2   Compression ratio: 100.00%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+Path : /lib/modules/modules.dep
+Size: 53  On-disk size: 53  regular file
+NID: 70   Links: 1   Layout: 2   Compression ratio: 100.00%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+Path : /lib/modules/modules.alias
+Size: 8573  On-disk size: 4096  regular file
+NID: 67   Links: 1   Layout: 3   Compression ratio: 47.78%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+Path : /lib/modules/modules.softdep
+Size: 55  On-disk size: 55  regular file
+NID: 78   Links: 1   Layout: 2   Compression ratio: 100.00%
+Inode size: 32   Xattr size: 16
+Uid: 0   Gid: 0  Access: 0644/rw-r--r--
+Timestamp: 2009-01-01 08:00:00.000000000
+fsck_vendor_dlkm=PASS
+/lib/modules/k90_dlkm_ready.ko security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/qcom_q6v5_pas.ko security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/goodix_core.ko security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.load security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.dep security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.alias security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.softdep security.selinux=u:object_r:vendor_file:s0 match=PASS
+EROFS_SELINUX_XATTR=PASS
+vendor_dlkm module hashes, exact modules.load/dep, filtered alias/softdep = PASS
+vendor_dlkm modules.alias_lines=173 modules.softdep_entries=0
+VENDOR_DLKM_CONTENT=PASS
+vendor_dlkm files=7 mode0644 uid0 gid0 datetime=2009 shared_xattr_size=16 = PASS
+out_phase2_boot/vendor_dlkm_618_v7.img: EROFS filesystem, compat: SB_CHKSUM MTIME, blocksize=12, exslots=0, uuid=9C81B3DC-14A7-D058-B489-C9BFFFF30C3F, incompat: LZ4_0PADDING
+VENDOR_DLKM_EROFS_LAYOUT=PASS
+
+## 9. merged closure: 183 vendor_boot + 3 vendor_dlkm = 186 == v6(185) + k90
+merged_phase1_rows=185 standalone_phase1_rows=183
+modules=186 phase1=185 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+merged total 186 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+merged_set_186 = v6_normal185 + k90; capture_set_187 = v6_capture186 + k90: PASS
+MERGED_V6_DLKM_CLOSED_LOOP=PASS
+
+## 10. standalone closure: 183 vendor_boot modules
+modules=183 phase1=183 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 183 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone_set_183 == vendor_boot payload: PASS
+
+## 11. QEMU smoke (normal, 183 modules)
+[initramfs] Packed 183 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4857040 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v7/evidence/qemu_phase2c_v7_183.log
+Smoke completed : True
+Modules PASS    : 183
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+
+## 12. key module hashes and packaging logs
+9bb9351dc801b7e83aeeeed30dbf9679ac5091940b0cb8e3a8f3539033a8b49b  /tmp/phase2c_v7_verify/v7_normal/ramdisk/lib/modules/eud.ko
+c63929d6c7d50d2e6bf463432a33392734924cbac0a910a98000da21c91d773d  /tmp/phase2c_v7_verify/v7_normal/ramdisk/lib/modules/dwc3-msm.ko
+c5ca5f2588153be3813e8fc906f2074d44a6625f208d6f854d2a0fca6940bc41  /tmp/phase2c_v7_verify/vendor_dlkm/lib/modules/qcom_q6v5_pas.ko
+2f3cfd89c4c9a4681a7d2f0cfc56d9ad8c7e43c49711efe0775becb710f7636c  /tmp/phase2c_v7_verify/vendor_dlkm/lib/modules/goodix_core.ko
+PHASE2C_V7_PACKAGE=PASS
+
+PHASE2C_FINAL_VERIFICATION_V7=PASS

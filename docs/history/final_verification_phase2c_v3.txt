@@ -1,0 +1,172 @@
+Phase 2C-v3 final verification
+offline only: no device connection, no fastboot, no flashing
+
+## source fixes (msm_drm.ko only)
+patch=out_phase2_boot/phase2c_v3/evidence/phase2c_v3_display_fix.patch
+ac854b4d4ef840d2fde666526d24d5117a8adbaf15b32f77ed339ab56a4e8d19  out_phase2_boot/phase2c_v3/evidence/phase2c_v3_display_fix.patch
+f95894b93d213991acbdaba26dd9f99363dcce2bd0985c768da980754ac6eca1  out_phase2_boot/phase2c_v3/evidence/phase2c_v3_dp_wb_enable_attempt.patch
+
+changed files:
+  vendor/qcom/opensource/display-drivers/targets/sun.bzl
+  vendor/qcom/opensource/display-drivers/msm/msm_drv.c
+  vendor/qcom/opensource/display-drivers/msm/sde_rsc.c
+  vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
+
+## module hash (v3 vs v2)
+5fceaca390f7360beeadd9c6c66e37164eb327a54b3afca7b0856bde63f688b3  out_phase2_boot/phase2c_v3/normal/work/modules/msm_drm.ko
+d2897957d76509428ca785bec74ffa6edc7f3317d9fd700cbfd964c2a67b88c2  out_phase2_boot/phase2c_v2/normal/work/modules/msm_drm.ko
+
+## module set vs v2
+variant=normal v2_modules=184 v3_modules=184 changed=1 added=0 removed=0
+  CHANGED msm_drm.ko old=d2897957d76509428ca785bec74ffa6edc7f3317d9fd700cbfd964c2a67b88c2 new=5fceaca390f7360beeadd9c6c66e37164eb327a54b3afca7b0856bde63f688b3
+variant=capture v2_modules=185 v3_modules=185 changed=1 added=0 removed=0
+  CHANGED msm_drm.ko old=d2897957d76509428ca785bec74ffa6edc7f3317d9fd700cbfd964c2a67b88c2 new=5fceaca390f7360beeadd9c6c66e37164eb327a54b3afca7b0856bde63f688b3
+v3 normal_vs_capture: only_in_normal=[] only_in_capture=['k90_boot_dumper.ko'] changed_common=[]
+
+## closure
+-- normal --
+counts={'extra': 25, 'phase1': 109, 'phase1_gki': 2, 'phase2': 50, 'total': 184}
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+-- capture --
+counts={'extra': 26, 'phase1': 109, 'phase1_gki': 2, 'phase2': 50, 'total': 185}
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+
+## v3 images (AVB + raw)
+0b1b436db3dfe3efb9b8e13461929f0390f575b5522978dad20366a7392d9089  out_phase2_boot/vendor_boot_618_phase2c_v3_avb.img
+88a1a0909d46cd8b3f81482e2c4ffc8e26bd43645ab60a811ab1381f5103f4e4  out_phase2_boot/vendor_boot_618_phase2c_v3_capture_avb.img
+f758e5bb2455f6dc9175461d2b75cbc253ec5762bca3e0565ed2305783c6650d  out_phase2_boot/vendor_boot_618_phase2c_v3.img
+e341d71f334419ac52b09fed34cc999781d2fdcbf48f4191d0f6becb94ada30e  out_phase2_boot/vendor_boot_618_phase2c_v3_capture.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v3_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v3_capture_avb.img
+
+## v2 images preserved
+3364524f54212c7e53315d1c267ec4deac29cb956f8a5fa7f7b0a3ea41711c7d  out_phase2_boot/vendor_boot_618_phase2c_v2_avb.img
+515fd553bb5a2ddba3b30b853d0a6dbf2ceb0efa9789d79b6c36dbaa5b98be52  out_phase2_boot/vendor_boot_618_phase2c_v2_capture_avb.img
+
+## v1 images preserved
+466638d43acd1ecff1660fe6d50a44efc22b0877aa4c76366bd15fa256202af0  out_phase2_boot/vendor_boot_618_phase2c_avb.img
+7f282badc5b7ed0b67ff912c71d64dd46f44bf024019c1152ffdee1abb16f94d  out_phase2_boot/vendor_boot_618_phase2c_capture_avb.img
+
+## AVB verify
+vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v3/normal/work/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v3/normal/work/avb_verify/vendor_boot.img for image of 11616256 bytes
+vbmeta: Successfully verified footer and NONE vbmeta struct in /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v3/capture/work/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v3/capture/work/avb_verify/vendor_boot.img for image of 11620352 bytes
+
+## AVB info
+-- normal --
+Image size:               100663296 bytes
+Algorithm:                NONE
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+-- capture --
+Image size:               100663296 bytes
+Algorithm:                NONE
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+
+## bootconfig / dumper / module count
+-- normal --
+bootconfig_cmp=PASS
+module_count=184
+expected_module_count=184
+modules_load_first_line=boottime.ko
+modules_load_dumper_count=0
+cmdline_dumper_param_present=0
+bootconfig_lines=7
+bootconfig_last_line=androidboot.selinux=permissive
+-- capture --
+bootconfig_cmp=PASS
+module_count=185
+expected_module_count=185
+modules_load_first_line=k90_boot_dumper.ko
+modules_load_dumper_count=1
+cmdline_dumper_delay=k90_boot_dumper.delay_sec=75
+bootconfig_lines=7
+bootconfig_last_line=androidboot.selinux=permissive
+
+## modalias / symbols (packaged msm_drm.ko)
+  [   6fd]  alias=of:N*T*Cqcom,sde-rsc
+  [   718]  alias=of:N*T*Cqcom,sde-rscC*
+  [   735]  alias=of:N*T*Cqcom,sde-rsc-rpmh
+  [   755]  alias=of:N*T*Cqcom,sde-rsc-rpmhC*
+  [   777]  alias=of:N*T*Cqcom,sde-cesta
+  [   794]  alias=of:N*T*Cqcom,sde-cestaC*
+00000000000d7f28 t sde_cesta_probe
+0000000000000064 T sde_cesta_register
+00000000000d2828 t sde_rsc_probe
+0000000000000004 T sde_rsc_register
+0000000000000034 T sde_rsc_rpmh_register
+node-name strings:
+qcom,sde-cesta
+qcom,sde_cesta
+qcom,sde-rsc
+qcom,sde_rscc
+qcom,sde-rsc-rpmh
+qcom,sde-rsc-version
+
+## UBWC / smmu_proxy / hw_fence / DP helper undefined symbols
+undefined_related_count=0 (nm -u check, see evidence/msm_drm_v3_*)
+
+## QEMU smoke (normal, 184 modules)
+[command]
+test_env/qemu_618/run_qemu_smoke.sh --image /home/kokomi/kernel_work/dist_android17_618/Image --ko-dir $V/work/modules --load-order $V/work/modules/modules.load --timeout 90 --mem 512 --log $LOG
+
+[initramfs] Packed 184 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (5020499 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=90s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v3/normal/evidence/qemu_phase2c_v3_184.log
+Smoke completed : True
+Modules PASS    : 184
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+[SMOKE_DONE] pass=184 fail=0
+
+## build result
+/home/kokomi/kernel_work/android17-6.18/out/bazel/output_user_root/65ed7b30f825c08f8ba3e68ab66147b3/sandbox/linux-sandbox/172/execroot/_main/vendor/qcom/opensource/display-drivers/msm/mi_disp/mi_dsi_panel.c:4046:1: note: declare 'static' if the function is not intended to be used outside of this translation unit
+ 4046 | ssize_t mi_dsi_panel_lockdown_info_read( unsigned char *plockdowninfo)
+      | ^
+      | static 
+7 warnings generated.
+[35 / 36] [Prepa] Copying outputs //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers
+INFO: Found 1 target...
+Target //vendor/qcom/opensource/display-drivers:sun_perf_display_drivers up-to-date:
+  bazel-bin/vendor/qcom/opensource/display-drivers/sun_perf_display_drivers/msm_drm.ko
+  bazel-bin/vendor/qcom/opensource/display-drivers/sun_perf_display_drivers/sun_perf_display_drivers.check_no_remaining
+  bazel-bin/vendor/qcom/opensource/display-drivers/sun_perf_display_drivers/sun_perf_display_drivers_Module.symvers
+INFO: Elapsed time: 26.095s, Critical Path: 24.81s
+INFO: 3 processes: 33 action cache hit, 1 internal, 2 linux-sandbox.
+INFO: Build completed successfully, 3 total actions
+BUILD_RC=0
+
+## device log excerpt (v2 35s run, read-only evidence)
+1941:<3>[    0.957867][   T88] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+1946:<3>[    1.085293][   T88] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+1948:<3>[    1.108423][   T88] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+1979:<3>[    1.125539][   T88] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+1993:<3>[    1.127491][   T88] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+2073:<3>[    1.145397][   T88] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+2173:<3>[    1.220951][   T88] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+2230:<3>[    1.248208][   T88] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+2231:<3>[    1.248687][   T88] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+2238:<3>[    1.259224][  T130] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+2240:<3>[    1.259663][  T130] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+2241:<3>[    1.260024][  T130] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+2243:<3>[    1.260922][  T130] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+2247:<3>[    1.261278][  T130] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+2276:<3>[    1.270789][  T232] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+2279:<3>[    1.271040][  T232] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+2284:<3>[    1.271319][  T232] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+4038:<3>[   11.230663][  T233] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+4046:<3>[   11.232431][  T233] msm_drm ae00000.qcom,mdss_mdp: [msm_drm_component_dependency_check:2362] qcom,sde_rscc/qcom,sde_cesta not probed yet
+4047:<3>[   11.232700][  T233] [drm:dsi_display_dev_probe [msm_drm]] *ERROR* [msm-dsi-error]: resources required for display probe not present: rc=-517
+4049:<4>[   11.232782][  T102] spi spi0.0: deferred probe pending: spi: wait for supplier /soc/qcom,mdss_mdp@ae00000/qcom,mdss_dsi_nt37801_wqhd_plus_vid
+4186:<6>[   11.232914][  T102] qnoc-sun soc:interconnect@1: sync_state() pending due to af20000.qcom,sde_cesta
+4187:<6>[   11.232915][  T102] qnoc-sun 1780000.interconnect: sync_state() pending due to af20000.qcom,sde_cesta
+4188:<6>[   11.232916][  T102] disp_cc-sun af00000.clock-controller: sync_state() pending due to af20000.qcom,sde_cesta
+4337:<6>[   11.233056][  T102] qcom,rpmh-regulator 16500000.rsc:drv@2:rpmh-regulator-ldob12: sync_state() pending due to spi0.0
+
+## design note
+RSC+CESTA enabled in msm_drm.ko; DP/WB remain disabled and their connector matches are skipped by CONFIG guards; see PHASE2C_V3_REPORT.md

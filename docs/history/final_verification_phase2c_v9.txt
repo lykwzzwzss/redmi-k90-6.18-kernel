@@ -1,0 +1,104 @@
+Phase 2C-v9 final verification
+offline only: no device connection, no fastboot, no flashing
+
+## 1. deliverable images
+cee19ccc9dc5064e3444fc67faf11ba6b1a397d39097a287164542b0a40daa39  out_phase2_boot/vendor_boot_618_phase2c_v9_avb.img
+2464cc701a74b0e3cf5466a7df73f84c868065c837e7f36b6f9806201b658feb  out_phase2_boot/vendor_boot_618_phase2c_v9_capture_avb.img
+a0c33331e622cb981d19eadc55e2a7237352fa783003c002702d8675d45833eb  out_phase2_boot/vendor_dlkm_618_v7.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v9_avb.img
+100663296 out_phase2_boot/vendor_boot_618_phase2c_v9_capture_avb.img
+270336 out_phase2_boot/vendor_dlkm_618_v7.img
+IMAGE_SHA_AND_SIZE_ASSERTIONS=PASS
+
+## 2. v7/v6/v5 artifacts preserved
+cee19ccc9dc5064e3444fc67faf11ba6b1a397d39097a287164542b0a40daa39  out_phase2_boot/vendor_boot_618_phase2c_v9_avb.img
+eb76c88341449a8dcc2389a4ee91ec2a59fc396e193645a101b588760d95380f  out_phase2_boot/vendor_boot_618_phase2c_v7_avb.img
+03c9ecafa25669675653e0bc430ab81bc6620d4ef82451645765eda0deb4624a  out_phase2_boot/vendor_boot_618_phase2c_v7_capture_avb.img
+e5dc8c27805720bfd76ffc8bee0618749cb29ac0c1c278b3e6b51d061af3c734  out_phase2_boot/vendor_boot_618_phase2c_v6_avb.img
+c8a77d2cc017817b6283e68b0d258f42586a7aeedd77f8131fa3d06cb5c96a96  out_phase2_boot/vendor_boot_618_phase2c_v6_capture_avb.img
+056045e94465ea129f7558384b86b58ad397f618c0c29d04b84a0d099653cc0f  out_phase2_boot/vendor_boot_618_phase2c_v5_avb.img
+49483f98201e1e12e95da47e520fd546cb0f56e8ea03c07c0d1062d11868ae04  out_phase2_boot/vendor_boot_618_phase2c_v5_capture_avb.img
+V7_V6_V5_PRESERVED=PASS
+
+## 3. AVB verify_image (v9 normal/capture)
+-- normal --
+Verifying image /tmp/phase2c_v9_avb_verify/normal/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v9_avb_verify/normal/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v9_avb_verify/normal/vendor_boot.img for image of 11366400 bytes
+-- capture --
+Verifying image /tmp/phase2c_v9_avb_verify/capture/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v9_avb_verify/capture/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v9_avb_verify/capture/vendor_boot.img for image of 11370496 bytes
+
+## 4. unpack final vendor_boot images and references
+unpack=stock,v6_normal,v6_capture,v7_normal,v7_capture,v9_normal,v9_capture
+
+## 5. DTB byte-for-byte vs stock
+v9_normal DTB == stock DTB (cmp PASS)
+v9_capture DTB == stock DTB (cmp PASS)
+DTB_CMP_STOCK=PASS
+
+## 6. fstab and bootconfig vs v7
+v9_normal fstab.qcom == v7 fstab.qcom; bootconfig == v7 bootconfig
+v9_capture fstab.qcom == v7 fstab.qcom; bootconfig == v7 bootconfig
+FSTAB_AND_BOOTCONFIG_V9_EQUALS_V7=PASS
+
+## 7. v9 module set, metadata and deltas vs v7
+normal count 185 governors before msm_kgsl dep_lines 185
+capture count 186 governors before msm_kgsl dep_lines 186
+MODULES_185_186_DELTA_AND_METADATA=PASS
+CAPTURE_DUMPER_DELAY_95=PASS
+
+## 8. vendor_dlkm v7 image unchanged
+fsck_vendor_dlkm=PASS
+/lib/modules/k90_dlkm_ready.ko security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/qcom_q6v5_pas.ko security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/goodix_core.ko security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.load security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.dep security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.alias security.selinux=u:object_r:vendor_file:s0 match=PASS
+/lib/modules/modules.softdep security.selinux=u:object_r:vendor_file:s0 match=PASS
+EROFS_SELINUX_XATTR=PASS
+VENDOR_DLKM_CONTENT=PASS
+
+## 9. merged closure: 185 vendor_boot + 3 vendor_dlkm = 188 (capture 189)
+normal phase1_rows 182
+capture phase1_rows 183
+modules=188 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+merged total 188 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+normal merged_set 188 == vendor_boot + vendor_dlkm: PASS
+modules=189 phase1=183 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+merged total 189 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+capture merged_set 189 == vendor_boot + vendor_dlkm: PASS
+MERGED_CLOSURE_V9=PASS
+
+## 10. standalone closure: 185/186 vendor_boot modules
+modules=185 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 185 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+normal standalone_set 185 == vendor_boot payload: PASS
+modules=186 phase1=183 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 186 UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+capture standalone_set 186 == vendor_boot payload: PASS
+STANDALONE_CLOSURE_V9=PASS
+
+## 11. QEMU smoke (normal, 185 modules)
+[initramfs] Packed 185 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4867457 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v9/evidence/qemu_phase2c_v9_185.log
+Smoke completed : True
+Modules PASS    : 185
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+
+## 12. new module hashes and packaging log
+c04dcfc4f0a624761fdc3949bbe225ad52c2895f6c34f78f30b658fb8b596055  /tmp/phase2c_v9_verify/v9_normal/ramdisk/lib/modules/msm_kgsl.ko
+90b89d271b93cf101c139e300c28cd72f9af15d1607809e54bef2a9048124e7f  /tmp/phase2c_v9_verify/v9_normal/ramdisk/lib/modules/governor_msm_adreno_tz.ko
+cab48326cac668cca3b97b8855576bf1238f561cbf081b1bd9a8277452976a8d  /tmp/phase2c_v9_verify/v9_normal/ramdisk/lib/modules/governor_gpubw_mon.ko
+PHASE2C_V9_PACKAGE=PASS
+
+PHASE2C_FINAL_VERIFICATION_V9=PASS

@@ -1,0 +1,68 @@
+SOURCE: scratch/v18_logs/v18_dmesg_raw.txt (UTF-16LE, converted; v18 22:24 boot; capture ends at 44.654292 s)
+Selected USB/adbd/ffs lines 5.5-7.0 s and 18.0-20.1 s. After 19.844242 (USB_STATE=CONFIGURED) there are no dwc3/ssusb/USB_STATE/cur_role/adbd/ffs lines through the end of this capture (44.654292 s).
+
+[    5.716840] msm-dwc3 a600000.ssusb: undefined state, mdwc->inputs is 1
+[    5.720229] msm-dwc3 a600000.ssusb: DWC3 exited from low power mode
+[    5.720916] platform a600000.dwc3: Adding to iommu group 20
+[    5.746064] msm-dwc3 a600000.ssusb: DWC3_GSI_EVT_BUF_ALLOC received
+[    5.746082] msm-dwc3 a600000.ssusb: idle state, mdwc->inputs is b
+[    6.886095] msm-dwc3 a600000.ssusb: DWC3 in low power mode
+[    6.886099] msm-dwc3 a600000.ssusb: idle state, mdwc->inputs is 3
+[    6.889416] msm-dwc3 a600000.ssusb: DWC3 exited from low power mode
+[    6.889431] msm-dwc3 a600000.ssusb: dwc3_otg_start_peripheral: turn on gadget
+[    6.909956] msm-dwc3 a600000.ssusb: DWC3_GSI_EVT_BUF_SETUP received
+[    6.911192] msm-dwc3 a600000.ssusb: peripheral state, mdwc->inputs is 3
+[   18.071300] init: Command 'symlink /config/usb_gadget/g1/functions/uvc.0/streaming/h264/h /config/usb_gadget/g1/functions/uvc.0/streaming/header/h' action=vendor.usb.uvc.function.init=1 (/vendor/etc/init/hw/init.qcom.usb.rc:1906) took 0ms and failed: symlink() failed: File exists
+[   18.237796] init: starting service 'usbd'...
+[   18.238563] init: ... started service 'usbd' has pid 2251
+[   18.238642] KernelSU: hook_manager: unmark 2251 exec /system/bin/usbd
+[   18.274357] init: starting service 'adbd'...
+[   18.274497] init: Created socket '/dev/socket/adbd', mode 660, user 1000, group 1000
+[   18.276666] init: ... started service 'adbd' has pid 2319
+[   18.276683] init: Control message: Processed ctl.start for 'adbd' from pid: 2251 (/system/bin/usbd)
+[   18.278229] servicemanager: Caller(pid=2251,uid=0,sid=u:r:usbd:s0) Found android.hardware.usb.gadget.IUsbGadget/default in device VINTF manifest.
+[   18.282963] init: Service 'usbd' (pid 2251) exited with status 0 oneshot service took 0.044000 seconds in background
+[   18.282972] init: Sending SIGKILL to service 'usbd' (pid 2251) process group...
+[   18.322041] type=1400 audit(1797517789.749:1473): avc:  denied  { read } for  comm="adbd" name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=551 scontext=u:r:adbd:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+[   18.322056] type=1400 audit(1797517789.749:1474): avc:  denied  { read } for  comm="adbd" name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=551 scontext=u:r:adbd:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+[   18.370049] init: starting service 'usbd'...
+[   18.373301] KernelSU: hook_manager: unmark 2572 exec /system/bin/usbd
+[   18.373343] init: ... started service 'usbd' has pid 2572
+[   18.373450] read descriptors
+[   18.373453] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   18.373454] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   18.390012] init: service 'adbd' requested start, but it is already running (flags: 132, pid: 2319, started 114ms ago)
+[   18.390018] init: Control message: Processed ctl.start for 'adbd' from pid: 2572 (/system/bin/usbd)
+[   18.390332] servicemanager: Caller(pid=2572,uid=0,sid=u:r:usbd:s0) Found android.hardware.usb.gadget.IUsbGadget/default in device VINTF manifest.
+[   18.406519] init: Service 'usbd' (pid 2572) exited with status 0 oneshot service took 0.035000 seconds in background
+[   18.406528] init: Sending SIGKILL to service 'usbd' (pid 2572) process group...
+[   18.880771] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   18.880773] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   18.880852] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_PULLUP_ENTER received
+[   18.880854] msm-dwc3 a600000.ssusb: DWC3_IMEM_UPDATE_PID received
+[   18.902001] msm-dwc3 a600000.ssusb: DWC3_GSI_EVT_BUF_SETUP received
+[   18.902012] dwc3 a600000.dwc3: Set IRQ thread:irq/248-dwc3 pid:3224 to SCHED_NORMAL prio
+[   18.904021] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_PULLUP_EXIT received
+[   18.904491] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_PULLUP_ENTER received
+[   18.904495] msm-dwc3 a600000.ssusb: DWC3_GSI_EVT_BUF_CLEAR received
+[   18.904505] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_NOTIFY_CLEAR_DB received
+[   18.905953] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_PULLUP_EXIT received
+[   18.905969] dwc3 a600000.dwc3: request 000000006caa99f2 was not queued to ep0out
+[   18.998044] read descriptors
+[   18.998051] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   18.998052] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   19.019595] Modules linked in: goodix_core(O) qcom_q6v5_pas(O) k90_dlkm_ready(O) msm_kgsl(O) debugcc_sun(O) glink_probe(O) i2c_msm_geni(O) mem_buf(O) msm_performance(O) msm_qmp(O) qcom_q6v5(O) usb_f_gsi(O) spi_msm_geni(O) qrtr_gunyah(O) usb_f_qdss(O) qcom_spss(O) qnoc_sun(O) altmode_glink(O) arm_smmu(O) bcl_pmic5(O) cambistmclkcc_sun(O) camcc_sun(O) dwc3_msm(O) clk_dummy(O) clk_rpmh(O) cpucp_fast(O) dcc_v2(O) dispcc_sun(O) evacc_sun(O) eud(O) f_fs_ipc_log(O) gcc_sun(O) gh_virt_wdt(O) gic_intr_routing(O) glink_pkt(O) qcom_glink_spss(O) governor_msm_adreno_tz(O) gpucc_sun(O) msm_drm(O) hdcp_qseecom_dlkm(O) gunyah_loader(O) msm_gpi(O) mdt_loader(O) memory_dump_v2(O) qcom_aoss(O) qcom_pmu_lib(O) msm_sysstats(O) nb7vpq904m(O) phy_msm_m31_eusb2(O) phy_msm_snps_eusb2(O) phy_qcom_ufs_qmp_v4_sun(O) phy_qcom_ufs_qrbtc_sdm845(O) pinctrl_sun(O) pmic_glink_debug(O) pmic_pon_log(O) qcedev_mod_dlkm(O) qcom_dcvs(O) qcom_cpu_vendor_hooks(O) qcom_dload_mode(O) qcom_llcc_pmu(O) qcom_logbuf_boot_log(O) qcom_logbuf_vendor_hooks(O)
+[   19.019655] miev(O) msm_dma_iommu_mapping(O) qcom_va_minidump(O) ipclite(O) secure_buffer(O) redriver(O) nvmem_qcom_spmi_sdam(O) qcom_rpmh(O) nvmem_qfprom(O) panel_event_notifier(O) qce50_dlkm(O) perf_actuator(O) phy_generic(O) repeater(O) phy_msm_ssusb_qmp(O) phy_qcom_emu(O) pinctrl_msm(O) phy_qcom_ufs(O) ufshcd_crypto_qti(O) pinctrl_spmi_gpio(O) cmd_db(O) pinctrl_spmi_mpp(O) qcom_pdc(O) qcom_ice(O) sps_drv(O) qrtr(O) crm_v2(O) plat_common(O) pm8941_pwrkey(O) qcom_ipc_logging(O) printk_enhance(O) minidump(O) qcom_scm(O) qcom_cpufreq_hw(O) debug_symbol(O) qcom_cpufreq_thermal(O) qcom_scmi_client(O) qcom_ipcc(O) qmi_helpers(O) gh_rm_drv(O) qcom_pil_info(O) qcom_scmi_vendor(O) reboot_mode(O) smem(O) qcom_ramdump(O) gh_arm_drv(O) qcom_reboot_reason(O) qcom_cpucp(O) qti_regmap_debugfs(O) qcom_spmi_temp_alarm(O) gh_dbl(O) qcom_vadc_common(O) qnoc_qos(O) qcom_hwspinlock(O) qrng_dlkm(O) qseecom_proxy(O) gh_msgq(O) qti_thermal_vendor_hooks(O) rtc_pm8xxx(O) rtg(O) tmecom_intf_dlkm(O) sg(O) spmi_pmic_arb(O) qcom_tzmem(O)
+[   19.019685] usb_f_ccid(O) zsmalloc usb_f_cdev(O)
+[   19.506662] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   19.506666] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[   19.506733] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_PULLUP_ENTER received
+[   19.506735] msm-dwc3 a600000.ssusb: DWC3_IMEM_UPDATE_PID received
+[   19.533997] msm-dwc3 a600000.ssusb: DWC3_GSI_EVT_BUF_SETUP received
+[   19.534011] dwc3 a600000.dwc3: Set IRQ thread:irq/248-dwc3 pid:3404 to SCHED_NORMAL prio
+[   19.536022] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_PULLUP_EXIT received
+[   19.635003] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_NOTIFY_CLEAR_DB received
+[   19.685051] msm-dwc3 a600000.ssusb: DWC3_CONTROLLER_CONNDONE_EVENT received
+[   19.685061] msm-dwc3 a600000.ssusb: peripheral state, mdwc->inputs is 13
+[   19.718106] USB_STATE=CONNECTED
+[   19.844242] USB_STATE=CONFIGURED

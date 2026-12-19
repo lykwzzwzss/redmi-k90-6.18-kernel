@@ -1,0 +1,367 @@
+--- a/vendor/qcom/opensource/display-drivers/targets/sun.bzl
++++ b/vendor/qcom/opensource/display-drivers/targets/sun.bzl
+@@ -15,6 +15,9 @@
+         # msm_drv.c omits their component matches while disabled.
+         # Optional downstream features (HDCP, SMMU proxy, MMRM, HW fences,
+         # external display, VM, Xiaomi mi_disp) stay off.
++        # v15d diagnostic: compile the SDE VA-minidump registration path so
++        # the next panic rawdump can carry SDE register/evtlog snapshots.
++        # This is instrumentation only, not a root-cause fix.
+         config_options = [
+             "CONFIG_DRM_MSM_SDE",
+             "CONFIG_SYNC_FILE",
+@@ -25,6 +28,7 @@
+             # sde_cesta calls crm_get_device(); without this option crm.h
+             # selects the -ENODEV stub instead of the real crm-v2 export.
+             "CONFIG_QCOM_CRM_V2",
++            "CONFIG_QCOM_VA_MINIDUMP",
+             "CONFIG_QCOM_MDSS_PLL",
+             "CONFIG_THERMAL_OF",
+             "MI_DISPLAY_MODIFY",
+--- a/vendor/qcom/opensource/display-drivers/display_modules.bzl
++++ b/vendor/qcom/opensource/display-drivers/display_modules.bzl
+@@ -253,6 +253,9 @@
+         "CONFIG_QCOM_CRM_V2" : [
+             "//soc-repo:sun_perf/drivers/soc/qcom/crm-v2",
+         ],
++        "CONFIG_QCOM_VA_MINIDUMP" : [
++            "//soc-repo:sun_perf/drivers/soc/qcom/qcom_va_minidump",
++        ],
+         "CONFIG_SMMU_PROXY" : [
+             "//vendor/qcom/opensource/securemsm-kernel:%b_smmu_proxy_dlkm",
+              "//vendor/qcom/opensource/securemsm-kernel:smmu_proxy_headers",
+--- a/vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde_cesta.c
+@@ -6,6 +6,7 @@
+ #define pr_fmt(fmt)	"[sde_cesta:%s:%d]: " fmt, __func__, __LINE__
+ 
+ #include <linux/clk/qcom.h>
++#include <linux/clk.h>
+ #include <linux/pm_domain.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/delay.h>
+@@ -18,6 +19,12 @@
+ 
+ #define SDE_ERROR_CESTA(fmt, ...) pr_err("[sde error cesta]" fmt, ##__VA_ARGS__)
+ #define SDE_DEBUG_CESTA(fmt, ...) pr_debug("[sde debug cesta]" fmt, ##__VA_ARGS__)
++#define SDE_CESTA_LOG(error, fmt, ...) do { \
++	if (error) \
++		SDE_ERROR_CESTA(fmt, ##__VA_ARGS__); \
++	else \
++		SDE_DEBUG_CESTA(fmt, ##__VA_ARGS__); \
++} while (0)
+ 
+ #define DATA_BUS_HW_CLIENT_NAME "qcom,sde-data-bus-hw"
+ #define DATA_BUS_SW_CLIENT_0_NAME "qcom,sde-data-bus-sw-0"
+@@ -84,7 +91,59 @@
+ 	return core_clk;
+ }
+ 
+-static void _sde_cesta_log_status(struct sde_cesta *cesta)
++static void _sde_cesta_log_dev_power(const char *tag, struct device *dev,
++				     bool error)
++{
++	struct generic_pm_domain *genpd = NULL;
++	const char *gname = "none";
++	const char *gstate = "unknown";
++	unsigned int gdev = 0, gsusp = 0, gprep = 0;
++
++	if (!dev) {
++		SDE_CESTA_LOG(error, "diag %s: dev=NULL\n", tag);
++		return;
++	}
++
++	if (dev->pm_domain) {
++		genpd = pd_to_genpd(dev->pm_domain);
++		gname = genpd->name ? genpd->name : "?";
++		gstate = genpd->status == GENPD_STATE_ON ? "on" : "off";
++		gdev = genpd->device_count;
++		gsusp = genpd->suspended_count;
++		gprep = genpd->prepared_count;
++	}
++
++	SDE_CESTA_LOG(error,
++		"diag %s: dev=%s pm_domain=%s genpd=%s status=%s device_count=%u suspended=%u prepared=%u runtime_active=%d runtime_suspended=%d usage_count=%d\n",
++		tag, dev_name(dev), dev->pm_domain ? "yes" : "none", gname,
++		gstate, gdev, gsusp, gprep, pm_runtime_active(dev) ? 1 : 0,
++		pm_runtime_suspended(dev) ? 1 : 0,
++		atomic_read(&dev->power.usage_count));
++}
++
++static void _sde_cesta_log_power_state(struct sde_cesta *cesta, bool error)
++{
++	struct sde_power_handle *phandle = &cesta->phandle;
++	struct dss_module_power *mp = &phandle->mp;
++	int i;
++
++	_sde_cesta_log_dev_power("cesta_dev", cesta->dev, error);
++	_sde_cesta_log_dev_power("cesta_pd_fs", cesta->pd_fs, error);
++
++	SDE_CESTA_LOG(error, "diag cesta_sw_fs_enabled=%d mmrm_enable=%d\n",
++		cesta->sw_fs_enabled, phandle->mmrm_enable);
++
++	for (i = 0; i < mp->num_clk; i++) {
++		struct dss_clk *clk = &mp->clk_config[i];
++
++		SDE_CESTA_LOG(error,
++			"diag cesta_clk[%d]: name=%s rate=%lu\n",
++			i, clk->clk_name,
++			clk->clk ? clk_get_rate(clk->clk) : 0);
++	}
++}
++
++static void _sde_cesta_log_status(struct sde_cesta *cesta, bool error)
+ {
+ 	struct sde_cesta_client *client;
+ 	struct sde_cesta_scc_status status = {0, };
+@@ -98,25 +157,44 @@
+ 	list_for_each_entry(client, &cesta->client_list, list) {
+ 		cesta->hw_ops.get_status(cesta, client->client_index, &status);
+ 
+-		SDE_DEBUG_CESTA("SCC[%d] status- frame_region:%d scc_hs:%d fsm_st:%d miss_cnt:%d\n",
+-				client->client_index, status.frame_region, status.sch_handshake,
+-				status.fsm_state, status.flush_missed_counter);
++		SDE_CESTA_LOG(error,
++			"diag SCC[%d] name=%s enabled=%d pwr_override=%d vote_state=%d aoss_cp=%u hw:bw_ab=%llu bw_ib=%llu clk_ab=%llu clk_ib=%llu; status frame_region=%u scc_hs=%u fsm=%u miss=%u\n",
++			client->client_index, client->name, client->enabled ? 1 : 0,
++			client->pwr_st_override ? 1 : 0, client->vote_state,
++			client->aoss_cp_level,
++			(unsigned long long)client->hw.bw_ab,
++			(unsigned long long)client->hw.bw_ib,
++			(unsigned long long)client->hw.core_clk_rate_ab,
++			(unsigned long long)client->hw.core_clk_rate_ib,
++			status.frame_region, status.sch_handshake, status.fsm_state,
++			status.flush_missed_counter);
+ 		SDE_EVT32(client->client_index, status.frame_region, status.sch_handshake,
+ 				status.fsm_state, status.flush_missed_counter);
+ 	}
+ 	mutex_unlock(&cesta->client_lock);
+ 
++	SDE_CESTA_LOG(error,
++		"diag sw_client: aoss_cp=%u bw_ab=%llu bw_ib=%llu clk_ab=%llu clk_ib=%llu\n",
++		cesta->sw_client.aoss_cp_level,
++		(unsigned long long)cesta->sw_client.data.bw_ab,
++		(unsigned long long)cesta->sw_client.data.bw_ib,
++		(unsigned long long)cesta->sw_client.data.core_clk_rate_ab,
++		(unsigned long long)cesta->sw_client.data.core_clk_rate_ib);
++
+ 	pwr_event = cesta->hw_ops.get_pwr_event(cesta);
+ 	pwr_ctrl_status = cesta->hw_ops.get_rscc_pwr_ctrl_status(cesta);
+ 
+-	SDE_DEBUG_CESTA("pwr_event:0x%x, pwr_ctrl_status:0x%x\n", pwr_event, pwr_ctrl_status);
++	SDE_CESTA_LOG(error, "pwr_event:0x%x, pwr_ctrl_status:0x%x\n",
++		pwr_event, pwr_ctrl_status);
+ 	SDE_EVT32(pwr_event, pwr_ctrl_status);
++	_sde_cesta_log_power_state(cesta, error);
+ }
+ 
+ static int  _sde_cesta_check_mode2_entry_status(u32 cesta_index)
+ {
+ 	struct sde_cesta *cesta;
+-	int pwr_ctrl_status, trial = 0, max_trials = 10;
++	u32 trial_status[10] = {0, };
++	int pwr_ctrl_status, trial = 0, max_trials = ARRAY_SIZE(trial_status);
+ 
+ 	cesta = cesta_list[cesta_index];
+ 
+@@ -125,6 +203,7 @@
+ 
+ 	while (trial < max_trials) {
+ 		pwr_ctrl_status = cesta->hw_ops.get_rscc_pwr_ctrl_status(cesta);
++		trial_status[trial] = pwr_ctrl_status;
+ 		if (pwr_ctrl_status & BIT(12)) /* GDSC power-collapse success */
+ 			break;
+ 		udelay(50);
+@@ -132,15 +211,21 @@
+ 	}
+ 
+ 	if (trial == max_trials) {
++		int i;
++
++		for (i = 0; i < max_trials; i++)
++			SDE_ERROR_CESTA("diag mode2: cesta=%d trial=%d rscc_status=0x%x mask=0x%x matched=%d\n",
++				cesta_index, i, trial_status[i], (u32)BIT(12),
++				!!(trial_status[i] & BIT(12)));
+ 		SDE_ERROR_CESTA("cesata:%d mode2 entry failed, trial:%d, status:0x%x\n",
+ 				cesta_index, trial, pwr_ctrl_status);
+ 		SDE_EVT32(cesta_index, trial, pwr_ctrl_status, SDE_EVTLOG_ERROR);
+-		_sde_cesta_log_status(cesta);
++		_sde_cesta_log_status(cesta, true);
+ 		return -EBUSY;
+ 	}
+ 
+ 	SDE_EVT32(cesta_index, trial, pwr_ctrl_status);
+-	_sde_cesta_log_status(cesta);
++	_sde_cesta_log_status(cesta, false);
+ 
+ 	return 0;
+ }
+--- a/vendor/qcom/opensource/display-drivers/msm/sde_power_handle.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde_power_handle.c
+@@ -16,6 +16,8 @@
+ #include <linux/mutex.h>
+ #include <linux/of_platform.h>
+ #include <linux/pm_wakeup.h>
++#include <linux/pm_runtime.h>
++#include <linux/pm_domain.h>
+ 
+ #include <linux/sde_io_util.h>
+ #include <linux/sde_rsc.h>
+@@ -905,9 +907,57 @@
+ 	return rc;
+ }
+ 
++static void _sde_power_diag_disable_failure(struct sde_power_handle *phandle,
++					    int cesta_ret)
++{
++	struct dss_module_power *mp;
++	struct device *dev;
++	int i;
++
++	if (!phandle)
++		return;
++
++	dev = phandle->dev;
++	mp = &phandle->mp;
++	pr_err("SDE_DIAG power_disable_failure: cesta_ret=%d mmrm_enable=%d rsc_client=%s\n",
++		cesta_ret, phandle->mmrm_enable ? 1 : 0,
++		phandle->rsc_client ? "set" : "null");
++
++	if (dev) {
++		struct generic_pm_domain *genpd = NULL;
++		const char *gname = "none";
++		const char *gstate = "unknown";
++		unsigned int gdev = 0, gsusp = 0, gprep = 0;
++
++		if (dev->pm_domain) {
++			genpd = pd_to_genpd(dev->pm_domain);
++			gname = genpd->name ? genpd->name : "?";
++			gstate = genpd->status == GENPD_STATE_ON ? "on" : "off";
++			gdev = genpd->device_count;
++			gsusp = genpd->suspended_count;
++			gprep = genpd->prepared_count;
++		}
++
++		pr_err("SDE_DIAG power_dev: dev=%s pm_domain=%s genpd=%s status=%s device_count=%u suspended=%u prepared=%u runtime_active=%d runtime_suspended=%d usage_count=%d\n",
++			dev_name(dev), dev->pm_domain ? "yes" : "none",
++			gname, gstate, gdev, gsusp, gprep,
++			pm_runtime_active(dev) ? 1 : 0,
++			pm_runtime_suspended(dev) ? 1 : 0,
++			atomic_read(&dev->power.usage_count));
++	}
++
++	for (i = 0; i < mp->num_clk; i++) {
++		struct dss_clk *clk = &mp->clk_config[i];
++
++		pr_err("SDE_DIAG power_clk[%d]: name=%s rate=%lu\n",
++			i, clk->clk_name,
++			clk->clk ? clk_get_rate(clk->clk) : 0);
++	}
++}
++
+ int sde_power_resource_enable(struct sde_power_handle *phandle, bool enable, int dev_idx)
+ {
+-	int rc = 0, i = 0;
++	int rc = 0, i = 0, cesta_ret = 0;
+ 	struct dss_module_power *mp;
+ 
+ 	if (!phandle) {
+@@ -1011,7 +1061,9 @@
+ 
+ 		sde_power_scale_reg_bus(phandle, VOTE_INDEX_DISABLE, true);
+ 
+-		sde_cesta_resource_disable(SDE_CESTA_INDEX);
++		cesta_ret = sde_cesta_resource_disable(SDE_CESTA_INDEX);
++		if (cesta_ret)
++			_sde_power_diag_disable_failure(phandle, cesta_ret);
+ 
+ 		msm_dss_enable_vreg(mp->vreg_config, mp->num_vreg, enable);
+ 
+--- a/vendor/qcom/opensource/display-drivers/msm/sde/sde_kms.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde/sde_kms.c
+@@ -31,6 +31,9 @@
+ #include <drm/drm_atomic_uapi.h>
+ #include <drm/drm_probe_helper.h>
+ #include <linux/version.h>
++#include <linux/irq.h>
++#include <linux/kernel_stat.h>
++#include <linux/cpumask.h>
+ 
+ #include "msm_drv.h"
+ #include "msm_mmu.h"
+@@ -4935,6 +4938,27 @@
+ 
+ static void sde_kms_irq_affinity_release(struct kref *ref) {}
+ 
++static void _sde_kms_diag_irq_state(const char *tag, struct sde_kms *sde_kms)
++{
++	u64 count = 0;
++	struct irq_data *irqd;
++	int cpu, disabled = -1;
++
++	if (!sde_kms || sde_kms->irq_num < 0)
++		return;
++
++	for_each_possible_cpu(cpu)
++		count += kstat_irqs_cpu(sde_kms->irq_num, cpu);
++
++	irqd = irq_get_irq_data(sde_kms->irq_num);
++	if (irqd)
++		disabled = irqd_irq_disabled(irqd) ? 1 : 0;
++
++	pr_err("SDE_DIAG kms_irq: tag=%s irq=%d irq_enabled=%d irqd_disabled=%d count=%llu\n",
++		tag, sde_kms->irq_num, sde_kms->irq_enabled ? 1 : 0,
++		disabled, (unsigned long long)count);
++}
++
+ static void sde_kms_handle_power_event(u32 event_type, void *usr)
+ {
+ 	struct sde_kms *sde_kms = usr;
+@@ -4952,6 +4976,7 @@
+ 	dev = sde_kms->dev;
+ 	if (event_type == SDE_POWER_EVENT_POST_ENABLE) {
+ 		sde_irq_update(msm_kms, true);
++		_sde_kms_diag_irq_state("POST_ENABLE", sde_kms);
+ 		sde_kms->first_kickoff = true;
+ 
+ 		/**
+@@ -4970,6 +4995,7 @@
+ 		sde_kms_reset_cesta_resource(sde_kms);
+ 	} else if (event_type == SDE_POWER_EVENT_PRE_DISABLE) {
+ 		sde_irq_update(msm_kms, false);
++		_sde_kms_diag_irq_state("PRE_DISABLE", sde_kms);
+ 		sde_kms->first_kickoff = false;
+ 		if (sde_in_trusted_vm(sde_kms))
+ 			return;
+@@ -4981,6 +5007,8 @@
+ 			SDE_EVT32(ret, SDE_EVTLOG_ERROR);
+ 			SDE_DBG_DUMP_CLK_EN(SDE_DBG_BUILT_IN_ALL);
+ 		}
++	} else if (event_type == SDE_POWER_EVENT_POST_DISABLE) {
++		_sde_kms_diag_irq_state("POST_DISABLE", sde_kms);
+ 	}
+ }
+ 
+--- a/vendor/qcom/opensource/display-drivers/msm/sde_dbg.c
++++ b/vendor/qcom/opensource/display-drivers/msm/sde_dbg.c
+@@ -716,6 +716,8 @@
+ 	struct sde_dbg_base *dbg_base = &sde_dbg_base;
+ 	u32 reg_dump_size = _sde_dbg_get_reg_dump_size();
+ 
++	pr_info("SDE_DIAG va_md_notify_handler enter\n");
++
+ 	sde_mini_dump_add_va_region("msm_drm_priv", sizeof(*priv), priv);
+ 	sde_mini_dump_add_va_region("sde_evtlog",
+ 			sizeof(*sde_dbg_base_evtlog), sde_dbg_base_evtlog);
+@@ -737,7 +739,10 @@
+ 
+ static int sde_register_md_panic_notifer(void)
+ {
+-	qcom_va_md_register("display", &sde_md_notify_blk);
++	int ret;
++
++	ret = qcom_va_md_register("display", &sde_md_notify_blk);
++	pr_info("SDE_DIAG va_md_register display: ret=%d\n", ret);
+ 	return 0;
+ }
+ 

@@ -1,0 +1,408 @@
+K90 / Android 17 / 6.18.39 — vendor_boot_618_phase2c_v14_avb.img
+第二屏 wr_ptr_irq / framedone_timeout 根因调查报告
+报告日期：2026-12-16
+状态：离线调查完成；根因未达到 100% 实锤；按用户第 8 条 STOP，等待审查；v15 未构建。
+
+======================================================================
+0. 结论摘要（先看这里）
+======================================================================
+
+[已证实 1：直接失败点]
+  第二屏首次显示提交（crtc_commit:177，PID 248，T248）期间，显示
+  runtime-suspend / power-resource-disable 路径在 19.363478 进入
+  sde_cesta_resource_disable()，_sde_cesta_check_mode2_entry_status()
+  轮询 RSCC 状态 10 次（每次 50 us）始终没有得到 BIT(12)（GDSC
+  power-collapse success），读取值为 0x0，返回 -EBUSY（-16）。
+  调用者 sde_power_resource_enable(false) 没有检查该返回值，继续执行
+  了 MMCX/vreg 关闭，并且跳过了原本在 mode2 成功后应等待的 500 us
+  延迟。以上均有 v14 源码、v14 反汇编和日志三方对应。
+
+[已证实 2：代码不是 6.18 回归]
+  sde_cesta.c 的 mode2 检查、resource_disable、resource_enable 与库存
+  6.6 显示源码逐行一致；sde_cesta_hw.c、sde_cesta.h、sde_power_handle.c、
+  sde_encoder.c、sde_kms.c、sde_core_irq.c、sde_hw_intf.c 等关键文件
+  6.18 与 6.6 字节一致。6.6 原厂 msm_drm.ko 同样启用 CESTA、同样
+  依赖 crm-v2、同样 probe CESTA。v14 的 DTB 与库存 DTB 一致。
+  因此不能把这项失败归因于 6.18 显示驱动源码移植错误。
+
+[已证实 3：rawdump 没有用户预期的 sde_dbg 寄存器/evtlog]
+  rawdump_v14.bin 的 124 项 minidump section 表中没有 KVA_DUMP，文件内
+  没有 KVA_DUMP 字节串，也没有任何 section 覆盖 va_md 保留区
+  0xe6800000..0xe77fffff。v14 msm_drm.ko 的 sde_mini_dump_add_va_region
+  只是 bti c; ret 桩，没有任何 qcom_va_md_* 引用；SDE 侧 VA-minidump
+  注册路径被编译掉，generic qcom_va_minidump.ko 虽已加载但没有 SDE 区域
+  注册。rawdump 中没有任何 INTF_1 / TEAR / CTL_0 / PP_0 / DSI_CTRL /
+  MDP_IRQ / SDE_IRQ / TE_COUNT / LINE_COUNT / pp_done / rd_ptr /
+  vsync / tearcheck 的寄存器值，也没有 evtlog 正文或 evtlog banner。
+  实际只有 evtlog_status 初始化行（dump:2，即 SDE_DBG_DUMP_IN_MEM，不是
+  日志或 coredump）、sde_dbg_dump 栈帧、dump timing 标记，以及
+  20.089136/172/403 三条 debug-bus summary 行。
+  因此“查看 sde_dbg 寄存器/evtlog 后证明 TE/IRQ/PP 某一位异常”的路径
+  在本 rawdump 中不存在；任何声称从该 rawdump 读到这些位的结论都是编造。
+
+[未证实：根因的更深一层]
+  为什么 RSCC 在 19.363478 读回 0x0，目前没有证据。Cesta 代码本身、
+  CRM-v2、RSC、MMRM、TE/GPIO 和 SDE IRQ 均已排除为可直接解释该失败的
+  6.18 回归（见第 5 节）。最可能的时间链是：runtime power-down -> Cesta
+  mode2 失败 -> 调用者仍切 MMCX/vreg -> 下一提交收不到 WR_PTR/CTL0_DONE
+  -> 超时 panic；但这是中等置信度的因果推断，不是“Cesta 失败导致了 hang”
+  的硬件状态证明。失败的 mode2 也可能只是另一个 GDSC/MMCX 持有者的症状。
+  目前没有 RSCC/GDSC/时钟/CRM/runtime-PM 的失败后状态捕获，无法在两者之间
+  判定。
+
+[结论：STOP，不生成 v15]
+  按用户第 3 条（只做 100% 实锤根因的最小修复）和第 8 条（根因不在
+  msm_drm.ko 或无法在 msm_drm.ko 内解决时，按证据说明并停止等待审查）：
+  当前没有 100% 实锤的根因，也没有 100% 实锤的 msm_drm-only 修复。
+  唯一“可做”的代码改动是捕获 Cesta 的 -EBUSY 并在失败时不要继续关闭
+  MMCX/vreg（或回滚/中止 suspend），但那是错误处理加固/保电实验，不是
+  根因修复，可能只是让电源域保持开启；用户已禁止屏蔽 panic 或调大 timeout。
+  因此本次不修改源码、不构建 v15、不生成 v15 镜像/验证/补丁，保留 v14 与
+  所有历史产物，等待用户审查后决定下一步采集或授权范围调整。
+
+======================================================================
+1. 证据基线与输入
+======================================================================
+
+v14 交付物（本次未改动）：
+  out_phase2_boot/vendor_boot_618_phase2c_v14_avb.img
+    sha256 2ec5fa369ae682c09b11e7beb343218e72ba81eea98b5cd590c3061530f5b279
+    100,663,296 bytes；AVB verify PASS
+  out_phase2_boot/phase2c_v14/vendor_boot_618_phase2c_v14.img
+    sha256 b1664fe8360e724ff487de05df4f2d8c23b4d9a7a6b7b57bb5a92c4bdd468aab
+    11,390,976 bytes
+  v14 msm_drm.ko (work/ramdisk/lib/modules)
+    sha256 048f7c02a3e78d6d1c21600484b27dfe2adc40941d2d5d239c26c494bfc365d1
+    Build ID 3aba45628ec576c81e75a730fddb0e8452d33897
+  v14 vendor_boot 187 模块；相对 v13 changed_files=2（msm_drm.ko、modules.dep）；
+  modules.load 顺序 mem_buf_dev(88) < msm_drm(115)。
+
+本次现场输入：
+  out_phase2_boot/phase2c_v14/rawdump_v14.bin
+    sha256 c578e9a3340ea10201230022ccc3590168b6f700f2125fab55c32249f43bf7b8
+    67,108,864 bytes（64 MiB，截断）
+  out_phase2_boot/phase2c_v14/rawdump_v14_strings.txt
+    sha256 b9d10c2b81c2c2a9b0e78e62dda04693e97f9e907724bbe8a5e6b28d974d621e
+  库存 6.6 源码：/home/kokomi/kernel_work/display-annibale/msm
+  库存 6.6 msm_drm.ko：k90_annibale_dump/modules/vendor_boot/lib/modules/msm_drm.ko
+    sha256 f497b25341f13ada47c905e956ea2eaf53aa8e6672b5809e75b343cf642802bd
+    Build ID ed602a6dac313f8c88ea9593353ec37da34ae0aa
+  6.18 源码：/home/kokomi/kernel_work/android17-6.18/vendor/qcom/opensource/display-drivers
+  6.18 内核：/home/kokomi/kernel_work/android17-6.18/common（6.18.39）
+  库存 DT：k90_annibale_dump/info/fdt.dts
+    sha256 4cf42250c8292eae5eb29f7de0d525b74851a75195447883891f14c0127dbf3e
+
+本次四份独立离线审计（只写 analysis 文件，未改源码/镜像）：
+  out_phase2_boot/phase2c_v14/evidence/analysis/rawdump_v14_parse.txt
+  out_phase2_boot/phase2c_v14/evidence/analysis/cesta_source_diff.txt
+    sha256 4e6399f016e79715194bd8a262c9bf50ee9b3579175b7d029b30aebf87ef3d9a
+  out_phase2_boot/phase2c_v14/evidence/analysis/panel_dt_te_audit.txt
+  out_phase2_boot/phase2c_v14/evidence/analysis/irq_domain_audit.txt
+
+全程未连接设备；未运行 adb/fastboot/刷机；未运行 Bazel；未改源码；未生成任何
+新镜像。
+
+======================================================================
+2. 精确时间线与日志
+======================================================================
+
+时间来自 rawdump 的 timestamped console 副本、KBOOT_LOG 与解压后的 pstore
+dmesg 副本；行号指 rawdump_v14_strings.txt，除非另注。
+
+  19.113924  DPMS early_trigger: display power mode 1->2, fps 0->120
+             （rawdump 审计 §3/§7；此前 summary 写 19.3，精确值见 rawdump 报告）
+  19.114900  dsi_display_set_mode（hactive=1156, vactive=2510, fps=120）
+  19.115227  dsi_display_enable；info 级 'DSI display read panel build id failed'，
+             不是 TE/ESD/时钟失败。
+  19.363478  T248 [sde_cesta:_sde_cesta_check_mode2_entry_status:136]:
+             cesata:0 mode2 entry failed, trial:10, status:0x0（strings:5474）
+  19.363514  T248 [sde_cesta:sde_cesta_resource_disable:867]:
+             mode2 entry failed ret:-16（strings:5475）
+  ~19.444    wr_ptr 等待开始（250 ms 超时反推；IRQ 审计 §5.2/5.4）
+  19.694201  T248 [drm:_sde_encoder_phys_cmd_handle_wr_ptr_timeout:2208]:
+             enc33 intf1 wr_ptr_irq wait failed, switch_te:0（strings:5480）
+  19.992835  T248 [drm:_sde_encoder_phys_cmd_handle_framedone_timeout:934]:
+             enc33 intf1 pp:0 kickoff timed out ctl 0 koff_cnt 1（strings:5484）
+  20.089136  T248 msm_drm ae00000.qcom,mdss_mdp: pp0 0x384 31 0 0xaa25
+  20.089172  T248 msm_drm ae00000.qcom,mdss_mdp: xbar 0x384 0 0 0x8
+  20.089403  T248 msm_drm ae00000.qcom,mdss_mdp: xin halt:0xffffffff,
+             pnd err:0x0, src err:0x0
+  20.138493  T248 Kernel panic - not syncing:
+             _sde_encoder_phys_cmd_handle_framedone_timeout
+             PID 248 Comm: crtc_commit:177；panic 栈包含
+             complete_commit -> sde_kms_wait_for_commit_done ->
+             sde_encoder_phys_cmd_wait_for_commit_done ->
+             ... -> sde_dbg_dump -> vpanic。
+
+时间关系：Cesta 失败到 wr_ptr 超时约 330.7 ms；wr_ptr 超时到 framedone
+超时 298.6 ms；framedone 超时到 panic 约 145.7 ms。wr_ptr 的 250 ms
+等待窗口约从 19.444 开始，即 Cesta 失败后约 81 ms。
+
+没有成功帧记录：rawdump 中没有任何 pp_done/frame count/成功帧日志；
+koff_cnt 1 是超时字段，不是累计帧数。无法证明或否定 19.99 s 前是否已有
+成功帧；导致 panic 的 crtc_commit:177 从未完成。
+
+======================================================================
+3. 直接失败：Cesta mode2 与 power-resource-disable
+======================================================================
+
+调用路径（IRQ 与 Cesta 审计交叉确认）：
+  msm_runtime_suspend (msm_drv.c:2008-2037)
+    -> sde_power_resource_enable(false) (sde_power_handle.c:908-1052)
+       -> SDE_POWER_EVENT_PRE_DISABLE 同步回调
+          -> sde_kms_handle_power_event()
+          -> sde_irq_update(false) -> disable_irq(MDP 顶层 GIC SPI 83)
+       -> sde_power_rsc_update(false)（本 DT 上无 sde_rsc 客户端，no-op）
+       -> sde_power_mmrm_reserve()（无 MMRM 时 no-op；MMRM 非本次原因）
+       -> msm_dss_enable_clk(false)（MDP 时钟先被关）
+       -> sde_power_scale_reg_bus(..., disable)
+       -> sde_cesta_resource_disable(SDE_CESTA_INDEX)  <-- 失败点
+       -> msm_dss_enable_vreg(false)（尽管 Cesta 返回 -EBUSY）
+
+sde_cesta_resource_disable()（sde_cesta.c:817-878）在关闭时钟后轮询
+_sde_cesta_check_mode2_entry_status()（sde_cesta.c:116-146）：
+  最多 10 次，每次 udelay(50)；期望 get_rscc_pwr_ctrl_status() 的 BIT(12)
+  （GDSC power-collapse success）。v14 读到 0x0 共 10 次，返回 -EBUSY。
+  该返回在 sde_power_resource_enable 的 disable 分支没有被保存/检查；
+  v14 反汇编中从 0xbf054 到 0xbf064 没有 test w0；500 us 的 MMCX 等待
+  也不会执行，vreg/MMCX 仍被关闭。
+
+这是根因调查中最硬的已证实事实。但它不是“已证实根因”的全部：它告诉我们
+GDSC 没有进入 mode2，且调用者没有停下；它没有告诉我们 GDSC 为什么没有
+进入 mode2。Cesta 审计明确将“失败后再切 MMCX 导致下一提交超时”列为
+中等置信度的紧邻因果链，而不是硬件状态证明；若另一个 client/资源仍持有
+GDSC/MMCX，Cesta 的 mode2 失败本身反而可能是症状。
+
+======================================================================
+4. rawdump 能证明什么、不能证明什么
+======================================================================
+
+4.1 容器事实（rawdump 审计 §1）：
+  - magic Raw_Dmp!；64 MiB 文件；section 表 124 项，首项数据 0x1f9c。
+  - 声明最大范围 0x828ed14（约 130.56 MiB）；实际 64 MiB：81 个 section 完整，
+    1 个部分，42 个完全在 EOF 之后。显示/日志 section 都在文件内；
+    唯一 DBG 名称的 md_DBG_EN.BIN 完全在 EOF 之后。
+  - 无 KVA_DUMP section，无 KVA_DUMP 字符串/字节串，无 section 覆盖
+    0xe6800000..0xe77fffff 的 16 MiB va_md 保留区。
+
+4.2 SDE 侧 VA-minidump 被编译掉（rawdump 审计 §0/§5）：
+  - v14 msm_drm.ko 的 sde_mini_dump_add_va_region 是 bti c; ret 桩；
+    llvm-nm -u 无 qcom_va_md*/minidump 引用，无 sde_md_notify_handler/
+    sde_register_md_panic_notifer。与 v14 源码中 CONFIG_QCOM_VA_MINIDUMP
+    未在 display target 中启用一致。
+  - 通用 qcom_va_minidump.ko 在 0.734592 加载并注册 va_md 区域，但没有 SDE
+    区域；generic minidump/pstore 基础设施运行，不等于 SDE 寄存器被转储。
+
+4.3 实际存在/缺失的 SDE 数据（rawdump 审计 §0/§5）：
+  存在：
+    - 1.156817 evtlog_status: enable:11, panic:1, dump:2；
+      dump:2 对应 SDE_DBG_DUMP_IN_MEM，不是 LOG 或 COREDUMP。
+    - sde_dbg_dump 栈帧、reg-dump/debug-bus timing 标记。
+    - 20.089136 pp0 0x384 31 0 0xaa25；
+      20.089172 xbar 0x384 0 0 0x8；
+      20.089403 xin halt:0xffffffff, pnd err:0x0, src err:0x0。
+  缺失：
+    - 无 INTF_1、TEAR、CTL_0、PP_0、DSI_CTRL、MDP_IRQ、SDE_IRQ、
+      TE_COUNT、LINE_COUNT、pp_done、rd_ptr、vsync、tearcheck 寄存器。
+    - 无 evtlog 正文、无 evtlog banner；无 sde_dbg 全量寄存器快照。
+    - 无成功帧/帧计数记录；无 TE/PP 历史。
+
+4.4 pstore 额外发现（rawdump 审计 §2.2）：
+  MD_RST_STAT.BIN / md_KISTK7_3.BIN 内有 ramoops 压缩记录，raw deflate 解出
+  248,508 字节 dmesg（Panic#1 Part1，13.764093 起）。它是另一份 dmesg，
+  不是 SDE 寄存器或 evtlog；它补全了 19.11~20.15 若干消息的精确时间戳。
+  另外 MD_RST_STAT.BIN 的 section 名具有误导性；本次只按实际内容采信。
+
+4.5 结论：用户要求的“sde_dbg 寄存器/evtlog 定位”在本 rawdump 中做不到。
+  这不是分析者遗漏：结构、符号、编译配置和 section 内容都一致指向未捕获。
+  要得到这些数据，必须在后续（经过审查的）诊断构建/采集中启用对应配置并
+  捕获完整 KVA；这不是本次 v15 的根因修复，也不是本次可离线补出的信息。
+
+======================================================================
+5. 已排除项与排除依据
+======================================================================
+
+5.1 TE / GPIO / vsync / ESD（panel_dt_te_audit）：
+  - 面板节点 qcom,mdss_dsi_p11_42_0d_0a_dsc_cmd 为 dsi_cmd_mode；
+    te-pin-select=1；te-dcs-command=1；TEON (0x35 00) 在 3 个 timings 中；
+    primary TE=TLMM gpio86，pinctrl 映射 mdp_vsync；panel-te-source=0；
+    MDP intf1 tear IRQ offset 0x36800 启用；secondary display disabled；
+    primary ESD IRQ gpio87 正常。
+  - 6.6/6.18 的 dsi_panel.c、dsi_ctrl_hw_cmn.c、sde_hw_catalog.c、
+    sde_encoder.c、sde_hw_top.c、sde_hw_intf.c、sde_hw_interrupts.c 字节一致。
+  - framedone 超时处理在 19.992835 打印 'kickoff timed out' 之前会强制
+    调用 sde_connector_esd_status()，走 5 次 TE GPIO 检查；若 TE 不在，
+    会看到 'TE check failed'/'TE request_irq failed'，且不会打印
+    'kickoff timed out'/panic。rawdump 中两者都不存在。
+  - 时序 19.694201 -> 19.992835 = 298.6 ms，符合 250 ms idle wait +
+    约 42~48 ms（5 个 120 fps TE 边沿），不符合 300 ms 超时。
+  - TE_GPIO IRQ 是检查期间临时 request/free 的，所以不在 panic task list；
+    task list 中的 irq/257-esd_err 和 dsi-ctrl IRQ 259 正常。
+  - 结论：TE 信号/GPIO/vsync 被正向证明存活，不能解释 wr_ptr 超时。
+
+5.2 SDE IRQ / irq_domain（irq_domain_audit）：
+  - 6.6/6.18 的 sde_irq.c、sde_core_irq.c/h、sde_hw_interrupts.c/h、
+    sde_kms.c、sde_encoder.c、sde_encoder_phys.h、sde_hw_catalog.c
+    字节一致；仅 sde_encoder_phys_cmd.c 有 hrtimer_setup API 差异。
+  - 顶层 MDP IRQ 是 GIC SPI 83 level-high，action 'msm_drm' 注册成功，
+    msm_drm bind 完成并打印 'Initialized msm_drm'。DSI ctrl 259 是
+    irq_domain 动态 virq（同一 hwirq 4，stock 6.6 日志为 404），不是
+    MDP 顶层 IRQ；编号变化不是回归。
+  - WR_PTR 是 INTF tear 硬件中断（sde_core_irq 回调，经顶层 MDP IRQ 分发），
+    不是软件事件；target 使用 SDE_FEATURE_CTL_DONE，故第二次超时是
+    CTL0_DONE，而不是 PING_PONG_DONE。两种中断在 register block 不同，
+    '两个都超时'不符合单一 irq_domain 映射错误。
+  - 两条等待确实执行了；若 lookup/register/enable 失败会跳过等待。
+  - 在 Cesta 检查之前，PRE_DISABLE 已同步 disable_irq(MDP IRQ)；
+    panic 前 675 ms 的 Top IRQs 也没有 msm_drm。
+  - 结论：IRQ 注册/映射/分发链正常；超时是 power/Cesta 路径的后果或
+    MDP 未运行，不是 IRQ-domain 回归。
+
+5.3 MMRM（cesta_source_diff §5）：
+  - MMRM 是 clock-only：msm_mmrm.h 只有 MMRM_CLIENT_CLOCK 注册/set_value/
+    check_scaling，没有 clock enable 或 power-domain API；唯一 display
+    power-path 调用 sde_power_mmrm_reserve 只设置 clock rate/reserve 标志，
+    无 MMRM 时直接 no-op。
+  - 6.6 MMRM 存在、v14 缺 MMRM 是真实配置差异（187 模块、msm-mmrm.ko
+    缺失、.modinfo depends 不同），但不是 RSCC mode2/GDSC 0x0 的可信
+    机制；v14 没有 MMRM 源码，只有不能加载的 6.6 vermagic 模块；启用会
+    新增 6.18 模块并破坏 187/load-order，不是最小修复。
+  - 结论：MMRM 缺失已排除为本次 mode2 失败的根因；不应为它改 v15。
+
+5.4 CRM-v2（cesta_source_diff §4）：
+  - crm.h 一致；crm-v2.c 在 crm_write_pwr_states、crm_write_perf_ol、
+    crm_cache_vcd_votes、crm_set_chn_behave、crm_set_hw_chn_switch_ctrl
+    及 v2 probe/resource/IRQ 上无差异 hunk。
+  - 唯一 v2 运行时差异：BW_PT_VOTE_VCD 的 RESP_REQ 条件、以及 CRM 超时
+    路径 stock 返回 -ETIMEDOUT / v14 BUG_ON；Cesta AOSS 用 PERF_OL_VCD，
+    不在该差异上。v14 日志没有 CRM timeout/error/BUG，也没有
+    'sw-client-0 AOSS vote failed'；AOSS vote 实际完成了。
+  - v14 crm_write_perf_ol 反汇编总返回 0 与 v14 crm_send_cmd 只在成功和
+    BUG_ON 后返回的实现一致；只有超时/BUG 路径才有区别，本次未发生。
+  - 结论：CRM-v2 不能解释 mode2 失败。
+
+5.5 RSC（cesta_source_diff §6）：
+  - stock/v14 DTB 都没有 qcom,sde-rsc / qcom,sde-rsc-rpmh 节点；sde_rsc
+    从未 probe；sde_rsc_client_create 返回 NULL；sde_power_rsc_update
+    在 disable 路径因 rsc_client==NULL 直接跳过。
+  - disp_rsc@af20000 是 generic qcom,rpmh-rsc，不是 display sde_rsc。
+  - 结论：RSC 未参与，不能解释；只有未经证实的 6.18 rpmh-rsc/clock 改动
+    可能在别处影响，且无日志证据。
+
+5.6 其他：
+  - VBIF：xin halt:0xffffffff，但 pnd err:0x0、src err:0x0；没有 VBIF
+    SMMU/数据错误，且 v14 的 SMMU/get vmid 修复在此前已验证。
+  - no successful frame records；无法用帧计数证明失败前状态。
+  - v14 保留 v13 fops、v14 has_smmu/mem_buf_dev；本次没有改动。
+
+======================================================================
+6. 根因判定与置信度
+======================================================================
+
+6.1 已证实（100%）：
+  - 19.363478 Cesta mode2 entry failed，status 0x0，trial 10；
+  - sde_cesta_resource_disable 返回 -16；
+  - sde_power_resource_enable(false) 未检查返回值，继续关闭 vreg/MMCX，
+    并跳过 500 us 延迟；
+  - 失败路径源码与 stock 6.6 一致，不是 6.18 display 源码回归；
+  - TE 存活、IRQ 注册/映射正常、MMRM/CRM/RSC 不成立；
+  - rawdump 没有 sde_dbg 寄存器/evtlog/KVA，无法从其中证明 PP/TE/IRQ 位。
+
+6.2 中等置信度（不是 100%）：
+  - runtime suspend 中失败的 mode2 -> 调用者仍切断 MMCX/vreg ->
+    下一提交无 WR_PTR/CTL_DONE -> 超时 -> panic；
+  - 因而“直接失败点”是 Cesta，但“根因”是显示电源域没有进入 mode2，
+    而 mode2 为什么没有进入尚未证明；也可能是其他 GDSC/MMCX 客户端/
+    模块/时钟/内核/硬件状态导致，Cesta 只是报告者。
+
+6.3 结论：
+  根因没有达到 100% 实锤；不能声称“Cesta 失败已被证明导致 panic”，
+  也不能在 msm_drm.ko 内做出 100% 实锤的最小修复。按用户第 8 条，
+  显示失败路径是 stock 代码、更深原因未定位到 msm_drm，本次 STOP 等待审查。
+  这一判定与用户“严禁猜测/禁止屏蔽/禁止调大 timeout”的要求一致。
+
+======================================================================
+7. 为什么没有 v15
+======================================================================
+
+按用户第 3 条和第 8 条，本次没有执行以下动作：
+  - 未修改任何源码；未做所谓“Cesta 失败后不切 vreg”的错误处理加固；
+    那只是保电/安全实验，不是已证实根因修复，且可能掩盖 mode2 未完成。
+  - 未运行 Bazel（因此没有 2g/LTO none/jobs 2/allow_ddk_unsafe_headers
+    构建记录）；未生成 6.18 msm-mmrm.ko；未改 187 模块集合。
+  - 未生成 vendor_boot_618_phase2c_v15_avb.img / pure img / AVB verify；
+    未改动 v14 与所有历史镜像及 vendor_dlkm_618_v7.img。
+  - 未生成 phase2c_v15_delta_from_v14.patch；未生成
+    final_verification_phase2c_v15.txt（没有 v15 可验）；也未用虚假
+    的 187 closure/QEMU/哈希结果填充报告。
+  - PHASE2C_V15_REPORT.md 以 STOP 状态记录本决策，不包含任何伪造的
+    v15 镜像哈希或验证 PASS。
+
+v14 交付物哈希（本次复核未变）：
+  vendor_boot_618_phase2c_v14_avb.img
+    2ec5fa369ae682c09b11e7beb343218e72ba81eea98b5cd590c3061530f5b279
+  phase2c_v14/vendor_boot_618_phase2c_v14.img
+    b1664fe8360e724ff487de05df4f2d8c23b4d9a7a6b7b57bb5a92c4bdd468aab
+
+======================================================================
+8. 需要审查后进行的下一步（本阶段未执行）
+======================================================================
+
+要取得 100% 因果证据，必须有一次经用户批准的在线/诊断采集，至少记录：
+  1) Cesta debugfs：SW/HW client votes、AOSS CP level、PWR_event、
+     RSCC_SEQ_PWR_CTRL_STATUS、SCC handshake/state；若可用，CRM 寄存器。
+  2) runtime-PM usage count/status、clk_summary（display/Cesta clocks）、
+     MMCX/GDSC/RSCC genpd 状态、/proc/interrupts（msm_drm 计数）。
+  3) SDE evtlog（SDE_EVT32）覆盖失败 commit 与 runtime suspend/resume；
+     可评估在诊断构建中启用 CONFIG_QCOM_VA_MINIDUMP 并捕获 KVA，
+     但这是诊断配置，不是本次根因修复；同时 rawdump 文件必须 >= 完整
+     130 MiB 范围或确认 KVA section 在截断内。
+  4) 确认失败 commit 是否确实在首个成功 commit 之后、是否由 runtime
+     suspend 触发、是否另有 display/DSI/panel 客户端持有 MDSS 电源域。
+
+只有拿到这些状态，才能区分：
+  A) 显示电源域被其他持有者卡住（则根因在其他模块/资源，需跨模块修复）；
+  B) Cesta 驱动/硬件自身未执行 mode2（则需硬件/固件/Cesta 修复）；
+  C) 调用者忽略 -EBUSY 并切断 MMCX 是触发条件（此时才可能讨论
+     sde_power_handle.c 的错误处理修复，但仍需跟踪根因）。
+
+在审查之前，不进行猜测性修改，不构建 v15。
+
+======================================================================
+9. 证据索引
+======================================================================
+
+原始日志/镜像：
+  out_phase2_boot/phase2c_v14/rawdump_v14.bin
+  out_phase2_boot/phase2c_v14/rawdump_v14_strings.txt
+  out_phase2_boot/vendor_boot_618_phase2c_v14_avb.img
+  out_phase2_boot/phase2c_v14/vendor_boot_618_phase2c_v14.img
+  out_phase2_boot/phase2c_v14/work/ramdisk/lib/modules/msm_drm.ko
+
+本次独立审计：
+  out_phase2_boot/phase2c_v14/evidence/analysis/rawdump_v14_parse.txt
+  out_phase2_boot/phase2c_v14/evidence/analysis/cesta_source_diff.txt
+  out_phase2_boot/phase2c_v14/evidence/analysis/panel_dt_te_audit.txt
+  out_phase2_boot/phase2c_v14/evidence/analysis/irq_domain_audit.txt
+
+关键日志行（rawdump_v14_strings.txt）：
+  5474, 5475  Cesta mode2 / -16
+  5480       wr_ptr_irq wait failed
+  5484       kickoff timed out
+  5487-5489  debug-bus summary（pp0/xbar/xin）
+  5492       Kernel panic
+  19033      primary display register esd irq success
+  19059      dsi-ctrl-0: IRQ 259 registered
+  19060      [drm] Initialized msm_drm
+
+关键源码/配置：
+  6.18 msm/sde_cesta.c（mode2 116-146；resource_disable 817-878）
+  6.18 msm/sde_power_handle.c（disable 路径 908-1052）
+  6.18 targets/sun.bzl（display config options；MMRM 未启用）
+  stock 6.6 msm/ 对应文件与 msm_drm.ko
+  stock/v14 DT fdt.dts
+
+说明：本报告只覆盖 v14 第二屏问题；v13 的 SMMU 根因与 v14 的 has_smmu/
+mem_buf_dev 修复结果保持有效，本次未回退、未改 msm_kgsl.ko、未连接设备。
+
+报告结束。

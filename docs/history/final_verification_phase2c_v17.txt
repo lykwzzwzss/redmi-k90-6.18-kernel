@@ -1,0 +1,316 @@
+Phase 2C-v17 QRTR-SMD minimal-inclusion final verification
+offline only: no device connection, no adb, no fastboot, no flashing
+
+## 0. incremental build, new module, patch and source scope
+Phase 2C-v17 QRTR-SMD target incremental build record
+
+Working directory: /home/kokomi/kernel_work/android17-6.18
+Command (exact required flags):
+
+tools/bazel --host_jvm_args=-Xmx2g build --lto=none --jobs=2 \
+  --//build/kernel/kleaf:allow_ddk_unsafe_headers \
+  --//build/kernel/kleaf:user_ddk_unsafe_headers=//soc-repo:unsafe_headers_qcom_group \
+  //soc-repo:sun_perf/net/qrtr/qrtr-smd
+
+Target: //soc-repo:sun_perf/net/qrtr/qrtr-smd
+Output: bazel-bin/soc-repo/sun_perf/net/qrtr/qrtr-smd/qrtr-smd.ko
+Build log: /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v17_build.log (sha256 f09ec6be2de7920eabbec54e93a6e440cf6fe8c0793340d178ff0c2f4ed92e0b)
+
+Result: BUILD_RC=0; Build completed successfully; Bazel elapsed 72.473s (wall 74.991s); 5 total actions (1214 action cache hit, 1 internal, 4 linux-sandbox).
+New qrtr-smd.ko: sha256 5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b; size 17072 bytes; Build ID 2571d8a835fcfdbd809a0fbf550092ec1af3f664.
+Module modinfo: name=qrtr_smd; alias=rpmsg:IPCRTR; depends=qrtr,qcom_glink; license=GPL v2; vermagic=6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64.
+Qrtr.ko in the same build: sha256 1b19fe79488556f9aa9ce1e280e54e9d4d78835a9bc86d65003ce88af3e679d3, byte-identical to v16.
+
+Source/config scope: no kernel source, Kconfig, Bazel, or sun_perf config change.
+  - soc-repo/net/qrtr/modules.bzl already registers net/qrtr/qrtr-smd with config CONFIG_QRTR_SMD.
+  - soc-repo/configs/sun_perf.bzl already sets CONFIG_QRTR_SMD=m.
+  - The v16 image simply omitted qrtr-smd.ko from vendor_boot ramdisk/modules.load.
+
+Module source: soc-repo/net/qrtr/smd.c (sha256 e5474638e17edcdae3a8fbd953e1f5a957ad471ecb3c33855facaee40f46ee0f).
+Source/dependency audit: out_phase2_boot/phase2c_v17/evidence/analysis/qrtr_smd_fastrpc_audit.txt
+
+FAST-RPC decision: not included in v17; see audit/report for evidence (no soc-repo dsp-kernel source, no original frpc-adsprpc 6.18 DDK source, GKI CONFIG_QCOM_FASTRPC is unset, and the available GKI fastrpc is missing OOT feature/ABI functions used by frpc-adsprpc).
+build_log_sha256=f09ec6be2de7920eabbec54e93a6e440cf6fe8c0793340d178ff0c2f4ed92e0b
+build_log_full_evidence=out_phase2_boot/phase2c_v17/evidence/phase2c_v17_build.log (872 lines)
+build_log_result_lines:
+INFO: Analyzed target //soc-repo:sun_perf/net/qrtr/qrtr-smd (76 packages loaded, 115318 targets configured).
+Target //soc-repo:sun_perf/net/qrtr/qrtr-smd up-to-date:
+  bazel-bin/soc-repo/sun_perf/net/qrtr/qrtr-smd/qrtr-smd.ko
+INFO: Elapsed time: 72.473s, Critical Path: 25.41s
+INFO: Build completed successfully, 5 total actions
+new qrtr-smd.ko sha256=5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b
+
+String dump of section '.modinfo':
+  [     0]  built_with=DDK
+  [     f]  alias=rpmsg:IPCRTR
+  [    22]  description=Qualcomm IPC-Router SMD interface driver
+  [    57]  license=GPL v2
+  [    66]  name=qrtr_smd
+  [    74]  depends=qrtr,qcom_glink
+  [    8c]  vermagic=6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64
+
+SOURCE_CONFIG_SCOPE=only qrtr-smd packaging delta; no kernel source, Kconfig, bzl or device config change
+NO_KERNEL_SOURCE_OR_CONFIG_CHANGE=PASS; v16 DP bind-only source retains sha256 f5f8e41d08201d2e7b8fa8459cde9d7f078319319a987453f435aaf3db07ce2c
+
+## 1. v16 live_adb audit and QRTR/FAST-RPC evidence
+LIVE_ADB_MANIFEST_8=PASS
+Phase 2C-v17 QRTR-SMD / FAST-RPC audit
+Offline only: no device connection, no adb, no fastboot, no flashing.
+Scope: verify v16 live-adb evidence, QRTR-SMD target/dependencies, and FAST-RPC compatibility decision.
+
+#### 1. v16 live_adb evidence verification
+capture_dir=/home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v16_capture/live_adb
+v16_logcat.txt       c2faff262b56da9e25b253cea2125205e038eb54750c401a7daa350ea2a636f0 3715094
+v16_events.txt       5018adf020d284c4663da7a782b15e62e9781eb1b47425db3971de796ad61274 769006
+v16_sys.txt          9f4cc5bc09a08d35a4554957bc42438747fc27d13ecdc9a61092e4c9ed13537a 119681
+v16_crash.txt        4fb6faf4b7f9b2250b81eae571ddddbce524d1ae0703e2af54f6834585bcf1e0 498483
+v16_main_nocam.txt   afe941608eea9257e63ce559ae9e31635ec99860b81edd10d5c2b0899c4c92b7 2332103
+v16_props.txt        f700980284888aa435114d3d3174df3fa2f5d3de15def95f6bf346b088ca8a7e 75693
+v16_ps.txt           58f0b7ee61c1f09d30b858e196f7dbfcbba3032d7c6a83cdb7cb8e3def44e8d8 32600
+v16_dmesg.txt        d3e334f50a056861a4a0c1915f4e766dbd1defa7111f0d239657f0ccd0b7cde1 38
+v16_system_server_start_pids=1061,5517,8399
+QMI_timeout_log_lines=18
+V16_SYSTEM_SERVER_PID_CHAIN=1061->5517->8399
+V16_SENSORSERVICE_BIND_WAIT_CONFIRMED=yes
+V16_SENSORS_HAL_ISensors_WAIT_CONFIRMED=yes
+V16_SENSORS_QMI_TIMEOUT_AND_FINAL_FAILURE_CONFIRMED=yes
+V16_GLINK_ADSP_CDSP_THREADS=present
+V16_QRTR_NS_PD_MAPPER_SSCRPCD=present
+V16_QRTR_AND_QRTR_GUNYAH_LOADED=yes
+V16_QRTR_SMD_PRESENT=no
+V16_FASTRPC_DEVICE_NODE_OPEN_FAILED=yes
+
+#### 2. QRTR-SMD source, target, config and built module
+QRTR_SMD_TARGET=//soc-repo:sun_perf/net/qrtr/qrtr-smd
+QRTR_SMD_CONFIG=CONFIG_QRTR_SMD=m (sun_perf.bzl)
+QRTR_SMD_SOURCE=soc-repo/net/qrtr/smd.c sha256=e5474638e17edcdae3a8fbd953e1f5a957ad471ecb3c33855facaee40f46ee0f
+QRTR_SMD_MODULES_BZL_SHA256=fecf4345e4714d3cbbe1bb8452d4610ef7635c03d64c8f129ba5ea6088973db7
+QRTR_SMD_MODINFO=name=qrtr_smd; alias=rpmsg:IPCRTR; depends=qrtr,qcom_glink; no softdep
+QRTR_SMD_BLOCK_LAYER=RPMSG IPCRTR endpoint -> QRTR endpoint (GLINK/SMEM transport on ADSP/CDSP/MPSS)
+QRTR_GUNYAH_NOTE=qrtr-gunyah is the Gunyah virtual transport; it does not provide the GLINK/SMEM IPCRTR endpoint path
+QRTR_SMD_BUILD=BUILD_RC=0; 72.473s; 5 total actions; qrtr-smd.ko sha256=5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b
+QRTR_SMD_LOAD_ORDER_IN_V17=qcom_smd.ko < qrtr.ko < qrtr-smd.ko
+
+#### 3. Original vendor_dlkm modules on the QRTR/RPMSG/GLINK/FAST-RPC axis
+stock_vendor_dlkm_ko=385 v16_ramdisk_ko=187 stock_not_in_v16_ramdisk=312
+related_missing_in_v16=22
+  adsp_loader_dlkm.ko            NOT_INCLUDED_V17
+  adsp_sleepmon.ko               NOT_INCLUDED_V17
+  cdsprm.ko                      NOT_INCLUDED_V17
+  charger-ulog-glink.ko          NOT_INCLUDED_V17
+  cnss_plat_ipc_qmi_svc.ko       NOT_INCLUDED_V17
+  coresight-qmi.ko               NOT_INCLUDED_V17
+  cs_dsp.ko                      NOT_INCLUDED_V17
+  frpc-adsprpc.ko                NOT_INCLUDED_V17
+  gpr_dlkm.ko                    NOT_INCLUDED_V17
+  mca_adsp_glink.ko              NOT_INCLUDED_V17
+  mhi.ko                         NOT_INCLUDED_V17
+  mhi_dev_satellite.ko           NOT_INCLUDED_V17
+  mhi_dev_uci.ko                 NOT_INCLUDED_V17
+  q6_pdr_dlkm.ko                 NOT_INCLUDED_V17
+  qcom_adsp_pd_protocol.ko       NOT_INCLUDED_V17
+  qrtr-mhi.ko                    NOT_INCLUDED_V17
+  qrtr-smd.ko                    INCLUDED_IN_V17
+  qrtr-tun.ko                    NOT_INCLUDED_V17
+  qti-glink-adc.ko               NOT_INCLUDED_V17
+  qti_qmi_cdev.ko                NOT_INCLUDED_V17
+  qti_qmi_sensor_v2.ko           NOT_INCLUDED_V17
+  snd-usb-audio-qmi.ko           NOT_INCLUDED_V17
+QRTR_SMD_SELECTED_FOR_V17=yes
+OTHER_RELATED_MODULES_V17=record_only_not_inserted
+NOTE=qti_qmi_sensor_v2 strings are QMI thermal-sensor (qmi_ts, QMI_TS_*, qcom,qmi-sensor-names), not the Android sensorservice QMI service; qti_qmi_cdev is the QMI cooling-device driver.
+NOTE=qrtr-tun is a userspace test TUN device; qrtr-mhi is the MHI/PCIe transport; neither is on the immediate GLINK/SMEM sensors QMI path.
+NOTE=frpc-adsprpc is evaluated separately below; the other GLINK/QMI consumers are not inserted in the minimal v17 delta.
+
+#### 4. FAST-RPC compatibility audit and v17 decision
+soc-repo/drivers/misc/fastrpc.c        ABSENT
+soc-repo/.../dsp-kernel                ABSENT
+common/drivers/misc/fastrpc.c          PRESENT
+6.6 kernel/drivers/misc/fastrpc.c      PRESENT
+FASTRPC_K90_CONFIG=not_set
+FASTRPC_SUN_PERF_CONFIG=not_set
+FASTRPC_TECHPACK_TARGET_REF=//vendor/qcom/opensource/dsp-kernel:<arch>_frpc-adsprpc (in soc-repo/kleaf-scripts/techpack_modules.bzl)
+FASTRPC_TECHPACK_PACKAGE=ABSENT (Bazel: no such package vendor/qcom/opensource/dsp-kernel)
+FASTRPC_QCOM_FASTRPC_MODULE=ABSENT (no qcom_fastrpc target/module; only GKI common fastrpc.c exists)
+FRPC_ORIG_SHA256=decffa83c9bfdf9646b4faef5b10004a4e57d9284b0da493286be342e5912f2c
+FRPC_ORIG_SIZE=300464
+FRPC_ORIG_VERMAGIC=6.6.57-android15-8-4k SMP preempt mod_unload modversions aarch64
+FRPC_ORIG_MODULE_NAME=frpc_adsprpc
+FRPC_ORIG_DEPENDS=qcom-scm,pdr_interface,mem_buf_dev
+FRPC_ORIG_COMPATIBLE=qcom,fastrpc
+FRPC_DT_NODES=2 qcom,fastrpc nodes (adsp/cdsp), label + glink channels present
+LIBADSPRPC_DEVICE_NODES=/dev/fastrpc-adsp /dev/fastrpc-adsp-secure /dev/fastrpc-cdsp /dev/fastrpc-cdsp-secure /dev/fastrpc-mdsp /dev/fastrpc-mdsp-secure /dev/fastrpc-sdsp /dev/fastrpc-sdsp-secure
+GKI_FASTRPC_DEVICE_NODE_FORMAT=fastrpc-<domain>[-secure] (name-level match)
+GKI_FASTRPC_IOCTL_HEADER_DEFINES=12; identical to the 6.6 tree UAPI (surface ioctl alignment only)
+fastrpc_dspsignal                      OOT=present GKI=ABSENT
+fastrpc_queue_pd_status                OOT=present GKI=ABSENT
+fastrpc_pdr_cb                         OOT=present GKI=ABSENT
+fastrpc_handle_ssr_request             OOT=present GKI=ABSENT
+fastrpc_create_persistent_headers      OOT=present GKI=ABSENT
+fastrpc_register_wakeup_source         OOT=present GKI=ABSENT
+fastrpc_lowest_capacity_corecount      OOT=present GKI=ABSENT
+fastrpc_init_privileged_gids           OOT=present GKI=ABSENT
+fastrpc_driver_register                OOT=present GKI=ABSENT
+fastrpc_check_privileged_process       OOT=present GKI=ABSENT
+qcom,fastrpc-gids                      OOT=present GKI=ABSENT
+qcom,secure-context-bank               OOT=present GKI=ABSENT
+FASTRPC_OOT_FEATURE_GAP=10 functions + 2 DT properties absent from GKI fastrpc
+FASTRPC_SURFACE_ABI=node names and standard ioctl family align
+FASTRPC_SOURCE_ABI=NOT_DROP_IN (different driver/module; OOT feature set and DT properties absent from GKI)
+FASTRPC_BUILD_SCOPE=GKI CONFIG_QCOM_FASTRPC is disabled; enabling requires GKI k90/common config change and kernel/module rebuild, not a 1-2 line soc-repo API adaptation
+FASTRPC_ORIGINAL_6.6_MODULE_LOADABLE=no (vermagic mismatch 6.6.57 vs 6.18.39)
+FASTRPC_V16_RUNTIME=no /dev/fastrpc-*; sscrpcd Poll timeout; vppservice open_device_node errno 2
+FASTRPC_V17_DECISION=DEFER_NOT_INCLUDED
+FASTRPC_V18_PLAN=obtain exact vendor dsp-kernel/frpc-adsprpc source or approve a GKI fastrpc enablement experiment; add a dedicated target, verify node/ioctl and secure/PD ABI, then closure and device test
+
+#### 5. v17 minimal scope
+V17_MODULE_COUNT=188 (v16=187 + qrtr-smd.ko)
+V17_ORIGINAL_187_KO_UNCHANGED=yes
+V17_CHANGED_METADATA=modules.load,modules.load.recovery,modules.dep,modules.alias
+V17_UNCHANGED_METADATA=modules.softdep,modules.blocklist
+V17_MSM_DRM_UNCHANGED=b4e7cfa525485e6ae1470347ec568e3a517445176da9778fc1beb489c1f992fd
+V17_MSM_KGSL_UNCHANGED=7abd539df3b9c9dd013827cf3b1c79dfcc0bc001d1ef9a05406255a3aa53b9ad
+V17_QCOM_VA_MINIDUMP_UNCHANGED=a0d8ec354b178eac982f0c293781a7b6e4e1d7035dc3292ade2cb74fc765571f
+V17_NVMEM_QCOM_SPMI_SDAM_UNCHANGED=d7607130c464423ccd90d131714d13656109f2a6c8715376274b12c8509a3817
+
+#### 6. v17 real-device acceptance points
+1. qrtr_smd appears in /proc/modules and /sys/module/qrtr_smd after boot; no qrtr-smd load error.
+2. sensors-hal no longer logs qmi_wait_for_service timeout or qsh_qmi FATAL; sensorservice registers the sensor HAL and system_server does not stay blocked on sensorservice.
+3. DeviceStateManagerService completes and system_server does not trigger the 65s main-thread watchdog loop.
+4. pd-mapper can serve PD maps over ADSP/CDSP/MPSS QRTR; glink_adsp/glink_cdsp remain present.
+5. Continue to boot_completed; verify no new kernel panic/restart.
+6. FAST-RPC /dev/fastrpc-* remains absent in v17 by design; camera/VPP fastrpc errors are expected to remain until v18 fastrpc work.
+
+NO_DEVICE_ACCESS=yes
+REAL_DEVICE_VALIDATION=PENDING
+AUDIT_RESULT=PASS
+
+## 2. v17 AVB image, DTB/fstab/bootconfig and ramdisk payload
+Footer version:           1.0
+Image size:               100663296 bytes
+Original image size:      11452416 bytes
+VBMeta offset:            11452416
+VBMeta size:              640 bytes
+--
+Minimum libavb version:   1.0
+Header Block:             256 bytes
+Authentication Block:     0 bytes
+Auxiliary Block:          384 bytes
+Algorithm:                NONE
+Rollback Index:           0
+Flags:                    0
+Rollback Index Location:  0
+Release String:           'avbtool 1.4.0'
+Descriptors:
+    Hash descriptor:
+      Image Size:            11452416 bytes
+      Hash Algorithm:        sha256
+      Partition Name:        vendor_boot
+      Salt:                  8630b8e90b7b4ebdc4a5d4caebd32209552feedaf02853ce00f36064fac0f4f3
+      Digest:                fb51f8cd497c93afe8736253b99ae475a2613f423bdeb9e74c4ab576a23663a8
+      Flags:                 0
+    Prop: com.android.build.vendor_boot.fingerprint -> 'Redmi/annibale/annibale:15/AQ3A.250226.002/OS4.0.7.0.XPKCN:user/release-keys'
+Verifying image /tmp/phase2c_v17_final_verify/avb_verify/vendor_boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v17_final_verify/avb_verify/vendor_boot.img
+vendor_boot: Successfully verified sha256 hash of /tmp/phase2c_v17_final_verify/avb_verify/vendor_boot.img for image of 11452416 bytes
+V17_AVB_VERIFY=PASS; Algorithm NONE; 96 MiB partition; Original image size 11452416
+DTB_RAMDISK_FSTAB_BOOTCONFIG=PASS; DTB matches stock and v16; fstab and 7-line bootconfig match v16; no delay_sec=95
+124:qcom_glink.ko
+126:qcom_glink_smem.ko
+127:qcom_glink_spss.ko
+135:qcom_smd.ko
+139:qrtr.ko
+140:qrtr-smd.ko
+141:qrtr-gunyah.ko
+140:qrtr-smd.ko
+140:qrtr-smd.ko
+144:/lib/modules/qrtr-smd.ko: /lib/modules/qrtr.ko /lib/modules/qcom_glink.ko /lib/modules/qcom_ipc_logging.ko /lib/modules/minidump.ko /lib/modules/debug_symbol.ko /lib/modules/smem.ko
+692:alias rpmsg:IPCRTR qrtr_smd
+ramdisk_files=195
+ramdisk_modules=188
+qrtr_smd_sha256=5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b
+RAMDISK_IMAGE_PAYLOAD=PASS
+
+## 3. module delta v16 -> v17
+--- out_phase2_boot/phase2c_v17/evidence/final_verify/v16_modules.sha256	2026-12-17 14:58:56.347334505 +0800
++++ out_phase2_boot/phase2c_v17/evidence/final_verify/v17_modules.sha256	2026-12-17 14:58:56.363334501 +0800
+@@ -141,6 +141,7 @@
+ 17ce8a3612a042c7287b59036f59e9a69ba8ad28898300a974420edf3053d395  qrng_dlkm.ko
+ 724e40614424638a544ba948576196299481b0b1509b986768ea446e25d87859  qrtr-gunyah.ko
+ 1b19fe79488556f9aa9ce1e280e54e9d4d78835a9bc86d65003ce88af3e679d3  qrtr.ko
++5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b  qrtr-smd.ko
+ 0998bf4355809875dc44b10ef95587b7a3ac474efa9da77e9b3911bb3179c29d  qseecom_proxy.ko
+ a86c228969206f60a9f755ddf3c720ad5eb4662517b2100159974aabdea48fed  qti-ocp-notifier.ko
+ 7b8518b8ce9796bd232b17e81750e54b14cd49632f63bd6c5b7533cd6590c4e4  qti_pmic_glink.ko
+v16_modules=187 v17_modules=188 added=qrtr-smd.ko removed=0 changed=0
+original_187_ko_byte_identical=PASS
+MODULE_DELTA_V16_TO_V17=PASS
+v16_modules=187 v17_modules=188 added=1 removed=0 changed=0
+added_module=qrtr-smd.ko sha256=5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b
+original_187_ko_sha256_unchanged=PASS
+metadata_changed=modules.load,modules.load.recovery,modules.dep,modules.alias
+metadata_unchanged=modules.softdep,modules.blocklist
+
+## 4. standalone 188 and merged 191 module closures
+modules=188 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+modules=191 phase1=182 phase2=0 phase1_gki=2
+UNRESOLVED=0 CRC_MISMATCH=0 BAD_VERMAGIC=0 UNDEF_NO_VERSION=0 DUPLICATE_EXPORTS=0
+standalone total 188 unresolved=0 crc=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0 final_set_equals_image_payload=PASS
+merged total 191 unresolved=0 crc=0 bad_vermagic=0 undef_no_version=0 duplicate_exports=0 final_set_equals_image_payload=PASS
+vendor_dlkm modules: goodix_core.ko, k90_dlkm_ready.ko, qcom_q6v5_pas.ko
+v16_total=187 v17_total=188 added=qrtr-smd.ko removed=0 changed=0
+all_other_187_modules_identical=PASS
+vendor_dlkm_extra_3_modules=present
+CLOSURE_DELTA_V16_TO_V17=PASS
+CLOSURE_188_191=PASS; known residual missing_meta_deps remains sched-walt entries; unresolved/crc/vermagic/undef/duplicate are zero
+
+## 5. QEMU 6.18 normal smoke
+[initramfs] Packed 188 .ko files -> /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz (4927140 bytes)
+[qemu] Launching 6.18 Image (/home/kokomi/kernel_work/dist_android17_618/Image), RAM=512MB, timeout=120s...
+[qemu] Exited rc=0, log saved to out_phase2_boot/phase2c_v17/evidence/qemu_phase2c_v17_188.log
+Smoke completed : True
+Modules PASS    : 188
+Modules FAIL    : 0
+Kernel findings : 0
+VERDICT: PASS
+QEMU_188_SMOKE=PASS; qrtr-smd loaded; image payload and modules.load match; QEMU does not exercise GLINK/QRTR/QMI hardware flows
+
+## 6. historical images and protected artifacts
+HISTORICAL_IMAGES_82=PASS
+BOOT_618_AVB_PRESERVED=PASS; VENDOR_DLKM_V7_PRESERVED=PASS; V16_AVB_AND_PURE_PRESERVED=PASS; V16_EVIDENCE_PRESERVED=PASS
+
+## 7. metadata patch apply check
+patching file lib/modules/modules.load
+patching file lib/modules/modules.load.recovery
+patching file lib/modules/modules.dep
+patching file lib/modules/modules.alias
+PATCH_APPLIES_TO_V16_METADATA=PASS; 4 metadata hunks, 4 added lines, 0 removed lines; binary module supplied separately
+
+## 8. final artifact hashes
+edb7e4d8537dea517b05decdd79331a879f4f5283325d0e6147d4504e9a75cfd  out_phase2_boot/vendor_boot_618_phase2c_v17_avb.img
+be83d493a7bc121adb0556bf770983e2d40548bad16e8c8029917638bac92e5c  out_phase2_boot/phase2c_v17/vendor_boot_618_phase2c_v17.img
+5dd9a91c1fd4062218a9a9134f3dba86aa64160be012f9766a9b161ff677753b  out_phase2_boot/phase2c_v17/evidence/qrtr-smd.ko
+4744a1693efec6f1df876405b5817983b225f5a5624183ef05f728261f7108bd  out_phase2_boot/phase2c_v17/phase2c_v17_fix.patch
+8b38283a30f0f471068f5df7ec134ae0886f19eafc071583a959abb0e8f20d22  out_phase2_boot/phase2c_v17/PHASE2C_V17_REPORT.md
+58ed2f93d218b6c3965ed0a78701c6e8b4d898dbedcffd7a83095f94a8baa882  out_phase2_boot/phase2c_v17/evidence/analysis/qrtr_smd_fastrpc_audit.txt
+4987298b90f6cad824799456058fb475452a4d96cafb3c5b7ea5d57eadca2221  out_phase2_boot/phase2c_v17/evidence/analysis/qrtr_smd_fastrpc_audit.py
+f09ec6be2de7920eabbec54e93a6e440cf6fe8c0793340d178ff0c2f4ed92e0b  out_phase2_boot/phase2c_v17_build.log
+f09ec6be2de7920eabbec54e93a6e440cf6fe8c0793340d178ff0c2f4ed92e0b  out_phase2_boot/phase2c_v17/evidence/phase2c_v17_build.log
+0efc170ef9379deebc36c53ac95719e5a112a49b176314878fef06e7c2a69c8c  out_phase2_boot/phase2c_v17/evidence/build_command_v17.txt
+d220465a7dbf90961441e83c8a0fcd8cc3679e54968fc9c4db0b6181930767cf  out_phase2_boot/phase2c_v17/evidence/phase2c_v17_validation.txt
+62bff36b4d125a7ece7837f70901b83eb5507b4f3a98ebaec771989032d5aaa0  out_phase2_boot/phase2c_v17/evidence/module_hash_verify.txt
+9a48fd920312639ec66f763164b8a87a44218b0ae24c9367d9cdb4af7347713f  out_phase2_boot/phase2c_v17/evidence/module_delta_v16_to_v17.txt
+6bc0d53c85d21d89c108bcf0a2bfa8b48a7193c3c78b064ac3b1abb6b3bb6ce4  out_phase2_boot/phase2c_v17/evidence/qrtr-smd.modinfo.txt
+4cf4f03cbd236be61d0976602c7bd4b19f446076cd0b12222250a76be92f95cc  out_phase2_boot/phase2c_v17_package.log
+ba8f60c3bb78eef92674180a32fd819b2931556a7ccc9749fd158b43816477bf  out_phase2_boot/scripts/package_phase2c_v17.sh
+4110dacd2d9c576d88dcdb6c917f7888d9396fad0f514a5368a9ae0b53811178  out_phase2_boot/scripts/final_verification_phase2c_v17.sh
+4110dacd2d9c576d88dcdb6c917f7888d9396fad0f514a5368a9ae0b53811178  out_phase2_boot/phase2c_v17/evidence/final_verification_phase2c_v17.sh
+9424fe3f8456a4f935f51a246a5f464dda10c65e9213faec3f3e822c9397501c  out_phase2_boot/phase2c_v17/evidence/qemu_phase2c_v17_188.log
+e43d7db04a8fb595380003b1e71403bbbea69c0c09847ab27eb899fa32da3049  out_phase2_boot/phase2c_v17/evidence/qemu_phase2c_v17_188.run.txt
+be80d97db2e5ab00db923bc8d8b5bbbadbf485c072c90cc796b8590b1597ba81  /home/kokomi/projects/k90kernel/test_env/qemu_618/out/initramfs_smoke.cpio.gz
+
+NO_DEVICE_ACCESS=yes
+REAL_DEVICE_VALIDATION=PENDING
+V17_SCOPE=QRTR_SMD_ONLY; FAST_RPC_DEFERRED_TO_V18
+FINAL_VERIFICATION_V17=PASS

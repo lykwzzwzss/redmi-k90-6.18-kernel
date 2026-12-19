@@ -1,0 +1,409 @@
+   24254:      	stp	x29, x30, [sp, #-0x60]!
+   24258:      	stp	x28, x27, [sp, #0x10]
+   2425c:      	stp	x26, x25, [sp, #0x20]
+   24260:      	stp	x24, x23, [sp, #0x30]
+   24264:      	stp	x22, x21, [sp, #0x40]
+   24268:      	stp	x20, x19, [sp, #0x50]
+   2426c:      	mov	x29, sp
+   24270:      	sub	sp, sp, #0x540
+   24274:      	mrs	x23, TPIDR_EL0
+   24278:      	ldr	x8, [x23, #0x28]
+   2427c:      	mov	w20, w5
+   24280:      	mov	w22, w4
+   24284:      	mov	w21, w3
+   24288:      	stur	x8, [x29, #-0x10]
+   2428c:      	adrp	x8, 0x3d000
+   24290:      	ldr	x8, [x8, #0x220]
+   24294:      	mov	x19, x0
+   24298:      	ldr	w8, [x8]
+   2429c:      	cmp	w8, #0x3
+   242a0:      	b.lt	0x242c4 <get_report_point_method_v1+0xcc>
+   242a4:      	bl	0x385d0 <get_hal_module_callback@plt>
+   242a8:      	ldr	x8, [x0, #0x28]
+   242ac:      	adrp	x1, 0x7000
+   242b0:      	adrp	x2, 0x6000
+   242b4:      	add	x1, x1, #0x2fd
+   242b8:      	add	x2, x2, #0xdcb
+   242bc:      	mov	w0, #0x3                // =3
+   242c0:      	blr	x8
+   242c4:      	adrp	x24, 0x50000 <finger_ext_status_data+0x27>
+   242c8:      	ldr	x0, [x24, #0x708]
+   242cc:      	tbz	w22, #0x0, 0x24314 <get_report_point_method_v1+0x11c>
+   242d0:      	cbnz	x0, 0x24318 <get_report_point_method_v1+0x120>
+   242d4:      	mov	w0, #0x38               // =56
+   242d8:      	bl	0x38650 <malloc@plt>
+   242dc:      	str	x0, [x24, #0x708]
+   242e0:      	cbnz	x0, 0x24314 <get_report_point_method_v1+0x11c>
+   242e4:      	mov	w0, #0x38               // =56
+   242e8:      	bl	0x38650 <malloc@plt>
+   242ec:      	str	x0, [x24, #0x708]
+   242f0:      	cbnz	x0, 0x24314 <get_report_point_method_v1+0x11c>
+   242f4:      	mov	w0, #0x38               // =56
+   242f8:      	bl	0x38650 <malloc@plt>
+   242fc:      	str	x0, [x24, #0x708]
+   24300:      	cbnz	x0, 0x24314 <get_report_point_method_v1+0x11c>
+   24304:      	mov	w0, #0x38               // =56
+   24308:      	bl	0x38650 <malloc@plt>
+   2430c:      	str	x0, [x24, #0x708]
+   24310:      	cbz	x0, 0x249b8 <get_report_point_method_v1+0x7c0>
+   24314:      	cbz	x0, 0x24350 <get_report_point_method_v1+0x158>
+   24318:      	and	w8, w21, #0x1
+   2431c:      	movi	d0, #0x000000ffffffff
+   24320:      	mov	w9, #0x64               // =100
+   24324:      	movi	v1.2d, #0xffffffffffffffff
+   24328:      	mov	x10, #-0x1              // =-1
+   2432c:      	sturh	wzr, [x0, #0x35]
+   24330:      	str	d0, [x0]
+   24334:      	str	w9, [x0, #0x8]
+   24338:      	strb	w8, [x0, #0x34]
+   2433c:      	stur	q1, [x0, #0xc]
+   24340:      	stur	q1, [x0, #0x1c]
+   24344:      	stur	x10, [x0, #0x2c]
+   24348:      	mov	w0, #0x1                // =1
+   2434c:      	bl	0x24e74 <get_report_point_method_v1+0xc7c>
+   24350:      	adrp	x21, 0x50000 <finger_ext_status_data+0x27>
+   24354:      	ldr	x0, [x21, #0x710]
+   24358:      	tbz	w20, #0x0, 0x243a0 <get_report_point_method_v1+0x1a8>
+   2435c:      	cbnz	x0, 0x243a4 <get_report_point_method_v1+0x1ac>
+   24360:      	mov	w0, #0x10               // =16
+   24364:      	bl	0x38650 <malloc@plt>
+   24368:      	str	x0, [x21, #0x710]
+   2436c:      	cbnz	x0, 0x243a0 <get_report_point_method_v1+0x1a8>
+   24370:      	mov	w0, #0x10               // =16
+   24374:      	bl	0x38650 <malloc@plt>
+   24378:      	str	x0, [x21, #0x710]
+   2437c:      	cbnz	x0, 0x243a0 <get_report_point_method_v1+0x1a8>
+   24380:      	mov	w0, #0x10               // =16
+   24384:      	bl	0x38650 <malloc@plt>
+   24388:      	str	x0, [x21, #0x710]
+   2438c:      	cbnz	x0, 0x243a0 <get_report_point_method_v1+0x1a8>
+   24390:      	mov	w0, #0x10               // =16
+   24394:      	bl	0x38650 <malloc@plt>
+   24398:      	str	x0, [x21, #0x710]
+   2439c:      	cbz	x0, 0x249ec <get_report_point_method_v1+0x7f4>
+   243a0:      	cbz	x0, 0x243e0 <get_report_point_method_v1+0x1e8>
+   243a4:      	movi	v0.2d, #0xffffffffffffffff
+   243a8:      	mov	w20, #0x1               // =1
+   243ac:      	mov	w8, #0x2                // =2
+   243b0:      	strb	wzr, [x0, #0xc]
+   243b4:      	str	d0, [x0]
+   243b8:      	str	w20, [sp, #0x70]
+   243bc:      	str	w8, [sp, #0xa4]
+   243c0:      	str	wzr, [x0, #0x8]
+   243c4:      	add	x0, sp, #0x70
+   243c8:      	bl	0x25020 <get_report_point_method_v1+0xe28>
+   243cc:      	ldr	x8, [x21, #0x710]
+   243d0:      	strb	w20, [x8, #0xc]
+   243d4:      	bl	0x25580 <get_report_point_method_v1+0x1388>
+   243d8:      	ldr	x25, [x21, #0x710]
+   243dc:      	b	0x243e4 <get_report_point_method_v1+0x1ec>
+   243e0:      	mov	x25, xzr
+   243e4:      	ldr	x9, [x24, #0x708]
+   243e8:      	add	x8, x25, #0x4
+   243ec:      	cmp	x25, #0x0
+   243f0:      	csel	x8, xzr, x8, eq
+   243f4:      	str	x8, [sp, #0x10]
+   243f8:      	cbnz	x25, 0x24438 <get_report_point_method_v1+0x240>
+   243fc:      	cbnz	x9, 0x24438 <get_report_point_method_v1+0x240>
+   24400:      	adrp	x8, 0x3d000
+   24404:      	ldr	x8, [x8, #0x220]
+   24408:      	ldr	w8, [x8]
+   2440c:      	cmp	w8, #0x1
+   24410:      	b.lt	0x248c8 <get_report_point_method_v1+0x6d0>
+   24414:      	bl	0x385d0 <get_hal_module_callback@plt>
+   24418:      	ldr	x8, [x0, #0x28]
+   2441c:      	adrp	x1, 0xa000
+   24420:      	adrp	x2, 0x9000
+   24424:      	add	x1, x1, #0x40
+   24428:      	add	x2, x2, #0xa91
+   2442c:      	mov	w0, #0x1                // =1
+   24430:      	blr	x8
+   24434:      	b	0x248c8 <get_report_point_method_v1+0x6d0>
+   24438:      	adrp	x8, 0x8000
+   2443c:      	add	x8, x8, #0xcef
+   24440:      	ldr	x8, [x8]
+   24444:      	mov	w20, wzr
+   24448:      	mov	w21, #0x1               // =1
+   2444c:      	str	x9, [sp, #0x18]
+   24450:      	stp	x23, x8, [sp]
+   24454:      	b	0x24460 <get_report_point_method_v1+0x268>
+   24458:      	mov	w0, #0x1                // =1
+   2445c:      	bl	0x38580 <sleep@plt>
+   24460:      	adrp	x0, 0x8000
+   24464:      	add	x0, x0, #0xcef
+   24468:      	bl	0x38750 <opendir@plt>
+   2446c:      	cbz	x0, 0x24874 <get_report_point_method_v1+0x67c>
+   24470:      	mov	w8, #0x7570             // =30064
+   24474:      	movk	w8, #0x74, lsl #16
+   24478:      	stur	w8, [sp, #0x77]
+   2447c:      	ldr	x8, [sp, #0x8]
+   24480:      	mov	x26, x0
+   24484:      	add	x0, sp, #0x70
+   24488:      	mov	w1, #0x400              // =1024
+   2448c:      	str	x8, [sp, #0x70]
+   24490:      	bl	0x38760 <__strlen_chk@plt>
+   24494:      	add	x8, sp, #0x70
+   24498:      	add	x27, x8, x0
+   2449c:      	mov	w8, #0x2f               // =47
+   244a0:      	mov	x0, x26
+   244a4:      	strb	w8, [x27], #0x1
+   244a8:      	bl	0x38770 <readdir@plt>
+   244ac:      	cbz	x0, 0x2486c <get_report_point_method_v1+0x674>
+   244b0:      	mov	x1, x0
+   244b4:      	b	0x244d0 <get_report_point_method_v1+0x2d8>
+   244b8:      	mov	w0, w28
+   244bc:      	bl	0x385c0 <close@plt>
+   244c0:      	mov	x0, x26
+   244c4:      	bl	0x38770 <readdir@plt>
+   244c8:      	mov	x1, x0
+   244cc:      	cbz	x0, 0x2486c <get_report_point_method_v1+0x674>
+   244d0:      	ldrb	w8, [x1, #0x13]!
+   244d4:      	cmp	w8, #0x2e
+   244d8:      	b.eq	0x244c0 <get_report_point_method_v1+0x2c8>
+   244dc:      	mov	x0, x27
+   244e0:      	bl	0x38780 <strcpy@plt>
+   244e4:      	str	w21, [sp, #0x6c]
+   244e8:      	ldrh	w23, [x19]
+   244ec:      	ldrb	w24, [x19, #0x8]
+   244f0:      	ldrh	w22, [x19, #0x2]
+   244f4:      	add	x0, sp, #0x70
+   244f8:      	mov	w1, #0x802              // =2050
+   244fc:      	bl	0x38470 <__open_2@plt>
+   24500:      	tbnz	w0, #0x1f, 0x244c0 <get_report_point_method_v1+0x2c8>
+   24504:      	mov	w1, #0x4520             // =17696
+   24508:      	sub	x2, x29, #0x20
+   2450c:      	movk	w1, #0x8008, lsl #16
+   24510:      	mov	w28, w0
+   24514:      	bl	0x38450 <ioctl@plt>
+   24518:      	tbnz	w0, #0x1f, 0x244b8 <get_report_point_method_v1+0x2c0>
+   2451c:      	ldurb	w8, [x29, #-0x20]
+   24520:      	tbz	w8, #0x3, 0x244b8 <get_report_point_method_v1+0x2c0>
+   24524:      	mov	w8, #0x4520             // =17696
+   24528:      	movk	w8, #0x8008, lsl #16
+   2452c:      	add	w1, w8, #0x3
+   24530:      	sub	x2, x29, #0x18
+   24534:      	mov	w0, w28
+   24538:      	bl	0x38450 <ioctl@plt>
+   2453c:      	tbnz	w0, #0x1f, 0x244b8 <get_report_point_method_v1+0x2c0>
+   24540:      	mov	w1, #0x4521             // =17697
+   24544:      	sub	x2, x29, #0x80
+   24548:      	movk	w1, #0x8060, lsl #16
+   2454c:      	mov	w0, w28
+   24550:      	bl	0x38450 <ioctl@plt>
+   24554:      	tbnz	w0, #0x1f, 0x244b8 <get_report_point_method_v1+0x2c0>
+   24558:      	ldr	x11, [sp, #0x18]
+   2455c:      	mul	w23, w24, w23
+   24560:      	mul	w24, w22, w24
+   24564:      	cbz	x11, 0x245f4 <get_report_point_method_v1+0x3fc>
+   24568:      	ldr	w8, [x11]
+   2456c:      	tbz	w8, #0x1f, 0x245f4 <get_report_point_method_v1+0x3fc>
+   24570:      	ldur	x8, [x29, #-0x18]
+   24574:      	mvn	x8, x8
+   24578:      	tst	x8, #0x60000000000000
+   2457c:      	mov	w8, wzr
+   24580:      	b.ne	0x245cc <get_report_point_method_v1+0x3d4>
+   24584:      	ldur	x9, [x29, #-0x58]
+   24588:      	tbz	w9, #0x5, 0x245cc <get_report_point_method_v1+0x3d4>
+   2458c:      	mov	w22, #0x4540            // =17728
+   24590:      	movk	w22, #0x8018, lsl #16
+   24594:      	add	w1, w22, #0x35
+   24598:      	add	x2, sp, #0x50
+   2459c:      	mov	w0, w28
+   245a0:      	bl	0x38450 <ioctl@plt>
+   245a4:      	tbnz	w0, #0x1f, 0x245c4 <get_report_point_method_v1+0x3cc>
+   245a8:      	add	w1, w22, #0x36
+   245ac:      	add	x2, sp, #0x38
+   245b0:      	mov	w0, w28
+   245b4:      	bl	0x38450 <ioctl@plt>
+   245b8:      	mvn	w8, w0
+   245bc:      	lsr	w8, w8, #31
+   245c0:      	b	0x245c8 <get_report_point_method_v1+0x3d0>
+   245c4:      	mov	w8, wzr
+   245c8:      	ldr	x11, [sp, #0x18]
+   245cc:      	cbz	w8, 0x245f4 <get_report_point_method_v1+0x3fc>
+   245d0:      	ldr	w8, [sp, #0x58]
+   245d4:      	sub	w9, w23, #0x1
+   245d8:      	cmp	w8, w9
+   245dc:      	b.ne	0x245f4 <get_report_point_method_v1+0x3fc>
+   245e0:      	ldr	w8, [sp, #0x40]
+   245e4:      	sub	w9, w24, #0x1
+   245e8:      	cmp	w8, w9
+   245ec:      	b.ne	0x245f4 <get_report_point_method_v1+0x3fc>
+   245f0:      	str	w28, [x11]
+   245f4:      	cbz	x25, 0x24780 <get_report_point_method_v1+0x588>
+   245f8:      	ldr	w8, [x25]
+   245fc:      	tbz	w8, #0x1f, 0x246b8 <get_report_point_method_v1+0x4c0>
+   24600:      	ldur	w9, [x29, #-0x18]
+   24604:      	mov	w10, #0x2               // =2
+   24608:      	movk	w10, #0x100, lsl #16
+   2460c:      	mvn	w8, w9
+   24610:      	tst	x8, x10
+   24614:      	mov	w8, wzr
+   24618:      	b.ne	0x24680 <get_report_point_method_v1+0x488>
+   2461c:      	ldur	w10, [x29, #-0x58]
+   24620:      	and	w9, w10, w9
+   24624:      	tbz	w9, #0x0, 0x24680 <get_report_point_method_v1+0x488>
+   24628:      	mov	w1, #0x4540             // =17728
+   2462c:      	add	x2, sp, #0x50
+   24630:      	movk	w1, #0x8018, lsl #16
+   24634:      	mov	w0, w28
+   24638:      	bl	0x38450 <ioctl@plt>
+   2463c:      	tbnz	w0, #0x1f, 0x24678 <get_report_point_method_v1+0x480>
+   24640:      	mov	w22, #0x4540            // =17728
+   24644:      	movk	w22, #0x8018, lsl #16
+   24648:      	add	w1, w22, #0x1
+   2464c:      	add	x2, sp, #0x38
+   24650:      	mov	w0, w28
+   24654:      	bl	0x38450 <ioctl@plt>
+   24658:      	tbnz	w0, #0x1f, 0x24678 <get_report_point_method_v1+0x480>
+   2465c:      	add	w1, w22, #0x18
+   24660:      	add	x2, sp, #0x20
+   24664:      	mov	w0, w28
+   24668:      	bl	0x38450 <ioctl@plt>
+   2466c:      	mvn	w8, w0
+   24670:      	lsr	w8, w8, #31
+   24674:      	b	0x2467c <get_report_point_method_v1+0x484>
+   24678:      	mov	w8, wzr
+   2467c:      	ldr	x11, [sp, #0x18]
+   24680:      	cbz	w8, 0x246b8 <get_report_point_method_v1+0x4c0>
+   24684:      	ldr	w8, [sp, #0x58]
+   24688:      	sub	w9, w23, #0x1
+   2468c:      	cmp	w8, w9
+   24690:      	b.ne	0x246b8 <get_report_point_method_v1+0x4c0>
+   24694:      	ldr	w8, [sp, #0x40]
+   24698:      	sub	w9, w24, #0x1
+   2469c:      	cmp	w8, w9
+   246a0:      	b.ne	0x246b8 <get_report_point_method_v1+0x4c0>
+   246a4:      	ldr	w8, [sp, #0x28]
+   246a8:      	mov	w9, #0x1fff             // =8191
+   246ac:      	cmp	w8, w9
+   246b0:      	b.ne	0x246b8 <get_report_point_method_v1+0x4c0>
+   246b4:      	str	w28, [x25]
+   246b8:      	ldr	x8, [sp, #0x10]
+   246bc:      	ldr	w8, [x8]
+   246c0:      	tbz	w8, #0x1f, 0x24780 <get_report_point_method_v1+0x588>
+   246c4:      	ldur	w9, [x29, #-0x18]
+   246c8:      	mov	w10, #0x2               // =2
+   246cc:      	movk	w10, #0x100, lsl #16
+   246d0:      	mvn	w8, w9
+   246d4:      	tst	x8, x10
+   246d8:      	mov	w8, wzr
+   246dc:      	b.ne	0x24744 <get_report_point_method_v1+0x54c>
+   246e0:      	ldur	w10, [x29, #-0x58]
+   246e4:      	and	w9, w10, w9
+   246e8:      	tbz	w9, #0x0, 0x24744 <get_report_point_method_v1+0x54c>
+   246ec:      	mov	w1, #0x4540             // =17728
+   246f0:      	add	x2, sp, #0x50
+   246f4:      	movk	w1, #0x8018, lsl #16
+   246f8:      	mov	w0, w28
+   246fc:      	bl	0x38450 <ioctl@plt>
+   24700:      	tbnz	w0, #0x1f, 0x2473c <get_report_point_method_v1+0x544>
+   24704:      	mov	w22, #0x4540            // =17728
+   24708:      	movk	w22, #0x8018, lsl #16
+   2470c:      	add	w1, w22, #0x1
+   24710:      	add	x2, sp, #0x38
+   24714:      	mov	w0, w28
+   24718:      	bl	0x38450 <ioctl@plt>
+   2471c:      	tbnz	w0, #0x1f, 0x2473c <get_report_point_method_v1+0x544>
+   24720:      	add	w1, w22, #0x18
+   24724:      	add	x2, sp, #0x20
+   24728:      	mov	w0, w28
+   2472c:      	bl	0x38450 <ioctl@plt>
+   24730:      	mvn	w8, w0
+   24734:      	lsr	w8, w8, #31
+   24738:      	b	0x24740 <get_report_point_method_v1+0x548>
+   2473c:      	mov	w8, wzr
+   24740:      	ldr	x11, [sp, #0x18]
+   24744:      	cbz	w8, 0x24780 <get_report_point_method_v1+0x588>
+   24748:      	ldr	w8, [sp, #0x58]
+   2474c:      	sub	w9, w23, #0x1
+   24750:      	cmp	w8, w9
+   24754:      	b.ne	0x24780 <get_report_point_method_v1+0x588>
+   24758:      	ldr	w8, [sp, #0x40]
+   2475c:      	sub	w9, w24, #0x1
+   24760:      	cmp	w8, w9
+   24764:      	b.ne	0x24780 <get_report_point_method_v1+0x588>
+   24768:      	ldr	w8, [sp, #0x28]
+   2476c:      	mov	w9, #0x3fff             // =16383
+   24770:      	cmp	w8, w9
+   24774:      	b.ne	0x24780 <get_report_point_method_v1+0x588>
+   24778:      	ldr	x8, [sp, #0x10]
+   2477c:      	str	w28, [x8]
+   24780:      	cbz	x11, 0x24790 <get_report_point_method_v1+0x598>
+   24784:      	ldr	w8, [x11]
+   24788:      	cmp	w8, w28
+   2478c:      	b.eq	0x247b0 <get_report_point_method_v1+0x5b8>
+   24790:      	cbz	x25, 0x244b8 <get_report_point_method_v1+0x2c0>
+   24794:      	ldr	w8, [x25]
+   24798:      	cmp	w8, w28
+   2479c:      	b.eq	0x247b0 <get_report_point_method_v1+0x5b8>
+   247a0:      	ldr	x8, [sp, #0x10]
+   247a4:      	ldr	w8, [x8]
+   247a8:      	cmp	w8, w28
+   247ac:      	b.ne	0x244b8 <get_report_point_method_v1+0x2c0>
+   247b0:      	mov	w1, #0x45a0             // =17824
+   247b4:      	add	x2, sp, #0x6c
+   247b8:      	movk	w1, #0x4004, lsl #16
+   247bc:      	mov	w0, w28
+   247c0:      	bl	0x38450 <ioctl@plt>
+   247c4:      	mov	w1, #0x4506             // =17670
+   247c8:      	movi	v0.2d, #0000000000000000
+   247cc:      	sub	x2, x29, #0xd0
+   247d0:      	movk	w1, #0x804f, lsl #16
+   247d4:      	mov	w0, w28
+   247d8:      	stp	q0, q0, [x29, #-0xd0]
+   247dc:      	stp	q0, q0, [x29, #-0xb0]
+   247e0:      	stur	q0, [x29, #-0x90]
+   247e4:      	bl	0x38450 <ioctl@plt>
+   247e8:      	adrp	x8, 0x3d000
+   247ec:      	ldr	x8, [x8, #0x220]
+   247f0:      	ldr	w8, [x8]
+   247f4:      	cmp	w8, #0x3
+   247f8:      	b.lt	0x24820 <get_report_point_method_v1+0x628>
+   247fc:      	bl	0x385d0 <get_hal_module_callback@plt>
+   24800:      	ldr	x8, [x0, #0x28]
+   24804:      	adrp	x1, 0x8000
+   24808:      	adrp	x2, 0xb000
+   2480c:      	sub	x3, x29, #0xd0
+   24810:      	mov	w0, #0x3                // =3
+   24814:      	add	x1, x1, #0x2b0
+   24818:      	add	x2, x2, #0x7a8
+   2481c:      	blr	x8
+   24820:      	ldr	x8, [sp, #0x18]
+   24824:      	cbz	x8, 0x24844 <get_report_point_method_v1+0x64c>
+   24828:      	ldr	w9, [x8]
+   2482c:      	mvn	w8, w9
+   24830:      	lsr	w8, w8, #31
+   24834:      	cbz	x25, 0x2483c <get_report_point_method_v1+0x644>
+   24838:      	tbz	w9, #0x1f, 0x24848 <get_report_point_method_v1+0x650>
+   2483c:      	tbz	w8, #0x0, 0x244c0 <get_report_point_method_v1+0x2c8>
+   24840:      	b	0x248b4 <get_report_point_method_v1+0x6bc>
+   24844:      	cbz	x25, 0x248b4 <get_report_point_method_v1+0x6bc>
+   24848:      	cbz	x25, 0x248b4 <get_report_point_method_v1+0x6bc>
+   2484c:      	ldr	w8, [x25]
+   24850:      	tbz	w8, #0x1f, 0x248b4 <get_report_point_method_v1+0x6bc>
+   24854:      	ldr	x8, [sp, #0x10]
+   24858:      	ldr	w8, [x8]
+   2485c:      	mvn	w8, w8
+   24860:      	lsr	w8, w8, #31
+   24864:      	tbz	w8, #0x0, 0x244c0 <get_report_point_method_v1+0x2c8>
+   24868:      	b	0x248b4 <get_report_point_method_v1+0x6bc>
+   2486c:      	mov	x0, x26
+   24870:      	bl	0x387a0 <closedir@plt>
+   24874:      	adrp	x8, 0x3d000
+   24878:      	ldr	x8, [x8, #0x220]
+   2487c:      	add	w20, w20, #0x1
+   24880:      	ldr	w8, [x8]
+   24884:      	cmp	w8, #0x1
+   24888:      	b.lt	0x24458 <get_report_point_method_v1+0x260>
+   2488c:      	bl	0x385d0 <get_hal_module_callback@plt>
+   24890:      	ldr	x8, [x0, #0x28]
+   24894:      	adrp	x1, 0x7000
+   24898:      	adrp	x2, 0x9000
+   2489c:      	mov	w0, #0x1                // =1
+   248a0:      	add	x1, x1, #0x966
+   248a4:      	add	x2, x2, #0xa91
+   248a8:      	mov	w3, w20
+   248ac:      	blr	x8
+   248b0:      	b	0x24458 <get_report_point_method_v1+0x260>
+   248b4:      	mov	x0, x26

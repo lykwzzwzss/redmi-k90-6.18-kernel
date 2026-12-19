@@ -1,0 +1,17 @@
+
+String dump of section '.modinfo':
+  [     0]  author=lvxiaofeng <lvxiaofeng@xiaomi.com>
+  [    2a]  description=southchip SC8581 driver
+  [    4e]  license=GPL v2
+  [    5d]  vermagic=6.6.57-android15-8-g285eafa240f9-4k SMP preempt mod_unload modversions aarch64
+  [    b5]  name=sc8581_sy6541
+  [    c8]  intree=Y
+  [    d1]  scmversion=g285eafa240f9
+  [    ea]  depends=mca_log,mca_event,mca_charge_mievent,mca_sysfs,mca_platform_cp_class,mca_hwid,mca_parse_dts
+  [   14e]  alias=of:N*T*Csc8581
+  [   163]  alias=of:N*T*Csc8581C*
+  [   17a]  alias=of:N*T*Csc8585_master
+  [   196]  alias=of:N*T*Csc8585_masterC*
+  [   1b4]  alias=of:N*T*Csc8585_slave
+  [   1cf]  alias=of:N*T*Csc8585_slaveC*
+

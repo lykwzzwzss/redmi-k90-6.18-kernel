@@ -1,0 +1,3 @@
+Verifying image /tmp/phase2c_v18_final_verify/boot_avb_dir/boot.img using embedded public key
+vbmeta: Successfully verified footer and NONE vbmeta struct in /tmp/phase2c_v18_final_verify/boot_avb_dir/boot.img
+boot: Successfully verified sha256 hash of /tmp/phase2c_v18_final_verify/boot_avb_dir/boot.img for image of 44081152 bytes

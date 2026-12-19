@@ -1,0 +1,17 @@
+filename:       /home/kokomi/kernel_work/android17-6.18/bazel-bin/vendor/xiaomi/proprietary/touch/driver/sun_perf_goodix_core/goodix_core.ko
+description:    Goodix Touchscreen Core Module
+import_ns:      VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver
+author:         Goodix, Inc.
+license:        GPL v2
+built_with:     DDK
+name:           goodix_core
+depends:        xiaomi_touch
+alias:          of:N*T*Cgoodix,gt9897
+alias:          of:N*T*Cgoodix,gt9897C*
+alias:          of:N*T*Cgoodix,gt9966
+alias:          of:N*T*Cgoodix,gt9966C*
+alias:          of:N*T*Cgoodix,gt9916
+alias:          of:N*T*Cgoodix,gt9916C*
+alias:          i2c:gtx8_i2c
+alias:          platform:goodix_ts
+vermagic:       6.18.39-android17-6-maybe-dirty-4k SMP preempt mod_unload modversions aarch64

@@ -1,0 +1,57 @@
+# Phase 2C-v18 qti_battery_charger audit input identities
+# Captured: 2026-12-17 CST (session clock 16:35 CST)
+# Updated: 2026-12-17 16:47 CST with post-audit build/package/smoke evidence
+# sha256                                                            path
+0bb267c2a4204bd342af25d5ec9c8c5999e3b63ce7fd8755db6aba8c276df3d1  /home/kokomi/kernel_work/android17-6.18/soc-repo/drivers/power/supply/qti_battery_charger.c
+0cd50681db5831b06c8891357f37a284dd46e04553bb89f3b9dfe0b4a31e04fa  /home/kokomi/kernel_work/android17-6.18/soc-repo/drivers/power/supply/qti_battery_charger.c  # current tree after build-process fwnode API migration (16:40:57 CST)
+1117971e13be5617d36c91d25d1cea9db90a65eca3e2df2925b61b646de04924  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v7/_stock_vendor/dtb
+515e9eb906724f40adb74023b23bc92ece5ae29dd44ec5843c0381814b05bf0e  /home/kokomi/projects/k90kernel/rom/extracted_imgs/dtbo.img
+491856dace64dd7d3356d56186d7c2add674e5e79794040e9e6b291be484fa13  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v17/evidence/v17_modules.sha256
+bf743f836e5cab07ed8d78678ba32557c0fbb182aaa70e3516257199ceab048f  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v17_capture/live_adb/v17_fast.txt
+1b4eaa5e1ff75c8113df46198191562eda2c7ba1d6cf9cc897f080fa2b21d284  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/dtb/dtb_battery_candidate
+dd589ac908320aa38430cbe69b597f83017f6b30db5c0ac80174206ac540e48e  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/work/dtb/blobs/candidate_blob7.dtb
+8a18bf84002c493f26d253d78ee0c2fdfee85eba31c3fbf591c02d6b2be47854  /home/kokomi/kernel_work/android17-6.18/bazel-bin/soc-repo/sun_perf/drivers/power/supply/qti_battery_charger/qti_battery_charger.ko
+0bd9678b8a8e5a3ff1ed703cf5ae2987f2fc06ed154f821cdacd4b58a8815b53  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/battery/qti_battery_charger_6.18_fwnode_api_fix.diff
+3c37fa1019807d68c11283533a7cb4e8519c0783229fdaced009868314e03510  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/battery/qti_compile_error_attempt1.txt
+edc3ea48339e89d974e5ff18561614b171c65e1bd95e15e60845d75acb9eb1aa  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/modules/new_modules_modinfo_attempt2.txt
+37b3da8be2346f8c51db8359618de08752e04975cb7b6f77535921e73389fdce  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/build/build_command_v18_modules.txt
+53a5178aa860a92ab36905ebef32312ea42751963b6a2d270ceab3d61ee45054  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/logs/phase2c_v18_module_build_attempt1_compile_failed.log
+dfed9c851c2e984e49186b30a653b5e67df656996ed2b85ffc196ef7700d635f  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/logs/phase2c_v18_module_build_attempt2_success.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/logs/phase2c_v18_module_build_attempt2.rc
+ba5d48026861c77cadee393c25d6c4f1cb86c6d03c8c59b3544e3e7aa4ec4bba  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/modules/qti_battery_charger.ko.modinfo.txt
+4023d82e75e311def1a83f83ba5421ed98694fa509aabde8cac12f5b43c868a2  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/battery/qti_target_dependencies_check.txt
+593d7ddbb47ed07ee6c82fd54b83ecbc706f220b1c008bd8ec9357960f5b2b0a  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/qemu/qemu_phase2c_v18_battery_candidate_191.log.validation.txt
+49ec0f498df10673fe0b0a4ab4c2ea56017e5dc31d94d2dd974acb2042f9eedc  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/v18_modules_battery_candidate.sha256
+96109110092d3a130f0e1773009b1b132444154fd509d081a13277c653fc0f5f  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/module_delta_v17_to_v18_candidate.txt
+d490f9b47a83bf5a0289222abb587485ae49a99b2f8b6ccecbcdb3a800d4928a  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/dtb/dtb_battery_status_verify.txt
+51a6aabc256c3eca553552785a817e537e6638088c411b6435337af8135a3770  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/dtb/dtb_battery_status.diff
+fb26d39b0b82768001f57a4e311ec747fd73f20c025c297dd53c3074f9de76ed  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/evidence/phase2c_v18_validation.txt
+5bf70cccaa406e00fbaedab6b3b082b07e7ef2a31e4b35727351d72dbf8383ec  /home/kokomi/projects/k90kernel/out_phase2_boot/vendor_boot_618_phase2c_v18_battery_candidate_avb.img
+7501f3d880be5e9a7e1e02c3976182cde9c7b0164a2e662cd07d1d352ae9896a  /home/kokomi/projects/k90kernel/out_phase2_boot/phase2c_v18/vendor_boot_618_phase2c_v18_battery_candidate.img
+c3dbc92bf6c65b659b55ced622521e940c9a81fb0565cac274ba95abc0522ec8  /home/kokomi/projects/k90kernel/out_phase2_boot/vendor_boot_618_phase2c_v18_avb.img
+
+# Notes
+# - The stock vendor_boot dtb is 4,113,008 bytes containing 8 concatenated FDT blobs.
+# - rom/extracted_imgs/dtbo.img is the AVB-verified stock dtbo image (original size 506437).
+# - dtb_battery_candidate was already present in the work tree when this audit ran;
+#   this audit did not create or modify it.
+# - Source line count of qti_battery_charger.c: 2660 lines.
+# - The stock source (0bb267c2..., 2660 lines) is the source referenced by audit line numbers.
+# - The current source (0cd50681..., 70407 bytes) has exactly one delta applied by the
+#   build process at 16:40:57 CST: power_supply_config.of_node ->
+#   power_supply_config.fwnode = dev_fwnode(bcdev->dev). Reverse-applying the diff to
+#   the current file reproduces 0bb267c2... exactly. The patch adds a net 5 lines at old
+#   line 1452; add +5 to a cited line number >1451 when reading the current file.
+# - Build attempt1 failed on the missing of_node field; attempt2 succeeded and produced
+#   the qti_battery_charger.ko hash above (modinfo depends=panel_event_notifier,qti_pmic_glink).
+# - This audit did not apply the source API migration; it was applied by the build
+#   process/lead and is documented above.
+# - The built module has no alias= in .modinfo (no MODULE_DEVICE_TABLE); it must be listed
+#   explicitly in modules.load. Candidate modules.load:191 does so.
+# - Candidate vendor_boot: 191 modules = v17 188 + qcom-pon + reboot-mode +
+#   qti_battery_charger. Original 188 are byte-identical. 8/8 FDTs only changed the
+#   battery_charger status; candidate DTB verification is in dtb/dtb_battery_status_verify.txt.
+# - QEMU 6.18 module-load smoke: 191 PASS / 0 FAIL, qti_battery_charger present
+#   (qemu/...validation.txt). QEMU loads modules only; it does not exercise GLINK/ADSP
+#   charger firmware or probe. Real-device validation remains PENDING.
+# - The candidate image carries REQUIRES_USER_APPROVAL_FOR_DTB_STATUS; not approved to flash.

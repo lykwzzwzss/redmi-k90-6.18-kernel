@@ -1,0 +1,12 @@
+label=battery_candidate
+expected_kos=191
+qemu_rc=0
+parse_rc=0
+image_sha256=1164b6fd0ba31fb363b62af95b41a671f5f7f1be8efc9a4bf55b2172cab6c123
+initrd_sha256=5ad9238960c59e43f590ee787e82bcb8e4c1c83cbc5da8579ba42cb2700f1447
+log_sha256=b3b7b6c525ed78e5f74e7ff6db4254409f1af1515a2608f24b0e6267a39e0561
+ksu_builtin_boot_log=PASS
+proc_modules_qcom_pon=present
+proc_modules_reboot_mode=present
+proc_modules_qti_battery_charger=present
+QEMU_V18_SMOKE=PASS

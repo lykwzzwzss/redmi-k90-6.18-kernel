@@ -1,0 +1,61 @@
+# Source provenance (compiled module paths and source repository baseline)
+
+## v17 goodix_core.ko source path strings
+field "(u8 *)ts_test->mutual_freq_diff[freq_cnt].noisedata[cnt].data" at warsaw/goodix_9916k/goodix_ts_inspect.c:2389
+field "(u8 *)ts_test->self_noisedata.data" at warsaw/goodix_9916k/goodix_ts_inspect.c:2439
+field "(u8 *)ts_test->self_rawdata.data" at warsaw/goodix_9916k/goodix_ts_inspect.c:2009
+warsaw/goodix_9916k/goodix_brl_fwupdate.c
+warsaw/goodix_9916k/goodix_brl_hw.c
+warsaw/goodix_9916k/goodix_brl_i2c.c
+warsaw/goodix_9916k/goodix_brl_normalize_coeffi_update.c
+warsaw/goodix_9916k/goodix_brl_spi.c
+warsaw/goodix_9916k/goodix_cfg_bin.c
+warsaw/goodix_9916k/goodix_ts_core.c
+warsaw/goodix_9916k/goodix_ts_inspect.c
+warsaw/goodix_9916k/goodix_ts_tools.c
+warsaw/goodix_9916k/goodix_ts_utils.c
+
+## stock 6.6 goodix_core.ko source path strings
+field "(u8 *)ts_test->mutual_freq_diff[freq_cnt].noisedata[cnt].data" at ../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/goodix_9916k/goodix_ts_inspect.c:2300
+field "(u8 *)ts_test->rawdata[i].data" at ../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/goodix_9916k/goodix_ts_inspect.c:1829
+field "(u8 *)ts_test->self_noisedata.data" at ../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/goodix_9916k/goodix_ts_inspect.c:2350
+field "(u8 *)ts_test->self_rawdata.data" at ../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/goodix_9916k/goodix_ts_inspect.c:1920
+../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/goodix_9916k/goodix_ts_core.c
+../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/goodix_9916k/goodix_ts_inspect.c
+
+## v17 xiaomi_touch.ko source path strings
+field "common_data->data_buf" at warsaw/xiaomi/xiaomi_touch_core.c:197
+warsaw/xiaomi/xiaomi_touch_core.c
+warsaw/xiaomi/xiaomi_touch_evdev.c
+warsaw/xiaomi/xiaomi_touch_mode.c
+warsaw/xiaomi/xiaomi_touch_sys.c
+
+## stock 6.6 xiaomi_touch.ko source path strings
+field "common_data->data_buf" at ../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/../xiaomi/xiaomi_touch_core.c:200
+../../vendor/xiaomi/proprietary/touch/touchfeature_v2/touch_driver/p11/../xiaomi/xiaomi_touch_core.c
+
+## MiCode baseline checkout
+repo=warsaw-w-oss commit=57d9a0225b031f4b444251117f3ecc9deae71128 date=2026-08-11 10:34:19 +0800 subject=Kernel: Xiaomi touch driver changes for REDMI K90 Ultra Android W
+## Android.mk annibale path mapping (6.18 tree)
+52: ifneq (, $(filter $(call get-miodm-device-name), annibale))
+53: $(info "touch driver build for $(call get-miodm-device-name)")
+54: include $(LOCAL_PATH)/p11/Android.mk
+55: endif
+
+## driver directories present in 6.18 tree (p11 absent)
+warsaw
+xiaomi
+
+## DTS/DTSI count under soc-repo and vendor in 6.18 tree
+0
+
+## files named *annibale* in 6.18 tree (outside out/)
+(end)
+
+## MiCode README branch mapping
+12: | warsaw-w-oss | REDMI K90 Ultra | Android W | LA.VENDOR.15.4.0.r1-15000-r1.0.r1_00044.1 |[warsaw-w-oss](https://github.com/MiCode/vendor_xiaomi_proprietary_touch-driver/tree/warsaw-w-oss) |
+
+## 6.18 xiaomi_touch source selected by BUILD.bazel
+BUILD.bazel:30-32 globs warsaw/xiaomi/*.c, warsaw/xiaomi/*.h, warsaw/config/xiaomi_touch.h
+## 6.18 goodix source selected by BUILD.bazel
+BUILD.bazel:47-53 globs warsaw/goodix_9916k/*.c, *.h, warsaw/xiaomi headers, warsaw/config
